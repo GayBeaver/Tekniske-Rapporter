@@ -1,0 +1,30 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './auth/AuthProvider'
+import { Layout } from './components/Layout'
+import { LoginPage } from './pages/LoginPage'
+import { MfaChallengePage } from './pages/MfaChallengePage'
+import { OnboardingPage } from './pages/OnboardingPage'
+import { CaseListPage } from './pages/CaseListPage'
+import { CaseEditPage } from './pages/CaseEditPage'
+import { SettingsPage } from './pages/SettingsPage'
+
+export function App() {
+  const { loading, session, needsMfa, companies } = useAuth()
+
+  if (loading) return <div className="center muted">Indlæser…</div>
+  if (!session) return <LoginPage />
+  if (needsMfa) return <MfaChallengePage />
+  if (companies.length === 0) return <OnboardingPage />
+
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<CaseListPage />} />
+        <Route path="/sager/ny" element={<CaseEditPage />} />
+        <Route path="/sager/:id" element={<CaseEditPage />} />
+        <Route path="/indstillinger" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Layout>
+  )
+}
