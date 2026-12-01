@@ -7,6 +7,10 @@
 // Kald fra appen: supabase.functions.invoke('bbr', { body: { husnummerId } })
 // Kan også søge adresser via Adressevælgeren: { soeg: "Skovvej 12" } (bruges kun hvis browseren ikke selv kan).
 
+// Versionen vises i appen, så man kan se om den nyeste udgave er lagt op i Supabase.
+// Husk at opdatere BBR_FUNKTION_VERSION i src/lib/address.ts samtidig.
+const VERSION = '4'
+
 const BBR_URL = 'https://graphql.datafordeler.dk/BBR/v3'
 const DAR_URL = 'https://graphql.datafordeler.dk/DAR/v3'
 const ADRESSEVAELGER = 'https://adressevaelger.dk'
@@ -20,7 +24,7 @@ const cors = {
 }
 
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+  return new Response(JSON.stringify({ ...(body as object), version: VERSION }), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 }
 
 function asciiJson(value: unknown) {

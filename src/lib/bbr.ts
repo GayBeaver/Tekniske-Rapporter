@@ -1,12 +1,14 @@
 import { supabase } from './supabase'
-import { functionError } from './address'
+import { functionError, GAMMEL_FUNKTION, isOldFunction } from './address'
 import type { BbrBygning, BbrData } from './types'
 
 export async function fetchBbr(husnummerId: string): Promise<BbrData> {
   const { data, error } = await supabase.functions.invoke('bbr', { body: { husnummerId } })
   if (error) throw new Error(await functionError(error))
   if (data?.error) throw new Error(data.error)
-  return data as BbrData
+  const bbr = data as BbrData
+  if (isOldFunction(data)) bbr.advarsel = [bbr.advarsel, GAMMEL_FUNKTION].filter(Boolean).join(' ')
+  return bbr
 }
 
 /** Bygningerne sorteret med den største først og litra A, B, C … som i tilstandsrapporten. */
