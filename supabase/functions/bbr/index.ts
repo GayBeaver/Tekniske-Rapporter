@@ -23,7 +23,8 @@ function json(body: unknown, status = 200) {
 }
 
 async function gql(query: string, variables: Record<string, unknown>) {
-  const key = Deno.env.get('DATAFORDELER_API_KEY')
+  // trim(): en nøgle sat ind med mellemrum eller linjeskift til sidst giver ellers 401.
+  const key = Deno.env.get('DATAFORDELER_API_KEY')?.trim()
   if (!key) throw new Error('Serveren mangler hemmeligheden DATAFORDELER_API_KEY. Se README, afsnittet om BBR.')
   const res = await fetch(`${BBR_URL}?apiKey=${encodeURIComponent(key)}`, {
     method: 'POST',
@@ -33,7 +34,9 @@ async function gql(query: string, variables: Record<string, unknown>) {
   })
   const text = await res.text()
   if (res.status === 401 || res.status === 403) {
-    throw new Error(`Datafordeleren afviste API-nøglen (HTTP ${res.status}). Tjek nøglen og at IT-systemet har adgang til BBR.`)
+    throw new Error(
+      `Datafordeleren afviste API-nøglen (HTTP ${res.status}). En ny nøgle virker først efter 15 minutter. Ellers så tjek, at hele nøglen er sat ind som DATAFORDELER_API_KEY under Edge Functions → Secrets.`,
+    )
   }
   let body: { data?: Record<string, { nodes: Record<string, unknown>[] }>; errors?: { message: string }[] }
   try {
