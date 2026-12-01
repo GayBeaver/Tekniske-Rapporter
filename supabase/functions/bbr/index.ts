@@ -120,7 +120,7 @@ async function hentBbr(husnummerId: string) {
 }
 
 async function soeg(tekst: string) {
-  const url = `${ADRESSEVAELGER}/husnumre/soeg?${new URLSearchParams({ tekst, maksimum: '8', token: ADRESSEVAELGER_TOKEN })}`
+  const url = `${ADRESSEVAELGER}/soeg?${new URLSearchParams({ tekst, maal: 'husnummer,navngivenvejpostnummer', maksimum: '10', token: ADRESSEVAELGER_TOKEN })}`
   const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8_000) })
   if (!res.ok) throw new Error(`Adressevælgeren svarede HTTP ${res.status}`)
   return await res.json()

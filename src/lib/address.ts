@@ -9,8 +9,23 @@ const BASE = 'https://adressevaelger.dk'
 const TOKEN = (import.meta.env.VITE_ADRESSEVAELGER_TOKEN as string | undefined) || 'adressevaelger123'
 
 export interface AddressHit {
-  id: string // DAR husnummer-id
+  /** 'husnummer' = en konkret adresse. 'vej' = et vejnavn i et postnummer, hvor husnummeret mangler. */
+  type: 'husnummer' | 'vej'
+  id: string // DAR husnummer-id (eller vejens id)
   titel: string // fx "Skovvej 12, 4000 Roskilde"
+  vejnavn?: string
+  postnr?: string
+  postdistrikt?: string
+}
+
+type Fund = {
+  id?: string
+  husnummerId?: string
+  titel?: string
+  type?: string
+  vejnavn?: string
+  postnr?: string | number
+  postdistrikt?: string
 }
 
 export interface AddressDetails {
@@ -27,10 +42,17 @@ let useProxy = false
 export async function searchAddresses(tekst: string, signal?: AbortSignal): Promise<AddressHit[]> {
   const q = tekst.trim()
   if (q.length < 2) return []
-  let body: { fund?: { id?: string; husnummerId?: string; titel?: string; type?: string }[] }
+  let body: { fund?: Fund[] }
   if (!useProxy) {
     try {
-      const url = `${BASE}/husnumre/soeg?${new URLSearchParams({ tekst: q, maksimum: '8', token: TOKEN })}`
+      // Søg både husnumre og veje, så der kommer forslag allerede efter få bogstaver af vejnavnet
+      // (ligesom DAWA's autocomplete): først vej, så husnummer.
+      const url = `${BASE}/soeg?${new URLSearchParams({
+        tekst: q,
+        maal: 'husnummer,navngivenvejpostnummer',
+        maksimum: '10',
+        token: TOKEN,
+      })}`
       const res = await fetch(url, { signal, headers: { Accept: 'application/json' } })
       if (!res.ok) throw new Error(`Adressevælgeren svarede ${res.status}`)
       body = await res.json()
@@ -45,9 +67,30 @@ export async function searchAddresses(tekst: string, signal?: AbortSignal): Prom
     if (error) throw new Error(await functionError(error))
     body = data
   }
-  return (body.fund ?? [])
-    .map((f) => ({ id: String(f.husnummerId ?? f.id ?? ''), titel: String(f.titel ?? '') }))
-    .filter((f) => f.id && f.titel)
+  const hits: AddressHit[] = []
+  for (const f of body.fund ?? []) {
+    if (f.type === 'navngivenvejpostnummer') {
+      const postnr = f.postnr != null ? String(f.postnr) : undefined
+      const vejnavn = f.vejnavn ?? f.titel?.replace(/\s*\d{4}.*$/, '')
+      if (!vejnavn) continue
+      hits.push({
+        type: 'vej',
+        id: String(f.id ?? `${vejnavn}-${postnr}`),
+        titel: postnr ? `${vejnavn}, ${postnr} ${f.postdistrikt ?? ''}`.trim() : vejnavn,
+        vejnavn,
+        postnr,
+        postdistrikt: f.postdistrikt,
+      })
+    } else if (!f.type || f.type === 'husnummer') {
+      const id = String(f.husnummerId ?? f.id ?? '')
+      if (id && f.titel) hits.push({ type: 'husnummer', id, titel: String(f.titel) })
+    }
+  }
+  // Har man skrevet et husnummer, skal de konkrete adresser stå øverst.
+  if (/\d/.test(q.replace(/\b\d{4}\b/g, ''))) hits.sort((a, b) => (a.type === b.type ? 0 : a.type === 'husnummer' ? -1 : 1))
+  // Ens vejforslag fra flere postnumre er nyttige, men dubletter er ikke.
+  const seen = new Set<string>()
+  return hits.filter((h) => (seen.has(h.titel) ? false : (seen.add(h.titel), true))).slice(0, 10)
 }
 
 /** Slår et husnummer op og finder postnr., by og kommunekode. Falder tilbage på søgeteksten. */
