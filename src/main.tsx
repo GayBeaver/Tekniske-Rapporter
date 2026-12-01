@@ -5,6 +5,9 @@ import { App } from './App'
 import { AuthProvider } from './auth/AuthProvider'
 import { SetupPage } from './pages/SetupPage'
 import { isConfigured } from './lib/supabase'
+import '@fontsource-variable/inter'
+import '@fontsource/gelasio/400.css'
+import '@fontsource/gelasio/500.css'
 import './styles.css'
 
 createRoot(document.getElementById('root')!).render(

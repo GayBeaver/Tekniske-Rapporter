@@ -33,6 +33,7 @@ Supabase i EU som server (database, log ind, senere fillager).
 
 1. Opret et projekt på [supabase.com](https://supabase.com) i regionen **EU (Frankfurt eller Stockholm)**.
 2. Gå til **SQL Editor → New query**, indsæt hele indholdet af `supabase/migrations/0001_init.sql` og tryk **Run**.
+   Gør det samme med `0002_grants.sql` (giver appen adgang til tabellerne). Kør altid filerne i rækkefølge.
 3. Gå til **Authentication → URL Configuration** og sæt **Site URL** til `http://localhost:5173`
    (senere den rigtige adresse, når appen er lagt online).
 4. Gå til **Authentication → Providers → Email** og tjek at "Confirm email" er slået til.

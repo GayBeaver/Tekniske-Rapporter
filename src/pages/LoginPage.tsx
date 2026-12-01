@@ -48,6 +48,10 @@ export function LoginPage() {
   return (
     <div className="auth-wrap">
       <form className="card auth-card" onSubmit={submit}>
+        <div className="auth-logo">
+          <img src="/icon.svg" alt="" />
+          Tekniske Rapporter
+        </div>
         <h1>{mode === 'login' ? 'Log ind' : mode === 'signup' ? 'Opret konto' : 'Glemt adgangskode'}</h1>
         {!navigator.onLine && (
           <p className="notice warn">Du er offline. Første log ind kræver internet.</p>
