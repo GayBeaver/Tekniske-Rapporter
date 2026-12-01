@@ -8,6 +8,7 @@
 // Kan også søge adresser via Adressevælgeren: { soeg: "Skovvej 12" } (bruges kun hvis browseren ikke selv kan).
 
 const BBR_URL = 'https://graphql.datafordeler.dk/BBR/v3'
+const DAR_URL = 'https://graphql.datafordeler.dk/DAR/v3'
 const ADRESSEVAELGER = 'https://adressevaelger.dk'
 const ADRESSEVAELGER_TOKEN = Deno.env.get('ADRESSEVAELGER_TOKEN') ?? 'adressevaelger123'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -26,11 +27,11 @@ function asciiJson(value: unknown) {
   return JSON.stringify(value).replace(/[\u0080-\uffff]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
 }
 
-async function gql(query: string, variables: Record<string, unknown>) {
+async function gql(query: string, variables: Record<string, unknown>, url = BBR_URL) {
   // trim(): en nøgle sat ind med mellemrum eller linjeskift til sidst giver ellers 401.
   const key = Deno.env.get('DATAFORDELER_API_KEY')?.trim()
   if (!key) throw new Error('Serveren mangler hemmeligheden DATAFORDELER_API_KEY. Se README, afsnittet om BBR.')
-  const res = await fetch(`${BBR_URL}?apiKey=${encodeURIComponent(key)}`, {
+  const res = await fetch(`${url}?apiKey=${encodeURIComponent(key)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     // BBR-feltnavne indeholder æ/ø/å (fx byg026Opførelsesår). Datafordeleren læser ikke rå UTF-8
@@ -75,10 +76,14 @@ const UDGAAET = new Set(['4', '10', '11'])
 // Reserve uden æ/ø/å, hvis Datafordeleren alligevel ikke kan læse dem (så mangler opført, tag og ydervægge).
 const BYGNING_FELTER_ASCII = BYGNING_FELTER.split('\n').filter((l) => !/[^\x00-\x7f]/.test(l)).join('\n')
 
-const bbrQuery = (felter: string) => `query Bbr($id: String!, $t: DafDateTime!) {
+// Datafordeleren tillader kun ét rodfelt pr. forespørgsel, så bygninger og grunde hentes hver for sig.
+const bygningQuery = (felter: string) => `query Byg($id: String!, $t: DafDateTime!) {
   BBR_Bygning(first: 100, virkningstid: $t, registreringstid: $t, where: { husnummer: { eq: $id } }) {
     nodes { ${felter} }
   }
+}`
+
+const GRUND_QUERY = `query Grund($id: String!, $t: DafDateTime!) {
   BBR_Grund(first: 20, virkningstid: $t, registreringstid: $t, where: { husnummer: { eq: $id } }) {
     nodes { id_lokalId kommunekode bestemtFastEjendom }
   }
@@ -86,18 +91,20 @@ const bbrQuery = (felter: string) => `query Bbr($id: String!, $t: DafDateTime!) 
 
 async function hentBbr(husnummerId: string) {
   const t = new Date().toISOString()
-  let data
   let advarsel: string | null = null
-  try {
-    data = await gql(bbrQuery(BYGNING_FELTER), { id: husnummerId, t })
-  } catch (e) {
-    if (!/unexpected character/i.test(String(e))) throw e
-    console.error('Felter med æ/ø/å blev afvist, prøver uden:', String(e))
-    data = await gql(bbrQuery(BYGNING_FELTER_ASCII), { id: husnummerId, t })
-    advarsel = 'Opførelsesår, tag og ydervægge kunne ikke hentes fra BBR lige nu.'
+  const hentBygninger = async () => {
+    try {
+      return await gql(bygningQuery(BYGNING_FELTER), { id: husnummerId, t })
+    } catch (e) {
+      if (!/unexpected character/i.test(String(e))) throw e
+      console.error('Felter med æ/ø/å blev afvist, prøver uden:', String(e))
+      advarsel = 'Opførelsesår, tag og ydervægge kunne ikke hentes fra BBR lige nu.'
+      return await gql(bygningQuery(BYGNING_FELTER_ASCII), { id: husnummerId, t })
+    }
   }
-  const bygninger = (data.BBR_Bygning?.nodes ?? []).filter((b) => !UDGAAET.has(String(b.status ?? '')))
-  const grunde = data.BBR_Grund?.nodes ?? []
+  const [bygData, grundData] = await Promise.all([hentBygninger(), gql(GRUND_QUERY, { id: husnummerId, t })])
+  const bygninger = (bygData.BBR_Bygning?.nodes ?? []).filter((b) => !UDGAAET.has(String(b.status ?? '')))
+  const grunde = grundData.BBR_Grund?.nodes ?? []
 
   // BFE-nummer: grund -> bestemt fast ejendom (BBR_Ejendomsrelation) -> bfeNummer
   const ejendomIds = [...new Set(grunde.map((g) => String(g.bestemtFastEjendom ?? '')))].filter((x) => UUID.test(x))
@@ -119,6 +126,28 @@ async function hentBbr(husnummerId: string) {
   return { hentet: t, kommunekode, bfe_nr: bfe.length ? String(bfe[0]) : null, alle_bfe: bfe, bygninger, advarsel }
 }
 
+/** Vejnavne der begynder med teksten (DAR). Bruges når Adressevælgerens fonetiske søgning ikke finder noget endnu. */
+async function vejePrefix(tekst: string) {
+  // DAR sammenligner med store/små bogstaver, så første bogstav gøres stort som i registret.
+  const prefix = tekst.charAt(0).toLocaleUpperCase('da') + tekst.slice(1)
+  const t = new Date().toISOString()
+  const data = await gql(
+    `query Veje($p: String!, $t: DafDateTime!) {
+      DAR_NavngivenVej(first: 50, virkningstid: $t, registreringstid: $t, where: { vejnavn: { startsWith: $p } }) {
+        nodes { vejnavn status }
+      }
+    }`,
+    { p: prefix, t },
+    DAR_URL,
+  )
+  // Status 4 og 5 = nedlagt/henlagt
+  const navne = (data.DAR_NavngivenVej?.nodes ?? [])
+    .filter((v) => !['4', '5'].includes(String(v.status ?? '')))
+    .map((v) => String(v.vejnavn ?? ''))
+    .filter(Boolean)
+  return { veje: [...new Set(navne)].sort((a, b) => a.localeCompare(b, 'da')).slice(0, 10) }
+}
+
 async function soeg(tekst: string) {
   const url = `${ADRESSEVAELGER}/soeg?${new URLSearchParams({ tekst, maal: 'husnummer,navngivenvejpostnummer', maksimum: '10', token: ADRESSEVAELGER_TOKEN })}`
   const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8_000) })
@@ -131,6 +160,11 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Brug POST' }, 405)
   try {
     const body = await req.json().catch(() => ({}))
+    if (typeof body.vejprefix === 'string') {
+      const tekst = body.vejprefix.trim()
+      if (tekst.length < 2 || tekst.length > 60 || /["\\]/.test(tekst)) return json({ error: 'Ugyldig søgetekst' }, 400)
+      return json(await vejePrefix(tekst))
+    }
     if (typeof body.soeg === 'string') {
       const tekst = body.soeg.trim()
       if (tekst.length < 2 || tekst.length > 120) return json({ error: 'Søgeteksten skal være 2-120 tegn' }, 400)

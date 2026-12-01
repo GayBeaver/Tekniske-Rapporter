@@ -86,11 +86,30 @@ export async function searchAddresses(tekst: string, signal?: AbortSignal): Prom
       if (id && f.titel) hits.push({ type: 'husnummer', id, titel: String(f.titel) })
     }
   }
+  // Adressevælgeren søger fonetisk og finder ofte først vejen, når næsten hele navnet er skrevet.
+  // Indtil da supplerer vi med vejnavne, der begynder med teksten (DAR via serverfunktionen).
+  if (hits.length === 0 && !/\d/.test(q) && q.length >= 2 && q.length <= 60) {
+    const veje = await vejePrefix(q)
+    if (signal?.aborted) throw new DOMException('Afbrudt', 'AbortError')
+    for (const vejnavn of veje) {
+      hits.push({ type: 'vej', id: `prefix-${vejnavn}`, titel: vejnavn, vejnavn })
+    }
+  }
   // Har man skrevet et husnummer, skal de konkrete adresser stå øverst.
   if (/\d/.test(q.replace(/\b\d{4}\b/g, ''))) hits.sort((a, b) => (a.type === b.type ? 0 : a.type === 'husnummer' ? -1 : 1))
   // Ens vejforslag fra flere postnumre er nyttige, men dubletter er ikke.
   const seen = new Set<string>()
   return hits.filter((h) => (seen.has(h.titel) ? false : (seen.add(h.titel), true))).slice(0, 10)
+}
+
+async function vejePrefix(tekst: string): Promise<string[]> {
+  try {
+    const { data, error } = await supabase.functions.invoke('bbr', { body: { vejprefix: tekst } })
+    if (error || !Array.isArray(data?.veje)) return []
+    return data.veje as string[]
+  } catch {
+    return []
+  }
 }
 
 /** Slår et husnummer op og finder postnr., by og kommunekode. Falder tilbage på søgeteksten. */
