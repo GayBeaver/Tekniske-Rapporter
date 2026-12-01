@@ -23,6 +23,7 @@ export function BbrCard({ bbr, loading, error, canFetch, onFetch }: Props) {
         )}
       </div>
       {error && <p className="notice err">{error}</p>}
+      {bbr?.advarsel && <p className="notice warn">{bbr.advarsel}</p>}
       {!bbr && !loading && !error && (
         <p className="muted">
           {canFetch ? 'Vælg adressen fra listen, så hentes BBR automatisk.' : 'Vælg en adresse fra søgningen for at hente BBR.'}

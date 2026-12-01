@@ -18,6 +18,17 @@ export function AddressSearch({ value, onChange, onSelect, disabled, autoFocus }
   const [typed, setTyped] = useState(false)
   const listId = useId()
   const abort = useRef<AbortController | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const caret = useRef<number | null>(null)
+
+  // Efter valg af vej: sæt markøren lige efter vejnavnet, så man kan skrive husnummeret.
+  useEffect(() => {
+    if (caret.current != null && input.current) {
+      input.current.focus()
+      input.current.setSelectionRange(caret.current, caret.current)
+      caret.current = null
+    }
+  }, [value])
 
   useEffect(() => {
     if (!typed) return
@@ -43,11 +54,20 @@ export function AddressSearch({ value, onChange, onSelect, disabled, autoFocus }
       } catch (e) {
         if ((e as Error).name !== 'AbortError') setError((e as Error).message)
       }
-    }, 200)
+    }, 150)
     return () => clearTimeout(t)
   }, [value, typed])
 
   function pick(hit: AddressHit) {
+    if (hit.type === 'vej' && hit.vejnavn) {
+      // Som DAWA: udfyld vejnavn og postnummer, og lad brugeren skrive husnummeret.
+      const head = `${hit.vejnavn} `
+      const tail = hit.postnr ? `, ${hit.postnr} ${hit.postdistrikt ?? ''}`.trimEnd() : ''
+      caret.current = head.length
+      setTyped(true)
+      onChange(head + tail)
+      return
+    }
     setOpen(false)
     setHits([])
     setTyped(false)
@@ -73,6 +93,7 @@ export function AddressSearch({ value, onChange, onSelect, disabled, autoFocus }
   return (
     <div className="addr">
       <input
+        ref={input}
         value={value}
         onChange={(e) => {
           setTyped(true)
@@ -105,7 +126,14 @@ export function AddressSearch({ value, onChange, onSelect, disabled, autoFocus }
               }}
               onMouseEnter={() => setActive(i)}
             >
-              {h.titel}
+              {h.type === 'vej' ? (
+                <>
+                  <span>{h.titel}</span>
+                  <span className="addr-hint">vælg husnr. →</span>
+                </>
+              ) : (
+                h.titel
+              )}
             </li>
           ))}
         </ul>
