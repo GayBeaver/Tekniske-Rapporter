@@ -49,10 +49,13 @@ export function BbrCard({ bbr, loading, error, canFetch, onFetch }: Props) {
                   <strong>{b.litra}</strong>
                 </td>
                 <td>{anvendelse(b.byg021BygningensAnvendelse)}</td>
-                <td>{b.byg026Opførelsesår ?? ''}</td>
+                <td>
+                  {b.byg026Opfoerelsesaar ?? ''}
+                  {b.byg027OmTilbygningsaar ? <div className="muted small">ombygget {b.byg027OmTilbygningsaar}</div> : null}
+                </td>
                 <td>{b.byg038SamletBygningsareal ? `${b.byg038SamletBygningsareal} m²` : ''}</td>
-                <td>{tag(b.byg033Tagdækningsmateriale)}</td>
-                <td>{ydervaeg(b.byg032YdervæggensMateriale)}</td>
+                <td>{tag(b.byg033Tagdaekningsmateriale)}</td>
+                <td>{ydervaeg(b.byg032YdervaeggensMateriale)}</td>
               </tr>
             ))}
           </tbody>

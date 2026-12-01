@@ -9,7 +9,7 @@
 
 // Versionen vises i appen, så man kan se om den nyeste udgave er lagt op i Supabase.
 // Husk at opdatere BBR_FUNKTION_VERSION i src/lib/address.ts samtidig.
-const VERSION = '4'
+const VERSION = '5'
 
 const BBR_URL = 'https://graphql.datafordeler.dk/BBR/v3'
 const DAR_URL = 'https://graphql.datafordeler.dk/DAR/v3'
@@ -59,6 +59,7 @@ async function gql(query: string, variables: Record<string, unknown>, url = BBR_
   return body.data ?? {}
 }
 
+// GraphQL-navne kan kun indeholde A-Z, 0-9 og _, så Datafordeleren staver æ/ø/å som ae/oe/aa.
 const BYGNING_FELTER = `
   id_lokalId
   status
@@ -66,9 +67,11 @@ const BYGNING_FELTER = `
   grund
   byg007Bygningsnummer
   byg021BygningensAnvendelse
-  byg026Opførelsesår
-  byg032YdervæggensMateriale
-  byg033Tagdækningsmateriale
+  byg026Opfoerelsesaar
+  byg027OmTilbygningsaar
+  byg032YdervaeggensMateriale
+  byg033Tagdaekningsmateriale
+  byg036AsbestholdigtMateriale
   byg038SamletBygningsareal
   byg039BygningensSamledeBoligAreal
   byg041BebyggetAreal
@@ -77,13 +80,10 @@ const BYGNING_FELTER = `
 // BBR-status for bygninger, der ikke findes mere (nedrevet / bortfaldet).
 const UDGAAET = new Set(['4', '10', '11'])
 
-// Reserve uden æ/ø/å, hvis Datafordeleren alligevel ikke kan læse dem (så mangler opført, tag og ydervægge).
-const BYGNING_FELTER_ASCII = BYGNING_FELTER.split('\n').filter((l) => !/[^\x00-\x7f]/.test(l)).join('\n')
-
 // Datafordeleren tillader kun ét rodfelt pr. forespørgsel, så bygninger og grunde hentes hver for sig.
-const bygningQuery = (felter: string) => `query Byg($id: String!, $t: DafDateTime!) {
+const BYGNING_QUERY = `query Byg($id: String!, $t: DafDateTime!) {
   BBR_Bygning(first: 100, virkningstid: $t, registreringstid: $t, where: { husnummer: { eq: $id } }) {
-    nodes { ${felter} }
+    nodes { ${BYGNING_FELTER} }
   }
 }`
 
@@ -95,18 +95,11 @@ const GRUND_QUERY = `query Grund($id: String!, $t: DafDateTime!) {
 
 async function hentBbr(husnummerId: string) {
   const t = new Date().toISOString()
-  let advarsel: string | null = null
-  const hentBygninger = async () => {
-    try {
-      return await gql(bygningQuery(BYGNING_FELTER), { id: husnummerId, t })
-    } catch (e) {
-      if (!/unexpected character/i.test(String(e))) throw e
-      console.error('Felter med æ/ø/å blev afvist, prøver uden:', String(e))
-      advarsel = 'Opførelsesår, tag og ydervægge kunne ikke hentes fra BBR lige nu.'
-      return await gql(bygningQuery(BYGNING_FELTER_ASCII), { id: husnummerId, t })
-    }
-  }
-  const [bygData, grundData] = await Promise.all([hentBygninger(), gql(GRUND_QUERY, { id: husnummerId, t })])
+  const advarsel: string | null = null
+  const [bygData, grundData] = await Promise.all([
+    gql(BYGNING_QUERY, { id: husnummerId, t }),
+    gql(GRUND_QUERY, { id: husnummerId, t }),
+  ])
   const bygninger = (bygData.BBR_Bygning?.nodes ?? []).filter((b) => !UDGAAET.has(String(b.status ?? '')))
   const grunde = grundData.BBR_Grund?.nodes ?? []
 

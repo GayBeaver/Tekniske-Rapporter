@@ -40,7 +40,7 @@ export interface AddressDetails {
 let useProxy = false
 
 /** Den version af serverfunktionen "bbr", som denne udgave af appen forventer. */
-export const BBR_FUNKTION_VERSION = '4'
+export const BBR_FUNKTION_VERSION = '5'
 export const GAMMEL_FUNKTION =
   'Serverfunktionen "bbr" i Supabase er en ældre udgave. Læg den nye op (se README, "Læg serverfunktionen op").'
 
