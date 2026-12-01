@@ -81,8 +81,14 @@ Data gemmes på sagen, så de også er der uden net.
 ### Opsætning (én gang)
 
 1. **Database:** kør `supabase/migrations/0003_bbr.sql` i Supabase under SQL Editor.
-2. **API-nøgle fra Datafordeleren:** log ind på [portal.datafordeler.dk](https://portal.datafordeler.dk),
-   opret et *IT-system* og lav en *API-nøgle* til det. Kopiér nøglen. Del den ikke i chat eller i git.
+2. **API-nøgle fra Datafordeleren:** brug den nye selvbetjeningsportal
+   [portal.datafordeler.dk/hjem](https://portal.datafordeler.dk/hjem), ikke den gamle "Konto"-side på
+   datafordeler.dk (dens "tjenestebrugere" virker ikke med BBR-tjenesten).
+   - Log ind med MitID, eller vælg "Opret Bruger" med e-mail og bekræft e-mailen.
+   - Opret et *IT-system* (fx "Tekniske Rapporter").
+   - Åbn IT-systemet, find "API-Keys", tryk "Opret", giv nøglen et navn og tryk "Opret".
+   - Tryk "Kopier". Nøglen vises kun én gang og virker efter 15 minutter. Den gælder i 2 år og kan forlænges.
+   - Del den ikke i chat eller i git.
 3. **Gem nøglen i Supabase:** gå til **Edge Functions → Secrets** og tilføj
    navnet `DATAFORDELER_API_KEY` med nøglen som værdi.
 4. **Læg funktionen op:** gå til **Edge Functions → Deploy a new function → Via Editor**.
