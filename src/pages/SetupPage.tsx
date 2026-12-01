@@ -2,6 +2,10 @@ export function SetupPage() {
   return (
     <div className="auth-wrap">
       <div className="card auth-card">
+        <div className="auth-logo">
+          <img src="/icon.svg" alt="" />
+          Tekniske Rapporter
+        </div>
         <h1>Opsætning mangler</h1>
         <p>Appen kender ikke din Supabase-database endnu.</p>
         <ol>

@@ -43,6 +43,10 @@ export function OnboardingPage() {
   return (
     <div className="auth-wrap">
       <form className="card auth-card" onSubmit={submit}>
+        <div className="auth-logo">
+          <img src="/icon.svg" alt="" />
+          Tekniske Rapporter
+        </div>
         <h1>Velkommen</h1>
         <p>
           Du er logget ind som <strong>{session?.user.email}</strong>, men er ikke tilknyttet et firma endnu.

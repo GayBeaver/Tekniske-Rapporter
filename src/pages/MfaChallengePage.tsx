@@ -30,6 +30,10 @@ export function MfaChallengePage() {
   return (
     <div className="auth-wrap">
       <form className="card auth-card" onSubmit={submit}>
+        <div className="auth-logo">
+          <img src="/icon.svg" alt="" />
+          Tekniske Rapporter
+        </div>
         <h1>To-faktor</h1>
         <p>Indtast den 6-cifrede kode fra din godkendelses-app.</p>
         {error && <p className="notice err">{error}</p>}
