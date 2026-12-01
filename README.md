@@ -68,6 +68,31 @@ npm run preview
 Åbn adressen i Edge eller Chrome og vælg **Installer app** i adresselinjen.
 Til tablets skal appen ligge på en rigtig adresse med https (fx Vercel eller Netlify, EU-region).
 
+## Adressesøgning og BBR
+
+Når man opretter en sag, søger man adressen frem og vælger den på listen. Så udfyldes postnr., by,
+kommunenr. og BFE-nr. automatisk, og bygningerne hentes fra BBR (anvendelse, opførelsesår, areal, tag og ydervægge).
+Data gemmes på sagen, så de også er der uden net.
+
+- **Adressesøgning** bruger Klimadatastyrelsens *Adressevælger* (afløseren for DAWA). Den kræver ingen nøgle.
+- **BBR** hentes fra Datafordeleren gennem en lille serverfunktion i Supabase (`supabase/functions/bbr`),
+  så API-nøglen aldrig ligger i appen.
+
+### Opsætning (én gang)
+
+1. **Database:** kør `supabase/migrations/0003_bbr.sql` i Supabase under SQL Editor.
+2. **API-nøgle fra Datafordeleren:** log ind på [portal.datafordeler.dk](https://portal.datafordeler.dk),
+   opret et *IT-system* og lav en *API-nøgle* til det. Kopiér nøglen. Del den ikke i chat eller i git.
+3. **Gem nøglen i Supabase:** gå til **Edge Functions → Secrets** og tilføj
+   navnet `DATAFORDELER_API_KEY` med nøglen som værdi.
+4. **Læg funktionen op:** gå til **Edge Functions → Deploy a new function → Via Editor**.
+   Kald funktionen `bbr`, slet eksempelkoden, indsæt hele indholdet af `supabase/functions/bbr/index.ts`
+   og tryk **Deploy**. Lad "Verify JWT" være slået til, så kun loggede brugere kan bruge den.
+5. Prøv at oprette en ny sag og søg en adresse frem.
+
+Får du en fejl i kortet "Bygninger fra BBR", står der hvad der mangler. Den præcise fejl fra
+Datafordeleren kan også ses i Supabase under **Edge Functions → bbr → Logs**.
+
 ## Mappestruktur
 
 ```
@@ -82,9 +107,7 @@ supabase/migrations/      databaseskema og sikkerhedsregler
 
 ## Næste skridt
 
-1. Adressesøgning med BBR, kommunenr. og BFE via Datafordeleren (kræver webbruger på datafordeler.dk).
-   DAWA lukkede 1. juli 2026.
-2. Sælgeroplysninger, som skal være udfyldt før rapporten kan startes
-3. Bygninger, bygningsdele og skader med fotos
-4. Skadestekstbibliotek pr. bruger og firma
-5. Indberetning til Erhvervsstyrelsen, når adgangen til deres backend er på plads
+1. Sælgeroplysninger, som skal være udfyldt før rapporten kan startes
+2. Bygningsdele og skader med fotos
+3. Skadestekstbibliotek pr. bruger og firma
+4. Indberetning til Erhvervsstyrelsen, når adgangen til deres backend er på plads
