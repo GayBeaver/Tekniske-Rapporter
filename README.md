@@ -91,10 +91,33 @@ Data gemmes på sagen, så de også er der uden net.
    - Del den ikke i chat eller i git.
 3. **Gem nøglen i Supabase:** gå til **Edge Functions → Secrets** og tilføj
    navnet `DATAFORDELER_API_KEY` med nøglen som værdi.
-4. **Læg funktionen op:** gå til **Edge Functions → Deploy a new function → Via Editor**.
-   Kald funktionen `bbr`, slet eksempelkoden, indsæt hele indholdet af `supabase/functions/bbr/index.ts`
-   og tryk **Deploy**. Lad "Verify JWT" være slået til, så kun loggede brugere kan bruge den.
+4. **Læg funktionen op:** se næste afsnit.
 5. Prøv at oprette en ny sag og søg en adresse frem.
+
+### Læg serverfunktionen op (og igen, hver gang den er ændret)
+
+**Nemmest, med kommandolinjen** (ingen kopiering). Første gang:
+
+```bash
+npx supabase login
+npx supabase link --project-ref DIT-PROJEKT-ID
+```
+
+Projekt-id'et er den del af din Supabase-adresse, der står før `.supabase.co`.
+Derefter, hver gang funktionen er ændret:
+
+```bash
+git pull
+npm run deploy:bbr
+```
+
+**Eller i browseren:** gå til **Edge Functions → bbr → Code**, slet al koden, indsæt hele indholdet af
+`supabase/functions/bbr/index.ts` fra din computer (efter `git pull`) og tryk **Deploy**.
+Første gang laves funktionen under **Deploy a new function → Via Editor** med navnet `bbr`.
+Lad "Verify JWT" være slået til, så kun loggede brugere kan bruge den.
+
+**Tjek versionen:** øverst i koden står `const VERSION = '…'`. Er den lagt op i en ældre udgave,
+end appen forventer, skriver appen det i kortet "Bygninger fra BBR".
 
 Får du en fejl i kortet "Bygninger fra BBR", står der hvad der mangler. Den præcise fejl fra
 Datafordeleren kan også ses i Supabase under **Edge Functions → bbr → Logs**.

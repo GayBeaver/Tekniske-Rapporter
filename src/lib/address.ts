@@ -39,6 +39,15 @@ export interface AddressDetails {
 
 let useProxy = false
 
+/** Den version af serverfunktionen "bbr", som denne udgave af appen forventer. */
+export const BBR_FUNKTION_VERSION = '4'
+export const GAMMEL_FUNKTION =
+  'Serverfunktionen "bbr" i Supabase er en ældre udgave. Læg den nye op (se README, "Læg serverfunktionen op").'
+
+export function isOldFunction(body: unknown) {
+  return String((body as { version?: unknown } | null)?.version ?? '') !== BBR_FUNKTION_VERSION
+}
+
 export async function searchAddresses(tekst: string, signal?: AbortSignal): Promise<AddressHit[]> {
   const q = tekst.trim()
   if (q.length < 2) return []
@@ -148,7 +157,7 @@ export async function functionError(error: unknown): Promise<string> {
   if (ctx && typeof ctx.json === 'function') {
     try {
       const b = await ctx.json()
-      if (b?.error) return b.error
+      if (b?.error) return isOldFunction(b) ? `${b.error} ${GAMMEL_FUNKTION}` : b.error
     } catch {
       /* ignorer */
     }
