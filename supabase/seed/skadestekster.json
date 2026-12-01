@@ -1,0 +1,4598 @@
+{
+  "om": "Startbibliotek med skadestekster udtrukket af tidligere tilstandsrapporter (Husweb, version 10.0). Kun tekster, ingen adresser, navne eller sagsnumre. Retning og placering (fx \"mod syd\") står stadig i nogle tekster og rettes på den enkelte sag.",
+  "antal_rapporter": 27,
+  "vurderinger": {
+    "kritisk": "Kritisk skade",
+    "alvorlig": "Alvorlig skade",
+    "mindre_alvorlig": "Mindre alvorlig skade",
+    "mulig": "Mulig skade"
+  },
+  "skadestekster": [
+    {
+      "id": "st-001",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Tagbelægningen ligger med for lille hældning i forhold til leverandørens anvisninger.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 3
+    },
+    {
+      "id": "st-002",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der er flere steder revner i rygningspladerne.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": "Skaderne skyldes enten alder og slid gennem tiden, eller at pladerne er spændt for hårdt fast.",
+      "brugt": 2
+    },
+    {
+      "id": "st-003",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Sternkanten mangler afdækning.",
+      "risiko": "Der er risiko for at vand kan trække ind og give fugtskader på bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-004",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der er enkelte steder revner i bølgepladerne bl.a. mod nord øst.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": "Skaderne skyldes enten alder og slid gennem tiden, eller at pladerne er spændt for hårdt fast.",
+      "brugt": 1
+    },
+    {
+      "id": "st-005",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der er enkelte steder revner i bølgepladerne bl.a. mod syd øst.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": "Skaderne skyldes enten alder og slid gennem tiden, eller at pladerne er spændt for hårdt fast.",
+      "brugt": 1
+    },
+    {
+      "id": "st-006",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der er flere steder huller omkring tagskruerne.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-007",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der er flere steder revner i bølgepladerne Bl.a. Mod syd vest og mod nord.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": "Det vurderes at taget ikke har nogen væsentlig restlevetid og bør skiftes inden for en kortere periode. Der kunne dog ikke fra loftsrummet registreres gennemgående revner!",
+      "brugt": 1
+    },
+    {
+      "id": "st-008",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der er lagt delvist ny belægning ovenpå det eksisterende tagpap. Samlinger slutter ikke tæt.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-009",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der er nedbrydning i lægter især mod vest.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": "Forholdet skønnes at skyldes den lave hældning på taget.",
+      "brugt": 1
+    },
+    {
+      "id": "st-010",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der er utæthed i tagrende mod nord.",
+      "risiko": "Utætheder i tagrendesystemet giver risiko for opfugtning af de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-011",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der er utætheder i samlinger ved tagrenden mod nord.",
+      "risiko": "Utætheder i tagrendesystemet giver risiko for opfugtning af de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-012",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der mangler et nedløb fra tagrenden og der mangler endebunde ved tagrenden.",
+      "risiko": "Facaden er eller kan blive opfugtet på grund af vand fra taget.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-013",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der mangler flere tagsten ved skotrenden mod nord vest.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": "Der var åbent til den bagvedliggende konstruktion.",
+      "brugt": 1
+    },
+    {
+      "id": "st-014",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der mangler inddækning af sternen.",
+      "risiko": "Der er risiko for at der kan trænge vand ned i de bagvedliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-015",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Der mangler tagpladeskruer ved tagplade til venstre for udestuen mod syd.",
+      "risiko": "Der er risiko for vandindtrængning og følgeskader på de underliggende bygningsdele.",
+      "bemaerkning": "Pladen kan løsne sig ved blæst.",
+      "brugt": 1
+    },
+    {
+      "id": "st-016",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Inddækning mellem lav og bygning og hovedbygningen er utæt mod nord øst.",
+      "risiko": "Der er risiko for at vand kan trække ind og give fugtskader på bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-017",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Inddækningen mellem taget og tagvinduet over karnappen er ikke tæt.",
+      "risiko": "Der er risiko for at vand kan trække ind og give fugtskader på bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-018",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Rygningspladerne er flere steder nedbrudte i overfladen.",
+      "risiko": "Utætte rygningsplader kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-019",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Samlinger især ved grater har sluppet vedhæftningen flere steder.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-020",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Tagbelægningen har en nedbøjning, og har flere buler og er enkelte steder med åbne samlinger især midt på.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-021",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Tagbelægningen især mod nord er flere steder nedbrudt i overfladen.",
+      "risiko": "Utætte rygningsplader kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-022",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Tagbelægningen især mod øst er generelt nedbrudt i overfladen.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": "Skaderne skyldes alder og slid.",
+      "brugt": 1
+    },
+    {
+      "id": "st-023",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Tagnedløbet et gået fra tagrenden mod syd vest.",
+      "risiko": "Facaden er eller kan blive opfugtet på grund af vand fra taget.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-024",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Tagpapbelægningen har mistet sin styrke og fleksibilitet.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-025",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Tagrenden er utæt i samlingen mod vest.",
+      "risiko": "Utætheder i tagrendesystemet giver risiko for opfugtning af de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-026",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "kritisk",
+      "skade": "Tagrenden mangler endebund midt mod vejen.",
+      "risiko": "Utætheder i tagrendesystemet giver risiko for opfugtning af de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-027",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Der mangler en inddækning mod syd øst.",
+      "risiko": "Der er risiko for at vand kan trække ind og give fugtskader på bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-028",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Bølgeeternittagplader er af asbestfri type og har nedbrydning i kanter og overflader.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-029",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Der er enkelte let gabende tegl ved skorsten og fuger i skorsten mangler stedvist tilstrækkelig udfyldning eksempelvis mod syd og skorsten I loftrummet er stedvist med løbesod og let pudsafskalninger og forhøjet fugtindhold og mindre revner.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-030",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Der er enkelte tagsten mod øst med der ligger lidt ujævnt og er begyndt at glide ned.",
+      "risiko": "Taget vurderes tæt for nuværende men der er risiko for videre udvikling og utætheder på sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-031",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Der er folder og dampbuler i tagbelægningen over udestuen.",
+      "risiko": "Der er risiko for vandindtrængning og følgeskader på de underliggende bygningsdele.",
+      "bemaerkning": "Dampbuler opstår på grund af, at der er luft under tagpapbelægningen. Ofte skyldes det fejl under den håndværksmæssige udførelse.",
+      "brugt": 1
+    },
+    {
+      "id": "st-032",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Der er ikke udført tagrende og tagnedløb mod nord.",
+      "risiko": "Regnvand fra taget kan opfugte facader og sokler.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-033",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Der mangler en inddækning mellem taget og carporten.",
+      "risiko": "Der er risiko for at vand kan trække ind og give fugtskader på bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-034",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Dækbrædderne mod syd er under nedbrydning.",
+      "risiko": "Skaden vil forsat udvikle sig.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-035",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte steder nedbrudt træ i vindskeder eksempelvis mod Sydvest.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-036",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte tagsten ligger skævt især ved vinduet mod vest.",
+      "risiko": "Der er risiko for at der på sigt kan trænge vand ind i de bagvedliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-037",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Rygningsmørtlen er revnet.",
+      "risiko": "Der er på sigt risiko for yderligere skades udvikling og vand indtrængning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-038",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Skorsten ved den oprindelig del af beboelsen fremstår med løse og defekte fuger.",
+      "risiko": "Forholdet vil udvikle sig yderligere på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-039",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Skorstenens fuger er løse, og nogle af dem er faldet ud.",
+      "risiko": "Der er risiko for yderligere skades udvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-040",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Tagbelægningen bygningen rundt bl.a. mod øst og mod syd vest er flere steder nedbrudt i overfladen.",
+      "risiko": "Vandindtrængning kan på længere sigt medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": "Der var ved besigtigelsen ikke konstateret gennemgående revner.",
+      "brugt": 1
+    },
+    {
+      "id": "st-041",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Tagrender har deformationer og utætheder, og fremstår generelt nedslidte bl.a. ved skotrende mod nordøst.",
+      "risiko": "Forholdet skønnes ikke at give anledning til skader på andre bygningsdele, men vil på længere sigt udvikle sig.",
+      "bemaerkning": "Tagrende er tætnet med alutape.",
+      "brugt": 1
+    },
+    {
+      "id": "st-042",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Underbeklædningen mod syd øst og langs facaden mod øst er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-043",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Undertaget er under nedbrydning mod vest og øst og især mod nord vest.",
+      "risiko": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": "Der er ingen skader at se ved eftersynet.",
+      "brugt": 1
+    },
+    {
+      "id": "st-044",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Vindskeden mod nord vest er under nedbrydning.",
+      "risiko": "Skaden vil forsat udvikle sig.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-045",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "alvorlig",
+      "skade": "Vindskeden mod syd øst er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-046",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Beslag og skruer, som holder tagnedløbet mod nord øst, er rustne.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-047",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er revne og løs fuge rundt under/langs skorstenen.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-048",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er rust i tagrender bl.a. mod vest.",
+      "risiko": null,
+      "bemaerkning": "Der er tale om overfladisk korrosion, der ikke skønnes at udvikle sig væsentligt.",
+      "brugt": 1
+    },
+    {
+      "id": "st-049",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er utæthed i tagrenden ved endebund mod nord vest.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-050",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "En tagsten ved skotrende mod sydvest har et mindre afknæk/revne.",
+      "risiko": null,
+      "bemaerkning": "Revne er i overlæg med underliggende tegl og vurderes uden risiko.",
+      "brugt": 1
+    },
+    {
+      "id": "st-051",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte af skorstens fuger er løse og faldet ud.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-052",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Forskellingen var med mindre revner og puds afskallinger.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-053",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Skorstenens puds mangler vedhæftning, og noget af det er faldet af.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-054",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Spær er stedvist med insekthuller og boremel eksempelvis mod syd øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-055",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Tagdækningen er stedvist med let ujævnheder.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-056",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Taghætte mod sydøst er bukket og skadet i toppen.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-057",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Tagkonstruktionens ventilationsforhold skønnes at være begrænset / under dagens normer i det der blandt andet er møtlet tæt i rygningen.",
+      "risiko": null,
+      "bemaerkning": "Konstruktionen skønnes at have stået sådan igennem flere år uden der kunne konstateres skader grundet dette ved besigtigelsen.",
+      "brugt": 1
+    },
+    {
+      "id": "st-058",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Tagpap slipper enkelte steder ved slutblik ved tagfoden bl.a. mod nord vest.",
+      "risiko": null,
+      "bemaerkning": "Ved besigtigelsen skønnes det ikke der var risiko for vandindtrængning.",
+      "brugt": 1
+    },
+    {
+      "id": "st-059",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Tagrende har deformationer og fremstår generelt nedslidte.",
+      "risiko": null,
+      "bemaerkning": "Der kunne ikke registreres følgeskader ved besigtigelsen, og der vurderes ikke at være nærliggende risiko for skade.",
+      "brugt": 1
+    },
+    {
+      "id": "st-060",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Tegl er stedvist med let gabende samlinger og små afslåede kanter eksempelvis ved ovenlysvindue mod syd samt mod Sydvest.",
+      "risiko": null,
+      "bemaerkning": "Ved tagdækninger med denne alder må der forventes løbende vedligeholdelse med bl.a. overstrygning og understrygning så risikoen for utætheder og følgeskader slettes.",
+      "brugt": 1
+    },
+    {
+      "id": "st-061",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Udvendigt træværk ved og omkring tag har påbegyndende nedbrudt træ. Forholdet er konstateret i vindskeder mod sydvest.",
+      "risiko": null,
+      "bemaerkning": "Omfanget er på nuværende tidspunkt så begrænset, at der ikke skønnes at være nogen risiko.",
+      "brugt": 1
+    },
+    {
+      "id": "st-062",
+      "placering": "udvendig",
+      "kategori": "Tag",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Undertaget er enkelte steder flosset ved tagfoden bl.a. mod syd øst.",
+      "risiko": null,
+      "bemaerkning": "Der skønnes ingen nærliggende risiko for anden bygningsbeskadigelse.",
+      "brugt": 1
+    },
+    {
+      "id": "st-063",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "kritisk",
+      "skade": "Rækværk ved udvendig trappe til tagrum er med nedbrydning og med vandrette balustre som man kan kravle på.",
+      "risiko": "Der er risiko for at personer kan falde ned fra trappen.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-064",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "kritisk",
+      "skade": "Træbeklædningen bl.a. mod syd øst er enkelte steder under nedbrydning.",
+      "risiko": "Der er risiko for fugt- og følgeskader på de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-065",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "kritisk",
+      "skade": "Træbeklædningen mod syd er under nedbrydning.",
+      "risiko": "Der er risiko for fugt- og følgeskader på de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-066",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er enkelte revner i sålbænkene mod syd.",
+      "risiko": "Revner i sålbænken kan medføre, at der trænger vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": "Der var ingen skader at se ved besigtigelsen.",
+      "brugt": 2
+    },
+    {
+      "id": "st-067",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "De pudsede facader mod nord vest med udvendig isolering har store revner.",
+      "risiko": "Revnerne ødelægger facadens tæthed og vil kunne give følgeskader på de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-068",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er delaminering og begyndende nedbrydning i gavl mod vest.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-069",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er enkelte områder bygningen rundt bl.a. mod nord øst, hvor facadepudsen ikke har vedhæftning til underlaget.",
+      "risiko": "Der er nærliggende risiko for, at pudslaget løsner sig mere, hvilket medfører, at skaden udvikler sig yderligere.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-070",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er enkelte områder mod nord vest og midt mod nord, hvor pudsen er skallet af.",
+      "risiko": "Skaden vil fortsat udvikle sig, og mængden af afskalninger vil sandsynligvis vokse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-071",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er flere områder Bl.a. mod syd øst og øst og ved hovedbygningen mod vest, hvor facadepudsen ikke har vedhæftning til underlaget.",
+      "risiko": "Der er nærliggende risiko for, at pudslaget løsner sig mere, hvilket medfører, at skaden udvikler sig yderligere.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-072",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er flere områder bl.a. ved hjørnet mod øst, hvor pudsen er skallet af.",
+      "risiko": "Skaden vil fortsat udvikle sig, og mængden af afskalninger vil sandsynligvis vokse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-073",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er flere områder på vangen til hovedtrappen , hvor facadepudsen ikke har vedhæftning til underlaget.",
+      "risiko": "Der er nærliggende risiko for, at pudslaget løsner sig mere, hvilket medfører, at skaden udvikler sig yderligere.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-074",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er flere store revner under og over vinduer på facaden mod syd øst og mod nord vest især over døren mod nord vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-075",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er nedbrydning i carportens søjler mod terræn.",
+      "risiko": "Forholdet er p.t. begrænset, men kan på længere sigt udvikle sig.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-076",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er områder med porøse og udfaldne/udvaskede fuger samt skadede sten i murværket, ses f.eks. mod syd.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-077",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er områder med porøse og udfaldne/udvaskede fuger samt skadede sten i murværket, ses f.eks. ved dør.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-078",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er områder mod nord øst og syd vest Hvor der er revner og, hvor pudsen er skallet af.",
+      "risiko": "Skaden vil fortsat udvikle sig, og mængden af afskalninger vil sandsynligvis vokse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-079",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er områder mod syd øst, hvor pudsen er skallet af.",
+      "risiko": "Afskalningen vil fortsætte og kan medføre, at skaden udvikler sig til nedbrydning af de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-080",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er områder mod vest med fugtudtræk og, hvor facadepudsen ikke har vedhæftning til underlaget.",
+      "risiko": "Der er nærliggende risiko for, at pudslaget løsner sig mere, hvilket medfører, at skaden udvikler sig yderligere.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-081",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er revner i de pudsede ovetflader mod vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-082",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der er store revner i murværket under og over vinduet mod nord.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-083",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Der et nedbrydning i gulvbrædderne på altanen mod syd øst.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-084",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Facaderne er generelt fugtige ved jorden hele bygningen rundt.",
+      "risiko": "Opfugtningerne vil fortsætte og kan medføre skader på facaderne som eksempelvis fugtskader og afskallinger i puds.",
+      "bemaerkning": "Der kunne enkelte steder måles fugt indvendigt.",
+      "brugt": 1
+    },
+    {
+      "id": "st-085",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Fugen ved sålbænken er faldet ud ved vinduet mod syd øst.",
+      "risiko": "De nedbrudte fuger kan medføre, at der trænger vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-086",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Fugerne Bl.a. ved gavl mod vest og midt på facaden mod øst er enkelte steder løse og delvist faldet ud.",
+      "risiko": "Nedbrudte og manglende fuger vil medføre, at skaden på murværket udvikler sig yderligere.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-087",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Fugerne er porøse og udvaskede i bunden af gavlen mod vest.",
+      "risiko": "Nedbrudte fuger vil medføre, at skaden på murværket udvikler sig yderligere.",
+      "bemaerkning": "Forholdet skønnes at skyldes for lav terrænhøjde.",
+      "brugt": 1
+    },
+    {
+      "id": "st-088",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Fugerne i murværket mod nord øst har i et område tegn på angreb af murbier.",
+      "risiko": "Der er risiko for, at murværket vil blive mere og mere ustabilt i det område, der er angrebet.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-089",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Hjørnelisten er knækket ved beklædningen mod nord vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-090",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "I murværket er der større langsgående revne midt mod nord og mod Syd/syd vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-091",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "I murværket flere steder mod syd øst og mod nord er der mindre revner.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-092",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "I murværket i facaden med viderforløb op i gedimsen mod nord og til venstre for vinduet mod syd vest og til venstre for vinduet mod syd øst er der revner.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-093",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "I murværket midt på facaden mod syd vest og ved hjørne mod vest og mod nord øst og nord vest er der revner.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-094",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "I murværket mod nord vest og mod syd vest og især midt mod syd er der større revner.",
+      "risiko": "Revnerne vil forsat udvikle sig og kan give følgeskader i de omkringliggende konstruktioner såsom indvendige vægge.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-095",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "I murværket over vinduet midt mod nord er der større revner.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-096",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "I murværket ved bunden mod syd syd vest er der større revner.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-097",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "I murværket ved hjørnet mod øst og mod syd og over porte mod nord vest er der større revner.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-098",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Rækværket på altanen mod nord øst og altan mod syd øst er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-099",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Samlingen mellem læmuren og hovedhuset mod syd vest har en revne.",
+      "risiko": "Revnerne kan fortsat udvikle sig og dermed medføre yderligere skade eller sætninger.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-100",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Terræn er stedvist lidt for højt mod vest ved terrassedør hvor der er lidt afskalning på puds.",
+      "risiko": "Der er risiko for opfugtninger og yderligere afskalning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-101",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Træbeklædningen bl.a. mod syd vest er enkelte steder under nedbrydning.",
+      "risiko": "Der er på længere sigt risiko for fugt- og følgeskader på de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-102",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Træbeklædningen er med begyndendenedbrydninger mod terræn.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-103",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Træbeklædningen især mod nord og mod syd øst er enkelte steder under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-104",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Træbeklædningen mod nord har huller efter borebiller og er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere skades udvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-105",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Træbeklædningen mod nord vest og mod vest er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-106",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Træbeklædningen mod syd vest er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-107",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Træbeklædningen mod øst er enkelte steder under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-108",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "alvorlig",
+      "skade": "Udvendig trappe til tagrum er med nedbrydninger i både trin og vanger.",
+      "risiko": "Skaden vil stadig udvikle sig og på sigt kan der være risiko for personskade ved færdsel derpå.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-109",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte områder Bl.a. mod syd øst og øst og ved hovedbygningen mod vest, hvor facadepudsen ikke har vedhæftning til underlaget.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-110",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte områder bl.a. mod nord, hvor overfladen på murstenene skaller af.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-111",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte revner i fugerne mod nord vest.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-112",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte revner i fugerne mod øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-113",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte revner i fugerne under vinduet mod syd øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-114",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er lidt løs puds på facader f.eks mod øst.",
+      "risiko": null,
+      "bemaerkning": "Forholdet er af begrænset omfang.",
+      "brugt": 1
+    },
+    {
+      "id": "st-115",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er områder mod vest, hvor murstenene i læmuren skaller i overfladen.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-116",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er registret en enkelt mindre revne ved terrassen mod syd vest.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-117",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er revner i gesimsen mod syd øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-118",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er revner i gesimsen over hoveddøren og ved vinduet til venstre for.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-119",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Fuger mangler stedvist tilstrækkelig udfyldning eksempelvis ved trappe mod nord samt mod Sydvest og der er enkelte revner og frostsprængte sten/sten med overfladeskader eksempelvis mod Vej samt over og under vindue mod nordøst samt ved døren mod nord.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-120",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Fugerne er enkelte steder hullede og porøse bl.a. mod øst og mod nord.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-121",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Fugerne til højre for døren mod øst er løse og delvist faldet ud.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-122",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "I murværket bl.a. mod syd vest og over vinduet mod nord vest er der mindre revner.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-123",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "I murværket flere steder bl.a. mod syd øst og mod nord er der mindre revner. Der er revner i gesimsen mod syd øst og øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-124",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "I murværket midt på facaden mod nord over vinduet er der mindre revner.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-125",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "I murværket mod syd øst er der mindre revner.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-126",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "I murværket ved gavl mod syd øst er der mindre revner.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-127",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "I murværket ved karnap og ved hjørne mod syd øst er der mindre revner.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-128",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Sålbænken har mindre revner ved vinduet mod syd øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-129",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Ydervægge har enkelte revner, bl.a. mod syd, sydvest.",
+      "risiko": null,
+      "bemaerkning": "Revner var uden væsentlig forskydning og vurderes at være i ro - mindre bevægelse over en længere årrække samt mindre revnedannelse efter reparation kan dog forekomme. Revnedannelser af denne karakter er almindelig forekommende og giver kun sjældent anledning til større konstruktionsmæssige problemer.",
+      "brugt": 1
+    },
+    {
+      "id": "st-130",
+      "placering": "udvendig",
+      "kategori": "Ydervægge",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Ydervægge har enkelte revner, f.eks. over garageport samt dør.",
+      "risiko": null,
+      "bemaerkning": "Der kunne ikke registreres følgeskader ved besigtigelsen, og der vurderes ikke at være nærliggende risiko for skade.",
+      "brugt": 1
+    },
+    {
+      "id": "st-131",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "kritisk",
+      "skade": "Der er ikke lavet gelænder på trappen mod nord.",
+      "risiko": "Der er risiko for, at man kan falde ned.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-132",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "kritisk",
+      "skade": "Der er ikke lavet gelænder på trappen ved døren mod nord.",
+      "risiko": "Der er risiko for, at man kan falde ned.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-133",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "kritisk",
+      "skade": "Ristene til ventilering af krybekælderen mod nord øst og midt mod syd er for tæt på terræn.",
+      "risiko": "Der er risiko for, at vand kan løbe gennem ristene og ind i krybekælderen.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-134",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Den frie sokkelhøjde især mod nord er for lav.",
+      "risiko": "Facaden blive opfugtet, når regnvand sprøjter op på soklen og facaden.",
+      "bemaerkning": "Flisebelægningen er lagt over fugt spærre mod nord, det medføre at vand kan trænge ind over soklen og ind i de bagvedliggende konstruktioner.",
+      "brugt": 1
+    },
+    {
+      "id": "st-135",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Der er flere større områder med afskallinger i rum under hovedtrappen.",
+      "risiko": "Det skønnes, at betonens kvalitet er dårlig. Hvis der trænger vand ind i betonen, kan der opstå frostskader.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-136",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Der er løs puds på sokkel mod f.eks syd og øst.",
+      "risiko": "Der er risiko for videre udvikling af skader.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-137",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Der er mindre områder på soklen mod vest og nord vest, hvor pudsen er skallet af.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-138",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Der er mindre revner i soklen midt på facaden mod syd vest, der fortsætter op i facaden.",
+      "risiko": "Der er risiko for, at revnen vil udvikle sig videre op i facaden.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-139",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Der er revner i soklen mod nord øst og mod nord vest, der fortsætter op i facaden.",
+      "risiko": "Der er risiko for, at revnen vil udvikle sig videre op i facaden.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-140",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Der er større revner i puds/isolering ved soklen mod nord haven.",
+      "risiko": "Der er risiko for opfugtning og skader på de bagvedliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-141",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Der er større revner i pudsen under døren mod syd vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-142",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Det er større revne i soklen mod øst og midt mod nord.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-143",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte klinker på trappen er revnede og flere mangler vedhæftning ved begge trapper mod nord.",
+      "risiko": "De revnede klinker kan medføre fugt og skader på den underliggende beton.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-144",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte klinker på trappen mod øst har begrænset vedhæftning, og nogle ligger løse.",
+      "risiko": "De løse klinker kan medføre skader på den underliggende beton.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-145",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte klinker på trappen ved døren mod nord øst har begrænset vedhæftning.",
+      "risiko": "De løse klinker kan medføre skader på den underliggende beton.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-146",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Klinker på trappen mod nord har begrænset vedhæftning, og nogle ligger løse.",
+      "risiko": "De løse klinker kan medføre skader på den underliggende beton.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-147",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "På undersiden af trappen og trappevanger er der udfældninger af salte.",
+      "risiko": "Skader i belægning kan medføre yderligere skader på den underliggende beton.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-148",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Samlingen mellem trappen og facaden mod syd vest og nord vest er revnet.",
+      "risiko": "Over en længere periode er der risiko for holdbarheden.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-149",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Sokkelpuds bl.a. mod vest og nordvest mangler vedhæftning enkelte steder.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-150",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Sokkelpuds mod nord vest mangler vedhæftning.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-151",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Sokkelpuds mod vest er med afskallinger og er ikke ført under terræn.",
+      "risiko": "Der er risiko for, at der kan trænge fugt og vand ind i betonen og de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-152",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Sokkelpuds ved læmuren mangler vedhæftning.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-153",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Soklen bygningen rundt bl.a. mod nord vest og mod syd øst har revner.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-154",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Soklen er under nedbrydning især mod nord vest og syd vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-155",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Soklen midt mod nord har større revner.",
+      "risiko": "Der er risiko for, at revnen vil udvikle sig videre op i facaden.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-156",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Soklen mod nord vest og syd syd vest har større revner.",
+      "risiko": "Der er risiko for, at revnen vil udvikle sig videre op i facaden.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-157",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Soklen mod øst og mod syd har revner.",
+      "risiko": "Der er risiko for, at revnen vil udvikle sig videre op i facaden.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-158",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Stenbeklædning på udvendige trappe ved terrasse mod syd er med revner og afskalninger, enkelte sten er manglende.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-159",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Stolper/ Søjler er stedvist med nedbrudt træ eksempelvis mod terræn mod nord øst.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-160",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Terræn er for tæt på underkanten af ydervæg mod nord.",
+      "risiko": "Forholdet kan medføre opfugtninger og skader på murværket på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-161",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "alvorlig",
+      "skade": "Terræn er for tæt på underkanten af ydervæg, mod have.",
+      "risiko": "Forholdet kan medføre opfugtninger og skader på konstruktionerne på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-162",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Den frie sokkelhøjde især mod syd er for lav.",
+      "risiko": null,
+      "bemaerkning": "Der var ingen skade at se ved besigtigelsen.",
+      "brugt": 1
+    },
+    {
+      "id": "st-163",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Den frie sokkelhøjde mod syd og mod øst er for lav.",
+      "risiko": null,
+      "bemaerkning": "Der var ingen skader at se ved besigtigelsen.",
+      "brugt": 1
+    },
+    {
+      "id": "st-164",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte revner i sokkel især mod have.",
+      "risiko": null,
+      "bemaerkning": "Omfanget er på nuværende tidspunkt så begrænset, at der ikke skønnes at være nogen risiko.",
+      "brugt": 1
+    },
+    {
+      "id": "st-165",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er flere revner i sokkel bl.a. mod øst og syd, enkelte revner fortsætter op i ydervægge.",
+      "risiko": null,
+      "bemaerkning": "Revnedannelser skønnes at være i ro - mindre udvikling over en længere årrække kan dog forekomme. Sælger oplyser at der er foretaget reparationer med armeringstål.",
+      "brugt": 1
+    },
+    {
+      "id": "st-166",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er flere revner og løst puds, flere steder i og på sokkelpudsen mod syd.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-167",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Hjørnet af soklen er revnet mod nord vest.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-168",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Klinkebelægningen på trappen har en kant der er slået af mod nord vest.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-169",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Sokkel har stedvist mindre revner f.eks mod nord og syd.",
+      "risiko": null,
+      "bemaerkning": "Revnerne vurderes uden konstruktiv betydning.",
+      "brugt": 1
+    },
+    {
+      "id": "st-170",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Sokkel/ kælderydervægge er med enkelte små revner eksempelvis mod vej.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-171",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Sokkelpuds bl.a. mod syd vest mangler vedhæftning enkelte steder.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-172",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Soklen Enkelte steder bl.a. midt mod øst og ved hjørnet mod syd øst har mindre revner.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-173",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Soklen flere steder bl.a. mod vest har mindre revner.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-174",
+      "placering": "udvendig",
+      "kategori": "Fundament og sokkel",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Soklen mod vest har mindre revner.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-175",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "kritisk",
+      "skade": "Der mangler sålbænk ved vindue mod vest og mod nord.",
+      "risiko": "Der er risiko for, at der kan trænge fugt og vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-176",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "kritisk",
+      "skade": "Der mangler sålbænk ved vindue mod vest.",
+      "risiko": "Der er risiko for, at der kan trænge fugt og vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-177",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "kritisk",
+      "skade": "Fugerne omkring vinduerne mod nord har flere steder mistet sin vedhæftning.",
+      "risiko": "Der kan trænge vand ind i de bagvedliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-178",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "kritisk",
+      "skade": "Vinduerne på 1. sal opfylder ikke kravet til redningsåbninger.",
+      "risiko": "Der er tale om en redningsåbning, og der er derfor risiko for personskade i tilfælde af brand.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-179",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "kritisk",
+      "skade": "Vinduet er under nedbrydning og der mangler sålbænk ved vinduet mod syd.",
+      "risiko": "Der er risiko for, at der kan trænge fugt og vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-180",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Bryggersdøren mod syd er med nedbrydning i bunden, og terrassedøren mod sydvest er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-181",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Den nederste del af døren mod nord er nedbrudt.",
+      "risiko": "Der e risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-182",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Den nederste del af porten er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-183",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Den nederste del af porten mod nord øst og mellem garage og bebeboelsen er under nedbrydning.",
+      "risiko": "Fortsætter nedbrydningen, vil porten miste sin funktion.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-184",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Den nederste del af porten og døren til kælderen mod øst er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere skadesudvikling og trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-185",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Der er enkelte steder begyndende nedbrydning i vindues rammer bl.a. i vindue mod nord vest og mod nord øst er også registret på 1. Sal bl.a. i vinduet til badeværelset og gang mod vejen.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-186",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Der er nedbrydninger i karm på dør.",
+      "risiko": "Nedbrydningen vurderes at fortsætte på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-187",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Der er nedbrydninger i karm på kælderyderdør.",
+      "risiko": "Nedbrydningen vurderes at fortsætte på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-188",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Der er åbninger i fugerne ved vinduet mod syd.",
+      "risiko": "Der er risiko for at der på sigt kan trænge vand ind i de bagvedliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-189",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Der manglet fugning i hjørner ved sålbænke ved vinduerne mod syd øst.",
+      "risiko": "Der er på sigt risiko for at der kan trænge vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-190",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Dør i gavl mod syd på 1 sal samt garagedøre mod øst, er med nedbrydning.",
+      "risiko": "Der er risiko for, at træet nedbryder yderligere.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-191",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Døren er fugtskadet og skønnes under nedbrydning.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-192",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Døren mod syd er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-193",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Fuge under dør mod syd på 1 sal er slidt.",
+      "risiko": "Der er risiko for, at der kan trænge fugt og vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-194",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Fugen under er vindue er porøse og smuldre til højre for døren mod syd.",
+      "risiko": "Der er på sigt risiko for, at der kan trænge fugt og vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-195",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Fuger er revnet ved vinduet mod øst.",
+      "risiko": "Der er risiko for, at der på sigt, kan trænge fugt og vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-196",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Fuger omkring bryggers dør mod øst samt terrassedør mod vest er slidte og med revner.",
+      "risiko": "Der er risiko for, at der kan trænge fugt og vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-197",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Fugerne omkring vinduet har mistet sin vedhæftning mod syd vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-198",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Fugernes vedhæftning slipper mod væggen eller vinduet ved vinduet til venstre for døren mod syd.",
+      "risiko": "Der er risiko for, at der kan trænge fugt og vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-199",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Glaslister er knækket ved kældervindue mod syd.",
+      "risiko": "Der er risiko for, at rammen opfugtes og nedbryder.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-200",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "I vinduespartiet mod nord er den nederste del af træet under nedbrydning.",
+      "risiko": "Der er risiko for, at træet nedbrydes yderligere.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-201",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "I vinduespartiet mod nord og ved skydedøren vest er den nederste del af træet under nedbrydning.",
+      "risiko": "Der er risiko for, at træet nedbrydes yderligere.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-202",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Kittet som holder ruderne i vinduespartiet i karnappen er løst og revnet og enkelte steder faldet af.",
+      "risiko": "Der er risiko for, at rammen opfugtes og nedbryder.",
+      "bemaerkning": "Forholdet gælder også for de skråvinduer over kanappen.",
+      "brugt": 1
+    },
+    {
+      "id": "st-203",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Kittet, som holder ruderne, er løst og delvist faldet af ved vinduerne mod nord og mod syd.",
+      "risiko": "Der er risiko for, at rammen opfugtes og nedbryder.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-204",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Krympelister har trukket sig ved vinduerne og der kan trænge vand ned mellem rude og ramme. især mod syd.",
+      "risiko": "Der er risiko for, at rammen opfugtes og nedbryder.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-205",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Nedbrudt træ i kælderdør.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-206",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Sideparti til hoveddøren er med nedbrydning.",
+      "risiko": "Nedbrydningen vurderes at fortsætte.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-207",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Skydedøren mod syd vest har løse glaslister og er under nedbrydning.",
+      "risiko": "Der er risiko for, at træet nedbryder helt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-208",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Stedvist revner i sålbænke samt i mørtelpude under vinduer eksempelvis ved kældervindue samt ved vinduer mod Vej.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-209",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Vinduerne især mod syd vest og vest er under nedbrydning.",
+      "risiko": "Der er risiko for, at træet nedbrydes yderligere.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-210",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Vinduerne mod haven på 1. Sal mod nord vest er under nedbrydning.",
+      "risiko": "Der er risiko for yderligere trænedbrydning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-211",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Vinduet er under nedbrydning.",
+      "risiko": "Nedbrydningen vurderes at fortsætte.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-212",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "alvorlig",
+      "skade": "Vinduet mod syd øst er under nedbrydning.",
+      "risiko": "Nedbrydningen vurderes at fortsætte.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-213",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Generelt er kittet der holder ruderne revnet bl.a. mod syd vest.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-214",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Insekthuller i vindue i kælderskakt.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-215",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Termoruden i døren mod haven er punkteret.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-216",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Termoruden i vinduet på 2. Sal mod syd er punkteret.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-217",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Termoruden mod vest i udestuen er punkteret.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-218",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Termoruderne enkelte steder bl.a. mod nord vest og øst på 1. Sal er punkterede.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-219",
+      "placering": "udvendig",
+      "kategori": "Døre, vinduer og porte",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Vinduer i kælderen er rustne.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-220",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning i brusenichen.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 3
+    },
+    {
+      "id": "st-221",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Der er anvendt for mange forhøjerringe i samlingen mellem afløbsskålen og risten.",
+      "risiko": "Der er risiko for, at der kan trænge fugt ind i bagved- og underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-222",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning i brusenichen.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-223",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte vægfliser i brusenichen har begrænset vedhæftning.",
+      "risiko": "Der er risiko for, at der kan trænge vand ind og skade de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-224",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Samlingen mellem afløbsskålen og risten er lavet med beton.",
+      "risiko": "Der er risiko for, at der kan trænge fugt ind i bagved- og underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-225",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Afløbsskålen er rusten og med tæring under håndvasken.",
+      "risiko": "Der er risiko for at der kan trænge vand ind i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-226",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "De anvendte forhøjerringe passer ikke sammen med afløbsskålen.",
+      "risiko": "Der er risiko for, at der kan trænge fugt ind i bagved- og underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-227",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Der er enkelte vægfliser med mangelfuld vedhæftning til underlaget nederst i brusenichen.",
+      "risiko": "Der er tale om vægge med direkte vandbelastning, hvorfor der er risiko for skader på de omkringliggende konstruktioner og installationer.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-228",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Der er gulvklinker og vægfliser med mangelfuld vedhæftning til underlaget i brusenichen.",
+      "risiko": "Der er tale om gulv og væg med direkte vandbelastning, hvorfor der er risiko for skader på de omkringliggende konstruktioner og installationer.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-229",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Der er registreret en enkelt vægflise med begrænset vedhæftning i brusenichen på væggen mod nord.",
+      "risiko": "Der er risiko for, at der kan trænge vand ind og skade de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-230",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning i og udenfor brusenichen.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-231",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning især ved afløbet i brusenichen.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-232",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte af gulvklinkerne i brusekabine har begrænset vedhæftning.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-233",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte revnede/defekte fuger eksempelvis mellem vægbeklædning og opkant mod sydøst ved brusenichen.",
+      "risiko": "Der er risiko for utætheder og hermed skade på underliggende / bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-234",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte vægfliser bl.a. i brusenichen har begrænset vedhæftning.",
+      "risiko": "Der er risiko for, at der kan trænge vand ind og skade de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-235",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte vægfliser bl.a. mod øst i brusenichen har begrænset vedhæftning.",
+      "risiko": "Der er risiko for, at der kan trænge vand ind og skade de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-236",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte vægfliser mod vest har begrænset vedhæftning.",
+      "risiko": "Der er risiko for, at der kan trænge vand ind og skade de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-237",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Enkelte vægfliser ved badekarret har begrænset vedhæftning.",
+      "risiko": "Der er risiko for, at der kan trænge vand ind og skade de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-238",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning i bruseområde.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-239",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning i og udenfor brusenichen.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-240",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Flere gulvklinker er revnede og mangler vedhæftning i brusenichen.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-241",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Flere vægfliser i brusenichen har begrænset vedhæftning.",
+      "risiko": "Der er risiko for, at der kan trænge vand ind og skade de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-242",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Flere vægfliser i brusenichen og ved badekarret har begrænset vedhæftning.",
+      "risiko": "Der er risiko for, at der kan trænge vand ind og skade de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-243",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Fugerne er løse og har sluppet vedhæftningen på fliserne i brusenichen.",
+      "risiko": "Der er risiko for, at fugt kan trænge ned gennem fuger og opfugte under- og bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-244",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Fugerne mellem gulv og væg er revnede i brusenichen.",
+      "risiko": "Der er risiko for, at fugt kan trænge ned gennem fugerne og opfugte bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-245",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Gulvklinker mangler vedhæftning og der mangler fuge mellem enkelte klinker i brusenichen.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-246",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Gulvklinkerne har begrænset vedhæftning i et område mod brusenichen.",
+      "risiko": "Skaderne er ved opkant til brusenichen, og der er derfor risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-247",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Samlingen mellem afløbsskålen og risten under vasken og i brusenichen er lavet med beton.",
+      "risiko": "Der er risiko for, at der kan trænge fugt ind i bagved- og underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-248",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "kritisk",
+      "skade": "Samlingen mellem afløbsskålen og rundt om risten og gulv er lavet med blødfuge.",
+      "risiko": "Der er risiko for, at der kan trænge fugt ind i bagved- og underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-249",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning udenfor brusenichen.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 3
+    },
+    {
+      "id": "st-250",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Der ses misfarvninger på væggen i vaskeskabet.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-251",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Der er anvendt for mange forhøjerringe i samlingen mellem afløbsskålen og risten under vasken.",
+      "risiko": "Skaderne er i et rum uden daglig vandpåvirkning, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-252",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning bl.a. foran brusenichen og foran døren.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-253",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning bl.a. foran håndvasken og foran brusenichen.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-254",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning foran brusenichen.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-255",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning udenfor brusenichen.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-256",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-257",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte vægfliser bl.a. mod vest har begrænset vedhæftning.",
+      "risiko": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-258",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning bl.a. ved døren ved vasken.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-259",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning især foran brusenichen.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-260",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning især foran døren.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-261",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning udenfor brusenichen ved foran døren.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-262",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Flere vægfliser især foran brusenichen har begrænset vedhæftning.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-263",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Flere vægfliser på væggen mod nord og mod øst har begrænset vedhæftning.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de bagvedliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-264",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Gulvklinkerne har begrænset vedhæftning i et større område ved døren.",
+      "risiko": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-265",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "alvorlig",
+      "skade": "Samlingen mellem afløbsskålen og risten under vasken er lavet med beton.",
+      "risiko": "Da betonen ikke er vandtæt, er der risiko for fugtindtrængning i de omkringliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-266",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er afstand og synlig betonkant mellem afløbsskål og rist i gulvafløb under håndvask. Ristramme er løs.",
+      "risiko": null,
+      "bemaerkning": "Gulvafløbet er ikke vandbelastet fra gulvoverfladen, og der skønnes derfor ikke at være nærliggende risiko for skader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-267",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er gulvklinker med mangelfuld vedhæftning til underlaget ved håndvask samt foran aflukket brusekabine.",
+      "risiko": null,
+      "bemaerkning": "Der er tale om et mindre område, som ikke er vandbelastet. Der vurderes derfor ikke at være nærliggende risiko for skader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-268",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er gulvklinker med mangelfuld vedhæftning til underlaget, f.eks ved vask.",
+      "risiko": null,
+      "bemaerkning": "Der er tale om et mindre område, som ikke er vandbelastet. Der vurderes derfor ikke at være nærliggende risiko for skader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-269",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er ikke tilstrækkeligt fald mod gulvafløb.",
+      "risiko": null,
+      "bemaerkning": "Det kan medføre, at der står vand på gulvet efter brug og giver lidt øget vedligeholdelse (evt. brug af svaber).",
+      "brugt": 1
+    },
+    {
+      "id": "st-270",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er ingen mekanisk ventilation af rummet.",
+      "risiko": null,
+      "bemaerkning": "Der er dog oplukkeligt vindue.",
+      "brugt": 1
+    },
+    {
+      "id": "st-271",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er kun rumaftræk gennem vindue i rummet.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-272",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Døren hænger og er svær at lukke.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-273",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning til venstre for toilettet.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-274",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte af gulvklinkerne udenfor brusekabinen har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": "Her vurderes gulvet ikke vandbelastet.",
+      "brugt": 1
+    },
+    {
+      "id": "st-275",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte revnede defekte fuger i svejste fuger i gulvbelægningen eksempelvis ved WC.",
+      "risiko": null,
+      "bemaerkning": "Udenfor Den hårdt vådrumsbelastede del af området.",
+      "brugt": 1
+    },
+    {
+      "id": "st-276",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte revnede vægfliser og enkelte vægfliser med mindre god vedhæftning til underlaget eksempelvis ved vindue samt ved vask.",
+      "risiko": null,
+      "bemaerkning": "Uden for den hårdt vådrumsbelastet del af området.",
+      "brugt": 1
+    },
+    {
+      "id": "st-277",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning udenfor brusekabine.",
+      "risiko": null,
+      "bemaerkning": "Her vurderes gulvet ikke vandbelastet.",
+      "brugt": 1
+    },
+    {
+      "id": "st-278",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere vægfliser især mod nord har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "brugt": 1
+    },
+    {
+      "id": "st-279",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Fuger udenfor brusenichen er enkelte steder løse og er faldet ud.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-280",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Fugerne ved døren har sluppet vedhæftningen til fliserne.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-281",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Rørgennemføringerne i gulvet vurderes at være utætte.",
+      "risiko": null,
+      "bemaerkning": "Skaderne er i et område uden daglig vandpåvirkning, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "brugt": 1
+    },
+    {
+      "id": "st-282",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Samling mellem afløbsskål og ristramme ved gulvafløb under vask slutter ikke helt tæt.",
+      "risiko": null,
+      "bemaerkning": "Gulvafløbet vurderes ikke vandbelastet.",
+      "brugt": 1
+    },
+    {
+      "id": "st-283",
+      "placering": "indvendig",
+      "kategori": "Badeværelse og toilet",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Vægbeklædning i brusenichen mangler enkelte steder tilstrækkelig fastgørelse til underlaget eksempelvis i hjørne mod gulv.",
+      "risiko": null,
+      "bemaerkning": "Konstruktionen har skønnet henstået sådan i en længere årrække uden følgeskader, der vurderes derfor ikke at være nærliggende risiko for skade.",
+      "brugt": 1
+    },
+    {
+      "id": "st-284",
+      "placering": "indvendig",
+      "kategori": "Køkken",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-285",
+      "placering": "indvendig",
+      "kategori": "Køkken",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte gulvklinker bl.a. mod nord og syd og midt på gulvet har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-286",
+      "placering": "indvendig",
+      "kategori": "Køkken",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte gulvklinker bl.a. mod stuen har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-287",
+      "placering": "indvendig",
+      "kategori": "Køkken",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte gulvklinker har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-288",
+      "placering": "indvendig",
+      "kategori": "Køkken",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Gulvet er eftergivende/fjedre ved døren.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-289",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "kritisk",
+      "skade": "Gulvet har sat sig og der er større revne mellem gulv og ydervæg mod syd.",
+      "risiko": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "bemaerkning": "Der er risiko for yderligere sætning.",
+      "brugt": 1
+    },
+    {
+      "id": "st-290",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "kritisk",
+      "skade": "Vandrør er utæt og der løber vand ned af røret.",
+      "risiko": "Det drypper fra røret ned på gulvet.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-291",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "kritisk",
+      "skade": "Vandvarmerens afløb fra sikkerhedsventil er ikke ført til afløb.",
+      "risiko": "Forholdet kan give anledning til vandskader, hvis sikkerhedsventilen åbner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-292",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "kritisk",
+      "skade": "Vægkonstruktionen mod syd og især mod øst og vest har gennemgående revner.",
+      "risiko": "Skaderne vil fortsat udvikle sig.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-293",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Der er afstand og synlig betonkant mellem afløbsskål og rist i gulvafløb.",
+      "risiko": "Hvis gulvafløbet fremover bliver belastet af vand fra gulvoverflade, kan dette give anledning til vandudsivning og skader på de omkringliggende konstruktioner og installationer.",
+      "bemaerkning": "Gulvafløbet er ikke vandbelastet fra gulvoverfladen, og der skønnes derfor ikke at være nærliggende risiko for skader.",
+      "brugt": 2
+    },
+    {
+      "id": "st-294",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Der ses misfarvninger på væggen i vaskeskabet.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-295",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning.",
+      "risiko": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-296",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Samlingen mellem afløbsskålen og risten er lavet med beton.",
+      "risiko": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "bemaerkning": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke ingen risiko.",
+      "brugt": 2
+    },
+    {
+      "id": "st-297",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "De anvendte forhøjerringe passer ikke sammen med afløbsskålen ved afløb mod nord.",
+      "risiko": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-298",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Der er områder med fugtudtrækninger og misfarvet og løs puds.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": "Forholdet er normalt for bygninger med denne alder og med kælder da konstruktionen ikke er sikret mod grundfugt.",
+      "brugt": 1
+    },
+    {
+      "id": "st-299",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Der mangler enkelte steder Puds i loftet og pudsede lofter er enkelte steder med revner eksempelvis i bryggers med udvendig dør samt i bryggers med Fjernvarmeunit.",
+      "risiko": "Brandsikkerheden er nedsat.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-300",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning bl.a. foran afløbet og ved døren mod køkkenet.",
+      "risiko": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-301",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning især ved døren mod syd og foran brændeovn.",
+      "risiko": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-302",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning og der er revnede fuger ved fliser ved døren mod øst.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-303",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning bl.a. mod øst og ved døren.",
+      "risiko": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-304",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Flere af gulvklinkerne har begrænset vedhæftning især foran døren mod nord.",
+      "risiko": "Da forholdet er i et rum uden daglig vandpåvirkning, skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-305",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Gulvklinkerne har begrænset vedhæftning.",
+      "risiko": "Da forholdet er i et rum uden daglig vandpåvirkning skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-306",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Let nedbrudt træ i karm omkring dør mod gang.",
+      "risiko": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-307",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "alvorlig",
+      "skade": "Samlingen mellem afløbsskålen og risten under håndvasken er lavet med beton.",
+      "risiko": "Da betonen ikke er vandtæt, er der risiko for fugtindtrængning i de omkringliggende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-308",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Afproppet grukedel er stedvist med revner.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-309",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er gulvklinker med mangelfuld vedhæftning til underlaget.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-310",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning foran kedel.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-311",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte af gulvklinkerne har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": "Gulvet vurderes ikke vandbelastet.",
+      "brugt": 1
+    },
+    {
+      "id": "st-312",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Kælderindervægge er stedvist med let pudsafskalninger og enkelte revner og puds med mindre god vedhæftning til underlaget eksempelvis i rum mod sydvest samt i tavlerum samt i gang.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-313",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Rørisolering er stedvist med tapesamlinger/ overfladeskader i hjørnesamlinger eksempelvis over grukedel.",
+      "risiko": null,
+      "bemaerkning": "Isoleringer på rør kan skønnet indeholde asbest og der bør kun arbejdes med dette af/ved godkendt firma.",
+      "brugt": 1
+    },
+    {
+      "id": "st-314",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Stedvist vægfliser og enkelte gulvklinker med mindre god vedhæftning til underlaget eksempelvis ved ca. udvendig dør og der mangler enkelte steder intakte fuger/der er revnede fuger mellem vægfliser eksempelvis ved udvendig dør samt ved dørhul mod gang. Enkelte gulvfliser med minder afslået kanter eksempelvis mod bryggers med fjernvarmeunit.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-315",
+      "placering": "indvendig",
+      "kategori": "Bryggers og teknikrum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Terrændæk er stedvist med revner eksempelvis i tavlerum.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-316",
+      "placering": "indvendig",
+      "kategori": "Krybekælder",
+      "vurdering": "alvorlig",
+      "skade": "Der er ikke den nødvendige ventilation i krybekælderen.",
+      "risiko": "Fugt i krybekælderen kan medføre, at trækonstruktionerne nedbryder på længere sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-317",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "kritisk",
+      "skade": "Bærende bjælke i loftet er ikke dækket ind og beskyttet mod brand.",
+      "risiko": "Utilstrækkelig brandbeskyttelse af den synlige bærende bjælker i loftet kan medføre nedsat brandmodstand og dermed udgøre en risiko for bygningsdelens bæreevne ved brand.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-318",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "kritisk",
+      "skade": "Gelænderet mangler.",
+      "risiko": "Der er risiko for at falde ned.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-319",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "alvorlig",
+      "skade": "Der er begyndende nedbrydning af træbeklædningen på væggene især mod nord vest.",
+      "risiko": "Det vurderes, at skaden vil udvikle sig.",
+      "bemaerkning": "Skaden skønnes at opstå på grund af fugt fra den bagvedliggende væg, som er fugtig.",
+      "brugt": 1
+    },
+    {
+      "id": "st-320",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "alvorlig",
+      "skade": "Der er flere revner i betongulvet.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-321",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "alvorlig",
+      "skade": "Der er områder med fugtudtrækninger, misfarvninger og løs puds især mod syd.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": "Forholdet er normalt for bygninger med denne alder og med kælder da konstruktionen ikke er sikret mod grundfugt.",
+      "brugt": 1
+    },
+    {
+      "id": "st-322",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "alvorlig",
+      "skade": "Der er opsat organiske materialer på kælderindervægge og pålagt gulvtæpper på gulv og dampspærren i skab slutter ikke tæt til bygningsdele og der er målt let forhøjet fugtindhold i letpladebeklædning eksempelvis ved radiator.",
+      "risiko": "Ved opsætning og pålægning af organiske materialer på kælderindervægge og gulve Er der risiko for blandt andet fugt og hermed skade på øvrige tilstødende konstruktioner.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-323",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "alvorlig",
+      "skade": "Der er større områder med fugtudtrækninger, misfarvninger og løs puds flere steder bl.a. Ved kedel.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-324",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "alvorlig",
+      "skade": "Der er større områder med fugtudtrækninger, misfarvninger og løs puds.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": "Forholdet er normalt for bygninger med denne alder og med kælder da konstruktionen ikke er sikret mod grundfugt.",
+      "brugt": 1
+    },
+    {
+      "id": "st-325",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "alvorlig",
+      "skade": "Der er større områder med løs og afskallet puds på væggene især mod nord vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-326",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "alvorlig",
+      "skade": "Vandrør er rustent og tæret.",
+      "risiko": "Røret er ikke gennemtæret, men det kan blive det på sigt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-327",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er større områder med fugtudtrækninger, misfarvninger og løs puds kældervæggene rundt.",
+      "risiko": null,
+      "bemaerkning": "Forholdet vurderes at være normalt for en kælder af denne type og alder.",
+      "brugt": 2
+    },
+    {
+      "id": "st-328",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er gulvklinker med mangelfuld vedhæftning til underlaget flere steder i kælderen, bl.a. i bryggers, viktualierum, gang mv.",
+      "risiko": null,
+      "bemaerkning": "Omfanget er begrænset og vil formentligt ikke udvikle sig.",
+      "brugt": 1
+    },
+    {
+      "id": "st-329",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er større områder med løs og afskallet puds generelt i kælder.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-330",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der mangler håndliste ved kældertrappen.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-331",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte gulvklinker generelt i kælderen har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-332",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte gulvklinker har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-333",
+      "placering": "indvendig",
+      "kategori": "Kælder",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte gulvklinker ved døren har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-334",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "kritisk",
+      "skade": "Tætning mellem skotrenden og tagbelægningen er mangelfuld, bl.a. mod nordøst.",
+      "risiko": "Der er nærliggende risiko for fugt og vandindtrængning.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-335",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "kritisk",
+      "skade": "Undertaget er nedbrudt og hullet.",
+      "risiko": "Vandindtrængning i tagrummet kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": "Undertaget vurderes at være udtjent.",
+      "brugt": 1
+    },
+    {
+      "id": "st-336",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "kritisk",
+      "skade": "Undertaget har flere huller.",
+      "risiko": "Vandindtrængning i tagrummet kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-337",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "kritisk",
+      "skade": "Ventilationen mellem isolering og undertag ved tagfoden er mindre end anvisninger.",
+      "risiko": "Den manglende ventilation kan medføre fugtproblemer og måske skimmeldannelser i tagkonstruktionen.",
+      "bemaerkning": "Der kunne ses misfarvninger på undertaget.",
+      "brugt": 1
+    },
+    {
+      "id": "st-338",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "kritisk",
+      "skade": "Ventilationen mellem isoleringen og undertag langs skråvægge mangler flere steder.",
+      "risiko": "Den manglende ventilation ved tagfoden kan medføre, at den naturlige fugtige luft i loftsrummet ikke bliver ledt bort.",
+      "bemaerkning": "Der er ingen skader at se ved besigtigelsen.",
+      "brugt": 1
+    },
+    {
+      "id": "st-339",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Der er flere steder misfarvninger på undertaget.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": "Forholdet skønnes at skyldes den mangelfulde ventilation.",
+      "brugt": 3
+    },
+    {
+      "id": "st-340",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Tagrummets ventilation er utilstrækkelig.",
+      "risiko": "Forholdet kan medføre fugtophobning og give følgeskader i tagkonstruktionen.",
+      "bemaerkning": "Der kunne ses misfarvning på underetaget.",
+      "brugt": 2
+    },
+    {
+      "id": "st-341",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Dampspærre er ikke helt tæt i tagrum.",
+      "risiko": "Forholdet medfører risiko for fugtophobning.",
+      "bemaerkning": "Der ses dog ingen tegn på følgeskader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-342",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Dampspærren er ikke intakt i skunken mod syd.",
+      "risiko": "Forholdet medfører risiko for fugtophobning og følgeskader i tagkonstruktionen.",
+      "bemaerkning": "Der ses dog ingen tegn på følgeskader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-343",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Dampspærren er ikke intakt.",
+      "risiko": "Fugtig luft kan trænge gennem huller og samlinger i dampspærren og danne fugt i den bagvedliggende isolering.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-344",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Dampspærren er utæt bag isoleringen i skunkrummet.",
+      "risiko": "Fugtig luft kan trænge gennem huller og samlinger i dampspærren og danne fugt i den bagvedliggende isolering.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-345",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Der er begrænset ventilation ved tagfoden.",
+      "risiko": "Den manglende ventilation ved tagfoden kan medføre, at den naturlige fugtige luft i loftsrummet ikke bliver ledt bort.",
+      "bemaerkning": "Der er ingen skader at se ved besigtigelsen.",
+      "brugt": 1
+    },
+    {
+      "id": "st-346",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Der er enkelte steder angreb af borebiller i tagkonstruktionen.",
+      "risiko": "En fortsat udvikling af skaden vil kunne svække tagværket.",
+      "bemaerkning": "Der er tale om et ældre insektangreb, men der er stadig aktive insekter.",
+      "brugt": 1
+    },
+    {
+      "id": "st-347",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Der er løbesod på skorstenens yderside, og pudslaget er porøst.",
+      "risiko": "Hvis skaden udvikler sig, kan skorstenen blive utæt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-348",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Der er tegn på misfarvning efter fugt på lægter.",
+      "risiko": "Det vurderes, at der ikke er risiko for svigt eller følgeskader, men udførelsen er ikke korrekt.",
+      "bemaerkning": "Forholdet skønnes at skylde mangelfuld ventilation i loftsrummet.",
+      "brugt": 1
+    },
+    {
+      "id": "st-349",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Der er utilstrækkelig ventilation mellem undertag og isolering i tagrummet.",
+      "risiko": "Den manglende ventilation kan på sigt give medføre fugtproblemer.",
+      "bemaerkning": "Der blev foretaget flere fugtmålinger i tagrummets spær der viste normale fugtforhold, og altså ingen tegn på følgeskade.",
+      "brugt": 1
+    },
+    {
+      "id": "st-350",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Der mangler ventilation langs skråvæg mod vest.",
+      "risiko": "Den manglende ventilation kan medføre fugtproblemer og måske skimmeldannelser i tagkonstruktionen.",
+      "bemaerkning": "Der var misfarvning af undertaget mod vest.",
+      "brugt": 1
+    },
+    {
+      "id": "st-351",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Gennemføringer i undertaget er udført uden korrekte kraver.",
+      "risiko": "Risikoen for vandindtrængning vurderes at være ret begrænset.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-352",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Tagfoden har tegn på opfugtning mod nord.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-353",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Tagrummets ventilation er utilstrækkelig der er isoleret helt ud mod skråvægge.",
+      "risiko": "Forholdet medfører risiko for fugtophobning og følgeskader i tagkonstruktionen.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-354",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Tagrummets ventilation er utilstrækkelig især Langs skråvægge.",
+      "risiko": "Forholdet kan medføre fugtophobning og give følgeskader i tagkonstruktionen.",
+      "bemaerkning": "Der er ikke konstateret tegn på skade som følge heraf, men der gøres opmærksom på, at udførelsen ikke er korrekt.",
+      "brugt": 1
+    },
+    {
+      "id": "st-355",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Undertaget har enkelte mindre huller.",
+      "risiko": "Vandindtrængning i tagrummet kan medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-356",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Undertaget har enkelte små huller f.eks mod syd.",
+      "risiko": "Der er en lille risiko for indtrængende fugt.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-357",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Undertaget har flere steder revner der er lappet med tape.",
+      "risiko": "Vandindtrængning i tagrummet kan på sigt medføre vandskade på de underliggende bygningsdele.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-358",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Undertaget hænger og blafrer, da det ikke er strammet ud mellem spærene.",
+      "risiko": "Der er risiko for, at undertaget bliver slidt ved lægterne, og der hvor det er fastgjort.",
+      "bemaerkning": "Der var ingen skadevat se ved besigtigelsen.",
+      "brugt": 1
+    },
+    {
+      "id": "st-359",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "alvorlig",
+      "skade": "Undertaget omkring skorstenen er utæt ved taggennemføringerne.",
+      "risiko": "Risikoen for vandindtrængning vurderes at være ret begrænset.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-360",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Aftrækskanal fra emhætte er ikke isoleret i tagrum.",
+      "risiko": null,
+      "bemaerkning": "Der ses ikke tegn på skade/kondens efter nu mange år.",
+      "brugt": 1
+    },
+    {
+      "id": "st-361",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Dampspærren slutter ikke tæt til bygningsdele eksempelvis ved loftlem.",
+      "risiko": null,
+      "bemaerkning": "Konstruktionen skønnes at have stået sådan igennem flere år uden der kunne konstateres skader grundet dette ved besigtigelsen.",
+      "brugt": 1
+    },
+    {
+      "id": "st-362",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er begrænset ventilation ved tagfoden flere steder ved tagfoden.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-363",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er skjolder på loftet og på vægge især mod nord under vinduet.",
+      "risiko": null,
+      "bemaerkning": "Forholdet skønnes at skyldes tidligere skader der er udbedret.",
+      "brugt": 1
+    },
+    {
+      "id": "st-364",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er tør afvaskningsslam på flere af tagrummets overflader.",
+      "risiko": "Afvaskningsslam kan indeholde asbestfibre.",
+      "bemaerkning": "Så længe det tørre slam ligger urørt, frigives der ikke asbestfibre. Bør fjernes på forsvarlig vis.",
+      "brugt": 1
+    },
+    {
+      "id": "st-365",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der ligger små stykker eternit på isoleringen.",
+      "risiko": null,
+      "bemaerkning": "Eternitstykkerne kan indeholde asbest, hvorfor kontakt bør undgås. Såfremt det ønskes fjernet bør det ske i henhold til gældende anvisninger.",
+      "brugt": 1
+    },
+    {
+      "id": "st-366",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der ses lidt opfugtning af spær og lægter under antenne gennemføring.",
+      "risiko": null,
+      "bemaerkning": "Forholdet skønnes at skyldes tidligere utæthed.",
+      "brugt": 1
+    },
+    {
+      "id": "st-367",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der var kondens på lysninger under vinduer.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-368",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Loftlemmen er ikke isoleret.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-369",
+      "placering": "indvendig",
+      "kategori": "Tagrum og loft",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Skotrendebrædder og planker under skotrende mod have er skjoldede/misfarvede. Forholdet er konstateret i tagrum.",
+      "risiko": null,
+      "bemaerkning": "Tørt ved fugtmåling og forholdet vurderes at skyldes naturlige sæsonbetonede opfugtninger, der skønnes derfor ikke at være nærliggende risiko for skader. Begrebet skotrender beskriver sammenskæringen mellem to tagflader, hvor der typisk er lavet en inddækning med f.eks. zinkplader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-370",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "kritisk",
+      "skade": "Vinduerne i rum på 2. Sal opfylder ikke kravene til redningsåbninger.",
+      "risiko": "Der er tale om en redningsåbning, og der er derfor risiko for personskade i tilfælde af brand.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-371",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "kritisk",
+      "skade": "Vinduerne og dørene i stueplan opfylder ikke kravene til redningsåbninger.",
+      "risiko": "Der er tale om redningsåbniner, og der er derfor risiko for personskade i tilfælde af brand.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-372",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "kritisk",
+      "skade": "Vinduerne opfylder ikke kravet til redningsåbninger.",
+      "risiko": "Der er tale om en redningsåbning, og der er derfor risiko for personskade i tilfælde af brand.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-373",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "kritisk",
+      "skade": "Vinduerne på 1. sal opfylder ikke kravene til redningsåbninger.",
+      "risiko": "Der er tale om en redningsåbninger, og der er derfor risiko for personskade i tilfælde af brand.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-374",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "alvorlig",
+      "skade": "Der er begyndende misfarvninger i træbeklædningen især mod syd øst.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-375",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "alvorlig",
+      "skade": "Der er generelt revner i de pudsede lofter.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-376",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "alvorlig",
+      "skade": "Der ses flere steder misfarvning/skimmel på væggene bl.a i entré og på loftslem i værelse.",
+      "risiko": "Ved forsat forhøjet fugtniveau i rummet er der risiko for udvikling og øget vækst af misfarvninger.",
+      "bemaerkning": "Skimmel kan give problemer med indeklimaet.",
+      "brugt": 1
+    },
+    {
+      "id": "st-377",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "alvorlig",
+      "skade": "Der var løbe spor efter vandindtrængning ved væg og vinduesplader mod indkørsel.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": "Forholdet skønnes at skyldes utæthed ved taget.",
+      "brugt": 1
+    },
+    {
+      "id": "st-378",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "alvorlig",
+      "skade": "Et større område af loftet er fugtigt og skjoldet mod nord vest og under udhænget mod øst.",
+      "risiko": "Skaden vil ved fortsat fugttilførsel udvikle sig og kan give nedbrydning og rådskader.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-379",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "alvorlig",
+      "skade": "Gulvene er generelt med skævheder og lunker.",
+      "risiko": "Forholdet kan skyldes sætninger i gulvet eller være aldersbetinget.",
+      "bemaerkning": "Det kan ikke klarlægges ved visuel gennemgang om forholdet vil udvikle sig. I bryggers kunne der konstateres sætninger ved gulvet.",
+      "brugt": 1
+    },
+    {
+      "id": "st-380",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "alvorlig",
+      "skade": "Loftet og spær har misfarvninger og tegn på fugt især midt mod nord.",
+      "risiko": "Skaden vil ved fortsat fugttilførsel udvikle sig og kan give nedbrydning og rådskader.",
+      "bemaerkning": "Forholdende skønnes at skyldes utætheder ved taget.",
+      "brugt": 1
+    },
+    {
+      "id": "st-381",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er borebille huller i trægulvene.",
+      "risiko": null,
+      "bemaerkning": "Borebiller er normalt forekommende i ældre bygninger og fører normalt ikke til følgeskader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-382",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte revner i væggene mod syd øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-383",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er løs puds på vægge i nedsænket viktualierum.",
+      "risiko": null,
+      "bemaerkning": "Forholdet er af mindre omfang og kan forventes på vægge mod jord.",
+      "brugt": 1
+    },
+    {
+      "id": "st-384",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er mindre revne i væggen mod indkørslen.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-385",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er skjolder på loftet enkelte steder bl.a. mod øst og i udhuset mod nord vest.",
+      "risiko": null,
+      "bemaerkning": "Forholdet skønnes at skyldes tidligere utætheder ved taget.",
+      "brugt": 1
+    },
+    {
+      "id": "st-386",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker bl.a. midt på gulvet har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-387",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker har begrænset vedhæftning i køkken, entre og nedsænket viktualierum.",
+      "risiko": null,
+      "bemaerkning": "Forholdet vurderes uden betydning for gulvenes funktion.",
+      "brugt": 1
+    },
+    {
+      "id": "st-388",
+      "placering": "indvendig",
+      "kategori": "Indvendige generelle forhold",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker på 1. Sal har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-389",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "kritisk",
+      "skade": "Der er flere gennemgående revner i vægkonstruktionen mod nord.",
+      "risiko": "Skaderne vil fortsat udvikle sig.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-390",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "kritisk",
+      "skade": "Der er flere gennemgående revner i vægkonstruktionen mod vest og syd vest og mod øst.",
+      "risiko": "Skader vil fortsat udvikle sig.",
+      "bemaerkning": "Forholdet skønnes af skyldes sætninger i bygningen.",
+      "brugt": 1
+    },
+    {
+      "id": "st-391",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "kritisk",
+      "skade": "Der er flere revner i væggene især mod vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-392",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "kritisk",
+      "skade": "Vinduerne opfylder ikke kravet til redningsåbninger.",
+      "risiko": "Der er tale om en redningsåbning, og der er derfor risiko for personskade i tilfælde af brand.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-393",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "kritisk",
+      "skade": "Vinduet opfylder ikke kravet til redningsåbninger .",
+      "risiko": "Der er tale om en redningsåbning, og der er derfor risiko for personskade i tilfælde af brand.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-394",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "alvorlig",
+      "skade": "Der er en større revne i betongulvet, og gulvet har sat sig.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-395",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "alvorlig",
+      "skade": "Der er flere revner i væggene bl.a. mod syd vest og vinduet og væggen mod syd øst.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-396",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "alvorlig",
+      "skade": "Der er revner i væggene mod syd ved værelse og under vinduet mod vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-397",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "alvorlig",
+      "skade": "Der kunne måles fugt i gulv og vægge mod syd og især mod nord øst.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-398",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "alvorlig",
+      "skade": "Der kunne måles fugt i vægge og især i gulvet.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-399",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "alvorlig",
+      "skade": "Der ses misfarvninger på væggene mod nord vest.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-400",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "alvorlig",
+      "skade": "Gulvet er revnet og står i en mindre bue op.",
+      "risiko": "Der er risiko for yderligere skadesudviklinga.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-401",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "alvorlig",
+      "skade": "Gulvklinker mangler vedhæftning og der mangler fuge mellem flere klinker.",
+      "risiko": "Der er risiko for, at skaden vil udvikle sig og påvirke gulvets funktion.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-402",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "alvorlig",
+      "skade": "Overfladen på gulvet mod øst skaller af.",
+      "risiko": "Der er risiko for yderligere skadesudvikling.",
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-403",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er løbespor efter vand og misfarvning ved det ene vindue.",
+      "risiko": null,
+      "bemaerkning": "Forholdet skønnes at skyldes kondens.",
+      "brugt": 2
+    },
+    {
+      "id": "st-404",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er revner mellem gulvbrædderne ved vinduet.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 2
+    },
+    {
+      "id": "st-405",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte revner i betongulvet.",
+      "risiko": null,
+      "bemaerkning": "Konstruktionen har henstået sådan i en længere årrække uden følgeskader, der vurderes derfor ikke at være nærliggende risiko for skade.",
+      "brugt": 1
+    },
+    {
+      "id": "st-406",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte revner i væggene mod øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-407",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er enkelte steder større revner i bræddesamlinger. Enkelte steder er gulvet i disse områder eftergivende bl.a. midt i stuen mod syd.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-408",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er flere huller i gulvet efter borebiller.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-409",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er flere revner mellem gulvbrædderne og der er tegn på angreb af borebiller i gulvet og på trappetrin til 1. sal.",
+      "risiko": null,
+      "bemaerkning": "Borebiller er normalt forekommende i ældre bygninger og fører normalt ikke til følgeskader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-410",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er flere revner mellem gulvbrædderne og der er tegn på angreb efter borebiller gulvet er skævt.",
+      "risiko": null,
+      "bemaerkning": "Borebiller er normalt forekommende i ældre bygninger og fører normalt ikke til følgeskader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-411",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er flere revner mellem gulvbrædderne og der er tegn på angreb efter borebiller.",
+      "risiko": null,
+      "bemaerkning": "Borebiller er normalt forekommende i ældre bygninger og fører normalt ikke til følgeskader.",
+      "brugt": 1
+    },
+    {
+      "id": "st-412",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er flere revner mellem gulvbrædderne og enkelte steder er gulvet lidt eftergivende.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-413",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er mindre revne i væggen mod øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-414",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er mindre revner i væggene mod øst.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-415",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er områder med løs og afskallet puds bl.a. ved døren.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-416",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er områder med løs og afskallet puds ved døren mod nord.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-417",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er registreret enkelte revner i vægge.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-418",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er registreret revner i væg ved vindue mod syd.",
+      "risiko": null,
+      "bemaerkning": "Forholdet er begrænset og skønnes ikke at vil udvikle sig.",
+      "brugt": 1
+    },
+    {
+      "id": "st-419",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er revner i betongulvet.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-420",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er revner i væggene under trappen mod syd.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-421",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der er skjolder på loftet ved terrassedøren.",
+      "risiko": null,
+      "bemaerkning": "Skaden skønnes at skyldes ældre skadesforhold som beskrevet af sælger.",
+      "brugt": 1
+    },
+    {
+      "id": "st-422",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Der et hul i gulvet ved døren.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-423",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Det er større revne ved hjørnet mod syd vest.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-424",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Enkelte gulvklinker ved hoveddøren har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-425",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker bl.a. foran trappen har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-426",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker bl.a. midt på gulvet har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-427",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker bl.a. under trappen og ved søjle mod køkken er revnede.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-428",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker er revnede.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-429",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker har begrænset vedhæftning og der er enkelte revnede fuger.",
+      "risiko": null,
+      "bemaerkning": "Forholdet vurderes uden betydning for gulvets funktion.",
+      "brugt": 1
+    },
+    {
+      "id": "st-430",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Flere gulvklinker har begrænset vedhæftning.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-431",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Gulve har mindre revner og vægge lidt løs puds.",
+      "risiko": null,
+      "bemaerkning": "Forholdet er af begrænset omfang.",
+      "brugt": 1
+    },
+    {
+      "id": "st-432",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Gulvklinkerne har begrænset vedhæftning i et mindre område mod vest.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-433",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Trappe er stedvist med insekthuller.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-434",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Trægulvet har områder med misfarvninger mod gavlen.",
+      "risiko": null,
+      "bemaerkning": null,
+      "brugt": 1
+    },
+    {
+      "id": "st-435",
+      "placering": "indvendig",
+      "kategori": "Øvrige rum",
+      "vurdering": "mindre_alvorlig",
+      "skade": "Trægulvet og fodpanel er fugtskadet ved terrassedøren.",
+      "risiko": null,
+      "bemaerkning": "Skaden skønnes at skyldes ældre skadesforhold som beskrevet af sælger.",
+      "brugt": 1
+    }
+  ],
+  "risikotekster": [
+    {
+      "tekst": "Der er risiko for yderligere skadesudvikling.",
+      "brugt": 48
+    },
+    {
+      "tekst": "Vandindtrængning kan medføre vandskade på de underliggende bygningsdele.",
+      "brugt": 16
+    },
+    {
+      "tekst": "Der er risiko for yderligere trænedbrydning.",
+      "brugt": 14
+    },
+    {
+      "tekst": "Der er risiko for, at der kan trænge vand ned og skade de underliggende konstruktioner.",
+      "brugt": 13
+    },
+    {
+      "tekst": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de underliggende konstruktioner.",
+      "brugt": 13
+    },
+    {
+      "tekst": "Det vurderes, at skaden kan udvikle sig på længere sigt.",
+      "brugt": 11
+    },
+    {
+      "tekst": "Da forholdet er i et rum uden daglig vandpåvirkning skønnes der ikke risiko for anden bygningsbeskadigelse.",
+      "brugt": 10
+    },
+    {
+      "tekst": "Der er risiko for, at der kan trænge vand ind og skade de bagvedliggende konstruktioner.",
+      "brugt": 9
+    },
+    {
+      "tekst": "Der er risiko for, at der kan trænge fugt ind i bagved- og underliggende konstruktioner.",
+      "brugt": 7
+    },
+    {
+      "tekst": "Der er risiko for at vand kan trække ind og give fugtskader på bagvedliggende konstruktioner.",
+      "brugt": 7
+    },
+    {
+      "tekst": "Der er risiko for, at der kan trænge fugt og vand ind i de bagvedliggende konstruktioner.",
+      "brugt": 6
+    },
+    {
+      "tekst": "Der er risiko for, at revnen vil udvikle sig videre op i facaden.",
+      "brugt": 5
+    },
+    {
+      "tekst": "Der er tale om en redningsåbning, og der er derfor risiko for personskade i tilfælde af brand.",
+      "brugt": 5
+    },
+    {
+      "tekst": "Der er nærliggende risiko for, at pudslaget løsner sig mere, hvilket medfører, at skaden udvikler sig yderligere.",
+      "brugt": 4
+    },
+    {
+      "tekst": "Der er risiko for, at man kan falde ned.",
+      "brugt": 4
+    },
+    {
+      "tekst": "Utætheder i tagrendesystemet giver risiko for opfugtning af de underliggende bygningsdele.",
+      "brugt": 4
+    },
+    {
+      "tekst": "Der er risiko for, at rammen opfugtes og nedbryder.",
+      "brugt": 4
+    },
+    {
+      "tekst": "Skaden vil fortsat udvikle sig, og mængden af afskalninger vil sandsynligvis vokse.",
+      "brugt": 3
+    },
+    {
+      "tekst": "Forholdet kan medføre fugtophobning og give følgeskader i tagkonstruktionen.",
+      "brugt": 3
+    },
+    {
+      "tekst": "Der er risiko for, at træet nedbrydes yderligere.",
+      "brugt": 3
+    },
+    {
+      "tekst": "De løse klinker kan medføre skader på den underliggende beton.",
+      "brugt": 3
+    },
+    {
+      "tekst": "Vandindtrængning i tagrummet kan medføre vandskade på de underliggende bygningsdele.",
+      "brugt": 3
+    },
+    {
+      "tekst": "Nedbrydningen vurderes at fortsætte.",
+      "brugt": 3
+    },
+    {
+      "tekst": "Forholdet medfører risiko for fugtophobning og følgeskader i tagkonstruktionen.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Da betonen ikke er vandtæt, er der risiko for fugtindtrængning i de omkringliggende konstruktioner.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Skaden vil forsat udvikle sig.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Der er risiko for at der på sigt kan trænge vand ind i de bagvedliggende bygningsdele.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Der er risiko for yderligere skades udvikling.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Skaderne er ikke i brusenichen, og der er derfor kun en lille risiko for, at der trænger fugt ned i de bagvedliggende konstruktioner.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Den manglende ventilation ved tagfoden kan medføre, at den naturlige fugtige luft i loftsrummet ikke bliver ledt bort.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Skaden vil ved fortsat fugttilførsel udvikle sig og kan give nedbrydning og rådskader.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Facaden er eller kan blive opfugtet på grund af vand fra taget.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Den manglende ventilation kan medføre fugtproblemer og måske skimmeldannelser i tagkonstruktionen.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Risikoen for vandindtrængning vurderes at være ret begrænset.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Der er risiko for vandindtrængning og følgeskader på de underliggende bygningsdele.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Der er risiko for fugt- og følgeskader på de bagvedliggende konstruktioner.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Fugtig luft kan trænge gennem huller og samlinger i dampspærren og danne fugt i den bagvedliggende isolering.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Nedbrydningen vurderes at fortsætte på længere sigt.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Utætte rygningsplader kan medføre vandskade på de underliggende bygningsdele.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Skaderne vil fortsat udvikle sig.",
+      "brugt": 2
+    }
+  ],
+  "bemaerkningstekster": [
+    {
+      "tekst": "Borebiller er normalt forekommende i ældre bygninger og fører normalt ikke til følgeskader.",
+      "brugt": 4
+    },
+    {
+      "tekst": "Skaderne skyldes enten alder og slid gennem tiden, eller at pladerne er spændt for hårdt fast.",
+      "brugt": 4
+    },
+    {
+      "tekst": "Forholdet er normalt for bygninger med denne alder og med kælder da konstruktionen ikke er sikret mod grundfugt.",
+      "brugt": 3
+    },
+    {
+      "tekst": "Der var ingen skader at se ved besigtigelsen.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Forholdet skønnes at skyldes kondens.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Forholdet skønnes at skyldes den mangelfulde ventilation.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Der kunne ses misfarvning på underetaget.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Forholdet vurderes at være normalt for en kælder af denne type og alder.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Der er ingen skader at se ved besigtigelsen.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Skaden skønnes at skyldes ældre skadesforhold som beskrevet af sælger.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Konstruktionen skønnes at have stået sådan igennem flere år uden der kunne konstateres skader grundet dette ved besigtigelsen.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Der ses dog ingen tegn på følgeskader.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Her vurderes gulvet ikke vandbelastet.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Forholdet er af begrænset omfang.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Omfanget er på nuværende tidspunkt så begrænset, at der ikke skønnes at være nogen risiko.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Der er tale om et mindre område, som ikke er vandbelastet. Der vurderes derfor ikke at være nærliggende risiko for skader.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Gulvafløbet er ikke vandbelastet fra gulvoverfladen, og der skønnes derfor ikke at være nærliggende risiko for skader.",
+      "brugt": 2
+    },
+    {
+      "tekst": "Der kunne ikke registreres følgeskader ved besigtigelsen, og der vurderes ikke at være nærliggende risiko for skade.",
+      "brugt": 2
+    }
+  ]
+}
