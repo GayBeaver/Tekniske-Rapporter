@@ -69,6 +69,7 @@ export interface BbrData {
   kommunekode: string | null
   bfe_nr: string | null
   alle_bfe?: number[]
+  advarsel?: string | null
   bygninger: BbrBygning[]
 }
 
