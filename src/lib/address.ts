@@ -1,0 +1,99 @@
+import { supabase } from './supabase'
+
+/**
+ * Adressesøgning via Adressevælgeren (Klimadatastyrelsen), som afløste DAWA's autocomplete.
+ * Tokenet er ikke hemmeligt: Klimadatastyrelsen beder alle bruge den samme værdi,
+ * indtil de indfører brugerkonti (ventes ultimo 2026 / primo 2027).
+ */
+const BASE = 'https://adressevaelger.dk'
+const TOKEN = (import.meta.env.VITE_ADRESSEVAELGER_TOKEN as string | undefined) || 'adressevaelger123'
+
+export interface AddressHit {
+  id: string // DAR husnummer-id
+  titel: string // fx "Skovvej 12, 4000 Roskilde"
+}
+
+export interface AddressDetails {
+  husnummerId: string
+  adresse: string // "Skovvej 12"
+  postnr: string | null
+  by: string | null
+  kommunekode: string | null
+  jordstykkeId: string | null
+}
+
+let useProxy = false
+
+export async function searchAddresses(tekst: string, signal?: AbortSignal): Promise<AddressHit[]> {
+  const q = tekst.trim()
+  if (q.length < 2) return []
+  let body: { fund?: { id?: string; husnummerId?: string; titel?: string; type?: string }[] }
+  if (!useProxy) {
+    try {
+      const url = `${BASE}/husnumre/soeg?${new URLSearchParams({ tekst: q, maksimum: '8', token: TOKEN })}`
+      const res = await fetch(url, { signal, headers: { Accept: 'application/json' } })
+      if (!res.ok) throw new Error(`Adressevælgeren svarede ${res.status}`)
+      body = await res.json()
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') throw e
+      // Kan browseren ikke kalde Adressevælgeren direkte, går vi via vores serverfunktion.
+      useProxy = true
+      return searchAddresses(tekst, signal)
+    }
+  } else {
+    const { data, error } = await supabase.functions.invoke('bbr', { body: { soeg: q } })
+    if (error) throw new Error(await functionError(error))
+    body = data
+  }
+  return (body.fund ?? [])
+    .map((f) => ({ id: String(f.husnummerId ?? f.id ?? ''), titel: String(f.titel ?? '') }))
+    .filter((f) => f.id && f.titel)
+}
+
+/** Slår et husnummer op og finder postnr., by og kommunekode. Falder tilbage på søgeteksten. */
+export async function getAddressDetails(hit: AddressHit): Promise<AddressDetails> {
+  const fromTitle = splitTitle(hit.titel)
+  const base: AddressDetails = { husnummerId: hit.id, jordstykkeId: null, kommunekode: null, ...fromTitle }
+  try {
+    const res = await fetch(`${BASE}/husnumre/${encodeURIComponent(hit.id)}?token=${TOKEN}`, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!res.ok) return base
+    const body = await res.json()
+    const h = body.husnummer ?? body
+    return {
+      ...base,
+      postnr: h?.postnummer?.postnr ?? base.postnr,
+      by: h?.postnummer?.navn ?? base.by,
+      kommunekode: h?.navngivenvejkommunedel?.kommune ?? h?.kommunekode ?? null,
+      jordstykkeId: typeof h?.jordstykke === 'string' ? h.jordstykke : (h?.jordstykke?.id_lokalId ?? null),
+    }
+  } catch {
+    return base
+  }
+}
+
+/** "Skovvej 12, 4000 Roskilde" -> { adresse: "Skovvej 12", postnr: "4000", by: "Roskilde" } */
+export function splitTitle(titel: string) {
+  const m = titel.match(/^(.*),\s*(\d{4})\s+(.+)$/)
+  if (!m) return { adresse: titel, postnr: null, by: null }
+  return { adresse: m[1].trim(), postnr: m[2], by: m[3].trim() }
+}
+
+export async function functionError(error: unknown): Promise<string> {
+  // Supabase lægger serverfunktionens svar i error.context
+  const ctx = (error as { context?: Response }).context
+  if (ctx && typeof ctx.json === 'function') {
+    try {
+      const b = await ctx.json()
+      if (b?.error) return b.error
+    } catch {
+      /* ignorer */
+    }
+  }
+  const msg = error instanceof Error ? error.message : String(error)
+  if (/failed to send a request|not found|404/i.test(msg)) {
+    return 'Serverfunktionen "bbr" er ikke lagt op i Supabase endnu. Se README, afsnittet om BBR.'
+  }
+  return msg
+}

@@ -4,6 +4,10 @@ import { useAuth } from '../auth/AuthProvider'
 import { db } from '../lib/db'
 import { deleteDraft, newCaseId, saveCase } from '../lib/cases'
 import { useCompanyMembers } from '../lib/members'
+import { getAddressDetails, type AddressHit } from '../lib/address'
+import { fetchBbr } from '../lib/bbr'
+import { AddressSearch } from '../components/AddressSearch'
+import { BbrCard } from '../components/BbrCard'
 import { HOUSE_TYPES, REPORT_LABEL, STATUS_LABEL, type Case, type CaseStatus, type ReportType } from '../lib/types'
 
 export function CaseEditPage() {
@@ -14,6 +18,8 @@ export function CaseEditPage() {
   const [c, setC] = useState<Case | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [bbrLoading, setBbrLoading] = useState(false)
+  const [bbrError, setBbrError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!activeCompany || !session) return
@@ -54,6 +60,48 @@ export function CaseEditPage() {
     onChange: (e: { target: { value: string } }) => set(k, (e.target.value || null) as never),
     disabled: locked,
   })
+
+  async function loadBbr(husnummerId: string) {
+    if (!navigator.onLine) {
+      setBbrError('BBR kan kun hentes med net. Tryk "Hent BBR", når du er online igen.')
+      return
+    }
+    setBbrLoading(true)
+    setBbrError(null)
+    try {
+      const bbr = await fetchBbr(husnummerId)
+      setC((prev) =>
+        prev && {
+          ...prev,
+          bbr,
+          bfe_nr: bbr.bfe_nr ?? prev.bfe_nr,
+          kommunekode: bbr.kommunekode ?? prev.kommunekode,
+        },
+      )
+    } catch (e) {
+      setBbrError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBbrLoading(false)
+    }
+  }
+
+  async function onAddressSelect(hit: AddressHit) {
+    const d = await getAddressDetails(hit)
+    setC((prev) =>
+      prev && {
+        ...prev,
+        address_text: d.adresse,
+        postnr: d.postnr ?? prev.postnr,
+        city: d.by ?? prev.city,
+        kommunekode: d.kommunekode ?? null,
+        dar_adresse_id: d.husnummerId,
+        jordstykke_id: d.jordstykkeId,
+        bfe_nr: null,
+        bbr: null,
+      },
+    )
+    void loadBbr(d.husnummerId)
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -109,10 +157,16 @@ export function CaseEditPage() {
         <h2 className="span2">Ejendom</h2>
         <label className="span2">
           Adresse
-          <input {...text('address_text')} placeholder="Vejnavn og husnummer" required autoFocus={!id} />
-          <small className="muted">
-            Automatisk adressesøgning med BBR, kommunenr. og BFE kommer i næste trin (Datafordeleren).
-          </small>
+          <AddressSearch
+            value={c.address_text ?? ''}
+            onChange={(v) => setC((prev) => prev && { ...prev, address_text: v, dar_adresse_id: null })}
+            onSelect={(hit) => void onAddressSelect(hit)}
+            disabled={locked}
+            autoFocus={!id}
+          />
+          {!c.dar_adresse_id && (c.address_text ?? '').length > 0 && (
+            <small className="muted">Vælg adressen fra listen, så udfyldes postnr., kommune, BFE og BBR automatisk.</small>
+          )}
         </label>
         <label>
           Postnr.
@@ -140,6 +194,14 @@ export function CaseEditPage() {
           </select>
         </label>
       </section>
+
+      <BbrCard
+        bbr={c.bbr}
+        loading={bbrLoading}
+        error={bbrError}
+        canFetch={Boolean(c.dar_adresse_id) && !locked}
+        onFetch={() => c.dar_adresse_id && void loadBbr(c.dar_adresse_id)}
+      />
 
       <section className="card grid2">
         <h2 className="span2">Sag</h2>

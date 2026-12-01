@@ -42,10 +42,34 @@ export interface Case {
   bfe_nr: string | null
   dar_adresse_id: string | null
   house_type: string | null
+  jordstykke_id?: string | null
+  bbr?: BbrData | null
   assigned_to: string | null
   created_by: string | null
   created_at: string
   updated_at: string
+}
+
+export interface BbrBygning {
+  id_lokalId: string
+  status?: string | null
+  byg007Bygningsnummer?: number | string | null
+  byg021BygningensAnvendelse?: string | null
+  byg026Opførelsesår?: number | null
+  byg032YdervæggensMateriale?: string | null
+  byg033Tagdækningsmateriale?: string | null
+  byg038SamletBygningsareal?: number | null
+  byg039BygningensSamledeBoligAreal?: number | null
+  byg041BebyggetAreal?: number | null
+}
+
+/** BBR-data som de var, da de blev hentet. Gemmes på sagen, så de kan bruges offline. */
+export interface BbrData {
+  hentet: string
+  kommunekode: string | null
+  bfe_nr: string | null
+  alle_bfe?: number[]
+  bygninger: BbrBygning[]
 }
 
 export const STATUS_LABEL: Record<CaseStatus, string> = {

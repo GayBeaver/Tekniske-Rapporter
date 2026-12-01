@@ -73,7 +73,10 @@ async function pushOutbox() {
         : await supabase.from(item.table).delete().eq('id', item.rowId)
     if (res.error) {
       await db.outbox.update(item.seq!, { lastError: res.error.message })
-      throw new Error(`Kunne ikke sende ændring: ${res.error.message}`)
+      const hint = /column|schema cache/i.test(res.error.message)
+        ? ' Databasen mangler en opdatering: kør de nyeste filer i supabase/migrations i Supabase.'
+        : ''
+      throw new Error(`Kunne ikke sende ændring: ${res.error.message}.${hint}`)
     }
     await db.outbox.delete(item.seq!)
   }
