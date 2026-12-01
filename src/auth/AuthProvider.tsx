@@ -10,6 +10,8 @@ interface AuthState {
   session: Session | null
   /** true når brugeren har to-faktor slået til, men ikke har indtastet koden endnu */
   needsMfa: boolean
+  /** Fejl ved hentning af firma og profil fra serveren (fx manglende adgang i databasen) */
+  loadError: string | null
   profile: Profile | null
   memberships: Membership[]
   companies: Company[]
@@ -36,20 +38,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [memberships, setMemberships] = useState<Membership[]>([])
   const [companies, setCompanies] = useState<Company[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   const loadUserData = useCallback(async (s: Session) => {
     const uid = s.user.id
     if (navigator.onLine) {
       try {
-        await supabase.rpc('accept_invitations')
+        const inv = await supabase.rpc('accept_invitations')
+        if (inv.error) throw new Error(`Invitationer: ${inv.error.message}`)
         const [p, m] = await Promise.all([
-          supabase.from('profiles').select('*').eq('id', uid).single(),
+          supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
           supabase.from('memberships').select('*').eq('user_id', uid),
         ])
+        if (p.error) throw new Error(`Profil: ${p.error.message}`)
+        if (m.error) throw new Error(`Firmaer: ${m.error.message}`)
         const ms = (m.data ?? []) as Membership[]
         const c = ms.length
           ? await supabase.from('companies').select('*').in('id', ms.map((x) => x.company_id))
-          : { data: [] }
+          : { data: [], error: null }
+        if (c.error) throw new Error(`Firmaoplysninger: ${c.error.message}`)
         // Gem i lokal database, så appen kan starte uden net.
         await db.transaction('rw', db.profiles, db.memberships, db.companies, async () => {
           if (p.data) await db.profiles.put(p.data as Profile)
@@ -57,8 +64,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await db.memberships.bulkPut(ms)
           await db.companies.bulkPut((c.data ?? []) as Company[])
         })
-      } catch {
-        // Uden forbindelse bruger vi den lokale kopi nedenfor.
+        setLoadError(null)
+      } catch (e) {
+        // Vi bruger den lokale kopi nedenfor, men viser fejlen, så den ikke forsvinder i stilhed.
+        const msg = e instanceof Error ? e.message : String(e)
+        console.error('Kunne ikke hente brugerdata fra serveren:', msg)
+        setLoadError(/failed to fetch|network/i.test(msg) ? null : msg)
       }
     }
     const ms = await db.memberships.where('user_id').equals(uid).toArray()
@@ -118,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       session,
       needsMfa,
+      loadError,
       profile,
       memberships,
       companies,
@@ -148,7 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await wipeLocalData()
       },
     }
-  }, [loading, session, needsMfa, profile, memberships, companies, activeId, checkMfa, loadUserData])
+  }, [loading, session, needsMfa, loadError, profile, memberships, companies, activeId, checkMfa, loadUserData])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
