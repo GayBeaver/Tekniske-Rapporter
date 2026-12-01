@@ -55,9 +55,11 @@ export interface BbrBygning {
   status?: string | null
   byg007Bygningsnummer?: number | string | null
   byg021BygningensAnvendelse?: string | null
-  byg026Opførelsesår?: number | null
-  byg032YdervæggensMateriale?: string | null
-  byg033Tagdækningsmateriale?: string | null
+  byg026Opfoerelsesaar?: number | null
+  byg027OmTilbygningsaar?: number | null
+  byg032YdervaeggensMateriale?: string | null
+  byg036AsbestholdigtMateriale?: string | null
+  byg033Tagdaekningsmateriale?: string | null
   byg038SamletBygningsareal?: number | null
   byg039BygningensSamledeBoligAreal?: number | null
   byg041BebyggetAreal?: number | null
