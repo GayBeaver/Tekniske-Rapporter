@@ -99,3 +99,95 @@ export const HOUSE_TYPES = [
   'Fritidshuse',
   'Landejendomme',
 ]
+
+// ---- Skaderegistrering (se docs/datamodel-skader.md) ----
+
+export type Vurdering = 'kritisk' | 'alvorlig' | 'mindre_alvorlig' | 'mulig'
+export type Placering = 'udvendig' | 'indvendig'
+export type Bygningsdel = 'tag' | 'ydervaegge' | 'fundament_sokkel' | 'doere_vinduer_porte'
+
+export const VURDERING_LABEL: Record<Vurdering, string> = {
+  kritisk: 'Kritisk',
+  alvorlig: 'Alvorlig',
+  mindre_alvorlig: 'Mindre alvorlig',
+  mulig: 'Mulig skade',
+}
+
+export const BYGNINGSDEL_LABEL: Record<Bygningsdel, string> = {
+  tag: 'Tag',
+  ydervaegge: 'Ydervægge',
+  fundament_sokkel: 'Fundament og sokkel',
+  doere_vinduer_porte: 'Døre, vinduer og porte',
+}
+
+export const ETAGER = ['Kælder', 'Krybekælder', 'Stueplan', '1. sal', '2. sal', 'Tagetage', 'Tagrum']
+export const RUM_FORSLAG = [
+  'Entré', 'Gang', 'Stue', 'Køkken', 'Alrum', 'Værelse', 'Badeværelse', 'Toilet', 'Bryggers',
+  'Teknikrum', 'Fyrrum', 'Kælderrum', 'Tagrum', 'Hanebåndsloft', 'Skunk', 'Indvendige generelle forhold',
+]
+export const BYGNING_FORSLAG = ['Beboelse', 'Garage', 'Carport', 'Udhus', 'Udestue', 'Vaskehus', 'Overdækket terrasse']
+
+/** Felter alle skade-tabeller har. Synkroniseres som sager. */
+interface CaseChild {
+  id: string
+  case_id: string
+  company_id: string
+  sort: number
+  created_at: string
+  updated_at: string
+}
+
+export interface CaseBuilding extends CaseChild {
+  litra: string | null
+  navn: string
+  bbr_bygning_id: string | null
+}
+
+export interface CaseRoom extends CaseChild {
+  building_id: string
+  etage: string
+  navn: string
+}
+
+export interface Damage extends CaseChild {
+  building_id: string
+  placering: Placering
+  bygningsdel: Bygningsdel | null
+  room_id: string | null
+  vurdering: Vurdering
+  skade: string
+  risiko: string | null
+  bemaerkning: string | null
+  skadestekst_id: string | null
+  created_by?: string | null
+}
+
+export interface DamagePhoto extends CaseChild {
+  damage_id: string
+  storage_path: string
+  tekst: string | null
+  taget: string | null
+}
+
+/** Billedfilen ligger lokalt, indtil den er sendt (og bagefter som cache til brug uden net). */
+export interface PhotoBlob {
+  id: string
+  blob: Blob
+  uploaded: boolean
+}
+
+export interface DamageText {
+  id: string
+  company_id: string
+  user_id: string | null
+  placering: Placering
+  kategori: string
+  vurdering: Vurdering
+  skade: string
+  risiko: string | null
+  bemaerkning: string | null
+  brugt: number
+  created_by?: string | null
+  created_at: string
+  updated_at: string
+}

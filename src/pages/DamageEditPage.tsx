@@ -1,0 +1,421 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useAuth } from '../auth/AuthProvider'
+import { db } from '../lib/db'
+import { damageNumbers, deleteDamage, deletePhoto, newId, nextSort, saveDamage, saveDamageText, savePhoto } from '../lib/damages'
+import { loadPhoto, photoPath, shrinkPhoto } from '../lib/photos'
+import { kategoriFor, loadSeed, ownTexts, suggest, type LibraryText } from '../lib/skadestekster'
+import { BYGNINGSDEL_LABEL, VURDERING_LABEL, type Bygningsdel, type Damage, type DamagePhoto, type Vurdering } from '../lib/types'
+
+interface NewPhoto {
+  id: string
+  blob: Blob
+  url: string
+  tekst: string
+}
+
+type GemTekst = 'nej' | 'mine' | 'firma'
+
+/** Registrér eller ret én skade, med forslag fra skadestekstbiblioteket og fotos. */
+export function DamageEditPage() {
+  const { id: caseId, damageId } = useParams()
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const { session } = useAuth()
+  const userId = session?.user.id ?? ''
+  const isNew = damageId === 'ny'
+
+  const ctx = useLiveQuery(async () => {
+    if (!caseId) return null
+    const [c, buildings, rooms, damages, texts] = await Promise.all([
+      db.cases.get(caseId),
+      db.case_buildings.where('case_id').equals(caseId).toArray(),
+      db.case_rooms.where('case_id').equals(caseId).toArray(),
+      db.damages.where('case_id').equals(caseId).toArray(),
+      db.damage_texts.toArray(),
+    ])
+    return { c, buildings, rooms, damages, texts }
+  }, [caseId])
+  const photos = useLiveQuery(
+    () => (damageId && !isNew ? db.damage_photos.where('damage_id').equals(damageId).sortBy('sort') : Promise.resolve([] as DamagePhoto[])),
+    [damageId, isNew],
+  )
+
+  const [d, setD] = useState<Damage | null>(null)
+  const [missing, setMissing] = useState(false)
+  const [newPhotos, setNewPhotos] = useState<NewPhoto[]>([])
+  const [captions, setCaptions] = useState<Record<string, string>>({})
+  const [gemTekst, setGemTekst] = useState<GemTekst>('nej')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // Byg skaden én gang, når sagen er indlæst.
+  useEffect(() => {
+    if (!ctx || d) return
+    if (!ctx.c) return setMissing(true)
+    if (!isNew) {
+      const found = ctx.damages.find((x) => x.id === damageId)
+      return found ? setD(found) : setMissing(true)
+    }
+    const building = ctx.buildings.find((b) => b.id === params.get('bygning'))
+    const room = ctx.rooms.find((r) => r.id === params.get('rum'))
+    const del = params.get('del') as Bygningsdel | null
+    if (!building || (!room && !del)) return setMissing(true)
+    const now = new Date().toISOString()
+    setD({
+      id: newId(),
+      case_id: ctx.c.id,
+      company_id: ctx.c.company_id,
+      building_id: building.id,
+      placering: room ? 'indvendig' : 'udvendig',
+      bygningsdel: room ? null : del,
+      room_id: room?.id ?? null,
+      vurdering: 'alvorlig',
+      skade: '',
+      risiko: null,
+      bemaerkning: null,
+      skadestekst_id: null,
+      sort: nextSort(ctx.damages),
+      created_at: now,
+      updated_at: now,
+    })
+  }, [ctx, d, isNew, damageId, params])
+
+  // Frigør forhåndsvisninger af nye fotos, når siden lukkes.
+  const urls = useRef<string[]>([])
+  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), [])
+
+  if (missing) return <p>Skaden findes ikke, eller den er slettet.</p>
+  if (!ctx || !d || !ctx.c) return <p className="muted">Indlæser…</p>
+
+  const c = ctx.c
+  const locked = c.status === 'indberettet'
+  const building = ctx.buildings.find((b) => b.id === d.building_id)
+  const room = ctx.rooms.find((r) => r.id === d.room_id)
+  const where = [
+    building ? `${building.litra ? building.litra + '. ' : ''}${building.navn}` : '',
+    d.placering === 'udvendig' ? (d.bygningsdel ? BYGNINGSDEL_LABEL[d.bygningsdel] : '') : [room?.etage, room?.navn].filter(Boolean).join(' – '),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const kategori = kategoriFor(d.placering, d.bygningsdel, room?.etage, room?.navn)
+  const nr = isNew ? null : damageNumbers(ctx.buildings, ctx.rooms, ctx.damages).get(d.id)
+  const set = <K extends keyof Damage>(k: K, v: Damage[K]) => setD({ ...d, [k]: v })
+  const back = () => navigate(`/sager/${c.id}/skader`)
+
+  function pick(t: LibraryText) {
+    setD((prev) =>
+      prev && {
+        ...prev,
+        skade: t.skade,
+        vurdering: t.vurdering,
+        risiko: t.risiko ?? prev.risiko,
+        bemaerkning: t.bemaerkning ?? prev.bemaerkning,
+        skadestekst_id: t.id,
+      },
+    )
+  }
+
+  async function addFiles(files: FileList | null) {
+    if (!files?.length) return
+    const added: NewPhoto[] = []
+    for (const f of Array.from(files)) {
+      const blob = await shrinkPhoto(f)
+      const url = URL.createObjectURL(blob)
+      urls.current.push(url)
+      added.push({ id: newId(), blob, url, tekst: '' })
+    }
+    setNewPhotos((p) => [...p, ...added])
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!d) return
+    if (!d.skade.trim()) {
+      setError('Skriv en skadetekst, eller vælg en fra biblioteket.')
+      return
+    }
+    setBusy(true)
+    setError(null)
+    try {
+      const clean = (s: string | null) => (s?.trim() ? s.trim() : null)
+      const saved = await saveDamage({ ...d, skade: d.skade.trim(), risiko: clean(d.risiko), bemaerkning: clean(d.bemaerkning) })
+
+      // Ændrede billedtekster på eksisterende fotos
+      for (const p of photos ?? []) {
+        if (captions[p.id] !== undefined && captions[p.id] !== (p.tekst ?? '')) await savePhoto({ ...p, tekst: clean(captions[p.id]) })
+      }
+      // Nye fotos: billedet gemmes lokalt og sendes ved næste synk
+      let sort = nextSort(photos ?? [])
+      for (const p of newPhotos) {
+        await db.photo_blobs.put({ id: p.id, blob: p.blob, uploaded: false })
+        const now = new Date().toISOString()
+        await savePhoto({
+          id: p.id,
+          damage_id: saved.id,
+          case_id: c.id,
+          company_id: c.company_id,
+          storage_path: photoPath(c.company_id, c.id, p.id),
+          tekst: clean(p.tekst),
+          taget: now,
+          sort: sort++,
+          created_at: now,
+          updated_at: now,
+        })
+      }
+
+      if (gemTekst !== 'nej') {
+        const now = new Date().toISOString()
+        await saveDamageText({
+          id: newId(),
+          company_id: c.company_id,
+          user_id: gemTekst === 'mine' ? userId : null,
+          placering: saved.placering,
+          kategori,
+          vurdering: saved.vurdering,
+          skade: saved.skade,
+          risiko: saved.risiko,
+          bemaerkning: saved.bemaerkning,
+          brugt: 1,
+          created_at: now,
+          updated_at: now,
+        })
+      }
+      back()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+      setBusy(false)
+    }
+  }
+
+  async function onDelete() {
+    if (!d || !window.confirm('Slet skaden og dens fotos? Det kan ikke fortrydes.')) return
+    await deleteDamage(d)
+    back()
+  }
+
+  return (
+    <form onSubmit={submit} className="case-form damage-form">
+      <div className="page-head">
+        <div>
+          <h1>{isNew ? 'Ny skade' : `Skade nr. ${nr ?? ''}`}</h1>
+          <p className="muted small" style={{ margin: 0 }}>
+            {where}
+          </p>
+        </div>
+        <div className="row-gap">
+          <button type="button" className="btn big" onClick={back}>
+            {locked ? 'Tilbage' : 'Annuller'}
+          </button>
+          {!locked && (
+            <button className="btn primary big" disabled={busy}>
+              Gem
+            </button>
+          )}
+        </div>
+      </div>
+      {error && <p className="notice err">{error}</p>}
+
+      <section className="card">
+        <h2>Vurdering</h2>
+        <div className="v-picker" role="radiogroup" aria-label="Vurdering">
+          {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
+            <button
+              type="button"
+              key={v}
+              role="radio"
+              aria-checked={d.vurdering === v}
+              className={`v-option v-${v} ${d.vurdering === v ? 'on' : ''}`}
+              onClick={() => set('vurdering', v)}
+              disabled={locked}
+            >
+              {VURDERING_LABEL[v]}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="card damage-texts">
+        <label>
+          Skade
+          <textarea rows={3} value={d.skade} onChange={(e) => set('skade', e.target.value)} disabled={locked} placeholder="Beskriv skaden, eller vælg en tekst nedenfor" />
+        </label>
+        {!locked && <Library kategori={kategori} placering={d.placering} own={ownTexts(ctx.texts, userId)} onPick={pick} />}
+        <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risikotekster" disabled={locked} />
+        <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkningstekster" disabled={locked} />
+        {!locked && (
+          <label className="gem-tekst">
+            Gem teksten i biblioteket
+            <select value={gemTekst} onChange={(e) => setGemTekst(e.target.value as GemTekst)}>
+              <option value="nej">Nej</option>
+              <option value="mine">Ja, i mit bibliotek</option>
+              <option value="firma">Ja, i firmaets bibliotek</option>
+            </select>
+          </label>
+        )}
+      </section>
+
+      <section className="card">
+        <div className="card-head">
+          <h2>Fotos</h2>
+          {!locked && (
+            <div className="row-gap">
+              <label className="btn small primary file-btn">
+                Tag foto
+                <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files).then(() => (e.target.value = ''))} />
+              </label>
+              <label className="btn small file-btn">
+                Vælg billeder
+                <input type="file" accept="image/*" multiple onChange={(e) => void addFiles(e.target.files).then(() => (e.target.value = ''))} />
+              </label>
+            </div>
+          )}
+        </div>
+        {(photos?.length ?? 0) + newPhotos.length === 0 && <p className="muted">Ingen fotos endnu.</p>}
+        <ul className="photo-grid">
+          {(photos ?? []).map((p) => (
+            <li key={p.id}>
+              <StoredPhoto photo={p} />
+              <input
+                value={captions[p.id] ?? p.tekst ?? ''}
+                onChange={(e) => setCaptions({ ...captions, [p.id]: e.target.value })}
+                placeholder="Billedtekst"
+                disabled={locked}
+                aria-label="Billedtekst"
+              />
+              {!locked && (
+                <button type="button" className="photo-del" aria-label="Slet foto" onClick={() => window.confirm('Slet fotoet?') && void deletePhoto(p)}>
+                  ×
+                </button>
+              )}
+            </li>
+          ))}
+          {newPhotos.map((p) => (
+            <li key={p.id}>
+              <img src={p.url} alt="" />
+              <input
+                value={p.tekst}
+                onChange={(e) => setNewPhotos((all) => all.map((x) => (x.id === p.id ? { ...x, tekst: e.target.value } : x)))}
+                placeholder="Billedtekst"
+                aria-label="Billedtekst"
+              />
+              <button type="button" className="photo-del" aria-label="Fjern foto" onClick={() => setNewPhotos((all) => all.filter((x) => x.id !== p.id))}>
+                ×
+              </button>
+              <span className="photo-new">Ikke gemt</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {!isNew && !locked && (
+        <button type="button" className="btn danger" onClick={() => void onDelete()}>
+          Slet skade
+        </button>
+      )}
+    </form>
+  )
+}
+
+function Library({
+  kategori,
+  placering,
+  own,
+  onPick,
+}: {
+  kategori: string
+  placering: Damage['placering']
+  own: LibraryText[]
+  onPick: (t: LibraryText) => void
+}) {
+  const [q, setQ] = useState('')
+  const [standard, setStandard] = useState<LibraryText[]>([])
+  useEffect(() => {
+    void loadSeed().then((s) => setStandard(s.skadestekster.map((t) => ({ ...t, kilde: 'standard' as const }))))
+  }, [])
+  const hits = useMemo(() => suggest([...own, ...standard], kategori, placering, q), [own, standard, kategori, placering, q])
+
+  return (
+    <div className="library">
+      <div className="library-head">
+        <strong>Skadestekster</strong>
+        <span className="muted small">{q ? 'Søger i alle kategorier' : kategori}</span>
+      </div>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Søg, fx revner, fliser, undertag" aria-label="Søg i skadestekster" />
+      <ul className="library-list">
+        {hits.length === 0 && <li className="muted small">Ingen tekster fundet.</li>}
+        {hits.map((t) => (
+          <li key={t.id}>
+            <button type="button" onClick={() => onPick(t)}>
+              <span className={`v-dot v-${t.vurdering}`} title={VURDERING_LABEL[t.vurdering]} />
+              <span className="library-text">{t.skade}</span>
+              {t.kilde !== 'standard' && <span className="library-src">{t.kilde === 'mine' ? 'Min' : 'Firma'}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function PhraseField({
+  label,
+  value,
+  onChange,
+  kind,
+  disabled,
+}: {
+  label: string
+  value: string | null
+  onChange: (v: string | null) => void
+  kind: 'risikotekster' | 'bemaerkningstekster'
+  disabled: boolean
+}) {
+  const [phrases, setPhrases] = useState<string[]>([])
+  useEffect(() => {
+    void loadSeed().then((s) => setPhrases(s[kind].map((p) => p.tekst)))
+  }, [kind])
+  return (
+    <label>
+      {label}
+      <textarea rows={2} value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} disabled={disabled} />
+      {!disabled && phrases.length > 0 && (
+        <select
+          value=""
+          onChange={(e) => e.target.value && onChange(e.target.value)}
+          aria-label={`Vælg standardtekst til ${label.toLowerCase()}`}
+          className="phrase-select"
+        >
+          <option value="">Vælg standardtekst …</option>
+          {phrases.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+      )}
+    </label>
+  )
+}
+
+function StoredPhoto({ photo }: { photo: DamagePhoto }) {
+  const [url, setUrl] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let u: string | null = null
+    let alive = true
+    void loadPhoto(photo.id, photo.storage_path).then((b) => {
+      if (!alive) return
+      if (!b) return setFailed(true)
+      u = URL.createObjectURL(b)
+      setUrl(u)
+    })
+    return () => {
+      alive = false
+      if (u) URL.revokeObjectURL(u)
+    }
+  }, [photo.id, photo.storage_path])
+  if (url) return <img src={url} alt={photo.tekst ?? ''} />
+  return <div className="photo-missing">{failed ? 'Fotoet kan hentes, når der er net' : 'Henter…'}</div>
+}
