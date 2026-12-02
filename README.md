@@ -138,5 +138,6 @@ supabase/migrations/      databaseskema og sikkerhedsregler
 
 1. Sælgeroplysninger, som skal være udfyldt før rapporten kan startes
 2. Bygningsdele og skader med fotos
-3. Skadestekstbibliotek pr. bruger og firma
+3. Skadestekstbibliotek pr. bruger og firma. Et startbibliotek med 435 skadestekster fra tidligere rapporter
+   ligger i `supabase/seed/skadestekster.json`, og forslaget til datamodellen står i `docs/datamodel-skader.md`
 4. Indberetning til Erhvervsstyrelsen, når adgangen til deres backend er på plads
