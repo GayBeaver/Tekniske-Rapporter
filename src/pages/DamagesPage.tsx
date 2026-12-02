@@ -80,6 +80,9 @@ export function DamagesPage() {
           <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}`)}>
             Tilbage til sagen
           </button>
+          <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}/rapport`)}>
+            Rapport (PDF)
+          </button>
         </div>
       </div>
       {locked && <p className="notice">Sagen er indberettet. Skaderne kan ses, men ikke rettes.</p>}
