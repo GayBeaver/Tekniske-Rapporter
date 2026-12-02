@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
 import { db } from '../lib/db'
 import { deleteDraft, newCaseId, saveCase } from '../lib/cases'
@@ -20,6 +21,7 @@ export function CaseEditPage() {
   const [busy, setBusy] = useState(false)
   const [bbrLoading, setBbrLoading] = useState(false)
   const [bbrError, setBbrError] = useState<string | null>(null)
+  const damageCount = useLiveQuery(() => (id ? db.damages.where('case_id').equals(id).count() : Promise.resolve(0)), [id])
 
   useEffect(() => {
     if (!activeCompany || !session) return
@@ -109,6 +111,12 @@ export function CaseEditPage() {
     await saveCase(c!)
     setBusy(false)
     navigate('/')
+  }
+
+  /** Gem sagen (så den findes lokalt) og gå til skaderegistreringen. */
+  async function goToDamages() {
+    if (!locked) await saveCase(c!)
+    navigate(`/sager/${c!.id}/skader`)
   }
 
   async function onDelete() {
@@ -202,6 +210,20 @@ export function CaseEditPage() {
         canFetch={Boolean(c.dar_adresse_id) && !locked}
         onFetch={() => c.dar_adresse_id && void loadBbr(c.dar_adresse_id)}
       />
+
+      <section className="card">
+        <div className="card-head">
+          <h2>Bygningsdele og skader</h2>
+          <button type="button" className="btn primary" onClick={() => void goToDamages()} disabled={busy}>
+            {damageCount ? 'Åbn skader' : locked ? 'Se skader' : 'Registrér skader'}
+          </button>
+        </div>
+        <p className="muted" style={{ margin: 0 }}>
+          {damageCount
+            ? `${damageCount} skade${damageCount > 1 ? 'r' : ''} registreret.`
+            : 'Ingen skader registreret endnu. Sagen gemmes, når du går til skaderne.'}
+        </p>
+      </section>
 
       <section className="card grid2">
         <h2 className="span2">Sag</h2>

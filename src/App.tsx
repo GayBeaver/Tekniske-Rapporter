@@ -7,6 +7,8 @@ import { OnboardingPage } from './pages/OnboardingPage'
 import { CaseListPage } from './pages/CaseListPage'
 import { CaseEditPage } from './pages/CaseEditPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { DamagesPage } from './pages/DamagesPage'
+import { DamageEditPage } from './pages/DamageEditPage'
 
 export function App() {
   const { loading, session, needsMfa, companies } = useAuth()
@@ -22,6 +24,8 @@ export function App() {
         <Route path="/" element={<CaseListPage />} />
         <Route path="/sager/ny" element={<CaseEditPage />} />
         <Route path="/sager/:id" element={<CaseEditPage />} />
+        <Route path="/sager/:id/skader" element={<DamagesPage />} />
+        <Route path="/sager/:id/skader/:damageId" element={<DamageEditPage />} />
         <Route path="/indstillinger" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

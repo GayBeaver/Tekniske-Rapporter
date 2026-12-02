@@ -1,12 +1,12 @@
-import { db, getMeta, setMeta } from './db'
+import { db, getMeta, setMeta, type OutboxItem, type SyncTable } from './db'
 import { supabase } from './supabase'
-import type { Case } from './types'
 
 /**
  * Synkronisering:
  * 1. Send udbakken (lokale ændringer) til Supabase i rækkefølge.
- * 2. Hent sager for det aktive firma, der er ændret siden sidst.
- * 3. Fjern lokale sager, der er slettet på serveren (medmindre de har lokale ændringer).
+ * 2. Hent sager, bygninger, rum, skader, fotos og egne skadestekster for det aktive firma, der er ændret siden sidst.
+ * 3. Fjern lokale rækker, der er slettet på serveren (medmindre de har lokale ændringer).
+ * Fotos: billedfilen sendes til Supabase Storage lige før foto-rækken.
  * Konflikter: seneste gemte version vinder. Planen er at låse en sag til én fagperson ad gangen.
  */
 
@@ -55,7 +55,7 @@ export async function runSync() {
   emit({ running: true, error: null })
   try {
     await pushOutbox()
-    await pullCases(activeCompany)
+    for (const t of PULL_TABLES) await pullTable(t, activeCompany)
     emit({ lastSync: Date.now() })
   } catch (e) {
     emit({ error: e instanceof Error ? e.message : String(e) })
@@ -64,30 +64,65 @@ export async function runSync() {
   }
 }
 
+const PULL_TABLES: SyncTable[] = ['cases', 'case_buildings', 'case_rooms', 'damages', 'damage_photos', 'damage_texts']
+export const FOTO_BUCKET = 'fotos'
+
 async function pushOutbox() {
   const items = await db.outbox.orderBy('seq').toArray()
   for (const item of items) {
-    const res =
-      item.op === 'upsert'
-        ? await supabase.from(item.table).upsert(item.payload!)
-        : await supabase.from(item.table).delete().eq('id', item.rowId)
-    if (res.error) {
-      await db.outbox.update(item.seq!, { lastError: res.error.message })
-      const hint = /column|schema cache/i.test(res.error.message)
+    const err = await pushItem(item)
+    if (err) {
+      await db.outbox.update(item.seq!, { lastError: err })
+      const hint = /column|schema cache|relation|bucket/i.test(err)
         ? ' Databasen mangler en opdatering: kør de nyeste filer i supabase/migrations i Supabase.'
         : ''
-      throw new Error(`Kunne ikke sende ændring: ${res.error.message}.${hint}`)
+      throw new Error(`Kunne ikke sende ændring: ${err}.${hint}`)
     }
     await db.outbox.delete(item.seq!)
   }
 }
 
-async function pullCases(companyId: string) {
-  const key = `lastPull:${companyId}`
-  const since = (await getMeta<string>(key)) ?? '1970-01-01T00:00:00Z'
+async function pushItem(item: OutboxItem): Promise<string | null> {
+  if (item.op === 'upsert') {
+    if (item.table === 'damage_photos') {
+      const local = await db.photo_blobs.get(item.rowId)
+      if (local && !local.uploaded) {
+        const path = item.payload!.storage_path as string
+        const up = await supabase.storage
+          .from(FOTO_BUCKET)
+          .upload(path, local.blob, { upsert: true, contentType: local.blob.type || 'image/jpeg' })
+        if (up.error) return up.error.message
+        await db.photo_blobs.update(item.rowId, { uploaded: true })
+      }
+    }
+    const res = await supabase.from(item.table).upsert(item.payload!)
+    return res.error?.message ?? null
+  }
+  const res = await supabase.from(item.table).delete().eq('id', item.rowId)
+  if (res.error) return res.error.message
+  if (item.table === 'damage_photos' && item.payload?.storage_path) {
+    // Fejl her ignoreres: en efterladt fil skader ikke, og rækken er væk.
+    await supabase.storage.from(FOTO_BUCKET).remove([item.payload.storage_path as string])
+  }
+  return null
+}
+
+interface Row {
+  id: string
+  updated_at: string
+}
+
+async function pullTable(table: SyncTable, companyId: string) {
+  const key = `lastPull:${table}:${companyId}`
+  // Sager brugte tidligere nøglen uden tabelnavn.
+  const since =
+    (await getMeta<string>(key)) ??
+    (table === 'cases' ? await getMeta<string>(`lastPull:${companyId}`) : undefined) ??
+    '1970-01-01T00:00:00Z'
+  const local = db.table<Row, string>(table)
 
   const { data, error } = await supabase
-    .from('cases')
+    .from(table)
     .select('*')
     .eq('company_id', companyId)
     .gt('updated_at', since)
@@ -95,18 +130,21 @@ async function pullCases(companyId: string) {
   if (error) throw new Error(error.message)
 
   const pendingIds = new Set((await db.outbox.toArray()).map((o) => o.rowId))
-  const rows = (data as Case[]).filter((r) => !pendingIds.has(r.id))
-  if (rows.length) await db.cases.bulkPut(rows)
-  const newest = data?.length ? (data[data.length - 1] as Case).updated_at : since
+  const rows = (data as Row[]).filter((r) => !pendingIds.has(r.id))
+  if (rows.length) await local.bulkPut(rows)
+  const newest = data?.length ? (data[data.length - 1] as Row).updated_at : since
   await setMeta(key, newest)
 
-  // Find sager slettet på serveren.
-  const ids = await supabase.from('cases').select('id').eq('company_id', companyId)
+  // Find rækker slettet på serveren.
+  const ids = await supabase.from(table).select('id').eq('company_id', companyId)
   if (ids.error) throw new Error(ids.error.message)
   const serverIds = new Set(ids.data.map((r) => r.id as string))
-  const localIds = await db.cases.where('company_id').equals(companyId).primaryKeys()
+  const localIds = (await local.where('company_id').equals(companyId).primaryKeys()) as string[]
   const gone = localIds.filter((id) => !serverIds.has(id) && !pendingIds.has(id))
-  if (gone.length) await db.cases.bulkDelete(gone)
+  if (gone.length) {
+    await local.bulkDelete(gone)
+    if (table === 'damage_photos') await db.photo_blobs.bulkDelete(gone)
+  }
 }
 
 if (typeof window !== 'undefined') {

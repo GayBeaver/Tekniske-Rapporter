@@ -17,6 +17,9 @@ Supabase i EU som server (database, log ind, senere fillager).
 - Opret og ret sager, også uden net. Ændringer synkroniseres, når der er forbindelse igen
 - Kan installeres som program på Windows tablet-PC, iPad og Android
 - Tastaturgenveje i sagslisten: `/` søger, `N` opretter ny sag
+- Skaderegistrering: bygninger (kan hentes fra BBR), de fire faste bygningsdele uden på og rum inde i,
+  skader med vurdering, skadetekst, risiko, bemærkning og fotos fra kameraet. Forslag fra skadestekstbiblioteket,
+  og egne tekster kan gemmes i "mit" eller firmaets bibliotek. Virker også uden net, fotos sendes når der er net igen
 
 ## Sikkerhed
 
@@ -38,6 +41,9 @@ Supabase i EU som server (database, log ind, senere fillager).
    (senere den rigtige adresse, når appen er lagt online).
 4. Gå til **Authentication → Providers → Email** og tjek at "Confirm email" er slået til.
 5. Gå til **Project Settings → API** og find **Project URL** og **anon public**-nøglen.
+
+**Opdatering:** når der kommer en ny fil i `supabase/migrations`, skal den køres på samme måde. For skaderegistrering er det
+`0004_skader.sql` (laver tabellerne og en privat mappe "fotos" til billeder under Storage).
 
 ### 2. Kør appen på din computer
 
@@ -137,7 +143,7 @@ supabase/migrations/      databaseskema og sikkerhedsregler
 ## Næste skridt
 
 1. Sælgeroplysninger, som skal være udfyldt før rapporten kan startes
-2. Bygningsdele og skader med fotos
-3. Skadestekstbibliotek pr. bruger og firma. Et startbibliotek med 435 skadestekster fra tidligere rapporter
+2. Rapport som PDF
+3. Side til at rette og slette egne skadestekster i biblioteket. Et startbibliotek med 435 skadestekster fra tidligere rapporter
    ligger i `supabase/seed/skadestekster.json`, og forslaget til datamodellen står i `docs/datamodel-skader.md`
 4. Indberetning til Erhvervsstyrelsen, når adgangen til deres backend er på plads
