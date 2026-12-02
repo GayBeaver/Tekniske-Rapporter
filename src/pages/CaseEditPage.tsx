@@ -119,6 +119,11 @@ export function CaseEditPage() {
     navigate(`/sager/${c!.id}/skader`)
   }
 
+  async function goToReport() {
+    if (!locked) await saveCase(c!)
+    navigate(`/sager/${c!.id}/rapport`)
+  }
+
   async function onDelete() {
     if (!window.confirm('Slet kladden? Det kan ikke fortrydes.')) return
     await deleteDraft(c!)
@@ -214,9 +219,14 @@ export function CaseEditPage() {
       <section className="card">
         <div className="card-head">
           <h2>Bygningsdele og skader</h2>
-          <button type="button" className="btn primary" onClick={() => void goToDamages()} disabled={busy}>
-            {damageCount ? 'Åbn skader' : locked ? 'Se skader' : 'Registrér skader'}
-          </button>
+          <div className="row-gap">
+            <button type="button" className="btn" onClick={() => void goToReport()} disabled={busy}>
+              Rapport (PDF)
+            </button>
+            <button type="button" className="btn primary" onClick={() => void goToDamages()} disabled={busy}>
+              {damageCount ? 'Åbn skader' : locked ? 'Se skader' : 'Registrér skader'}
+            </button>
+          </div>
         </div>
         <p className="muted" style={{ margin: 0 }}>
           {damageCount
