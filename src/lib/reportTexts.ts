@@ -127,7 +127,6 @@ export const MANGLER_ENDNU: { titel: string; tekst: string }[] = [
     tekst:
       'Undtagne bygninger, bygningsdele der ikke kunne besigtiges eller var gjort utilgængelige, termoruder, afvigelser fra BBR, materiale der forelå, verdenshjørner og energimærke.',
   },
-  { titel: 'Sælgeroplysninger', tekst: 'Sælgers svar på spørgeskemaet (tag, ydermur, kælder, vådrum, VVS osv.) og underskrift.' },
   {
     titel: 'Oplysninger til ejerskifteforsikring',
     tekst: 'Materialer og konstruktioner pr. bygning: tag, ydervægge, vinduer, fundament, kælder, vådrum, gulve, vægge, lofter, trapper og VVS.',

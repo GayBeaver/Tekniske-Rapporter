@@ -9,6 +9,7 @@ import { getAddressDetails, type AddressHit } from '../lib/address'
 import { fetchBbr } from '../lib/bbr'
 import { AddressSearch } from '../components/AddressSearch'
 import { BbrCard } from '../components/BbrCard'
+import { status as saelgerStatus } from '../lib/saelger'
 import { HOUSE_TYPES, REPORT_LABEL, STATUS_LABEL, type Case, type CaseStatus, type ReportType } from '../lib/types'
 
 export function CaseEditPage() {
@@ -119,6 +120,11 @@ export function CaseEditPage() {
     navigate(`/sager/${c!.id}/skader`)
   }
 
+  async function goToSaelger() {
+    if (!locked) await saveCase(c!)
+    navigate(`/sager/${c!.id}/saelger`)
+  }
+
   async function goToReport() {
     if (!locked) await saveCase(c!)
     navigate(`/sager/${c!.id}/rapport`)
@@ -216,6 +222,8 @@ export function CaseEditPage() {
         onFetch={() => c.dar_adresse_id && void loadBbr(c.dar_adresse_id)}
       />
 
+      <SaelgerCard c={c} busy={busy} onOpen={() => void goToSaelger()} />
+
       <section className="card">
         <div className="card-head">
           <h2>Bygningsdele og skader</h2>
@@ -284,5 +292,24 @@ export function CaseEditPage() {
         </button>
       )}
     </form>
+  )
+}
+
+function SaelgerCard({ c, busy, onOpen }: { c: Case; busy: boolean; onOpen: () => void }) {
+  const st = saelgerStatus(c.saelger)
+  const started = st.besvaret > 0
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Sælgeroplysninger</h2>
+        <button type="button" className={started ? 'btn' : 'btn primary'} onClick={onOpen} disabled={busy}>
+          {started ? 'Åbn' : 'Udfyld'}
+        </button>
+      </div>
+      <p className="muted" style={{ margin: 0 }}>
+        {started ? `${st.besvaret} af ${st.ialt} spørgsmål besvaret` : 'Ikke udfyldt endnu.'}
+        {started && (st.underskrevet ? ' · underskrevet af sælger' : ' · mangler underskrift')}
+      </p>
+    </section>
   )
 }

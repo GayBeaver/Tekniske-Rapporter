@@ -20,6 +20,7 @@ Supabase i EU som server (database, log ind, senere fillager).
 - Skaderegistrering: bygninger (kan hentes fra BBR), de fire faste bygningsdele uden på og rum inde i,
   skader med vurdering, skadetekst, risiko, bemærkning og fotos fra kameraet. Forslag fra skadestekstbiblioteket,
   og egne tekster kan gemmes i "mit" eller firmaets bibliotek. Virker også uden net, fotos sendes når der er net igen
+- Sælgeroplysninger: Husweb-spørgeskemaet på sagen, som sælger kan udfylde og skrive under på tabletten
 - Rapport som PDF: forside, bygninger fra BBR, skadesoversigt pr. bygning med vurdering og fotos. Laves i browseren
   med "Gem som PDF", også uden net. Står der "Udkast" på forsiden, er sagen ikke indberettet endnu
 
@@ -45,7 +46,8 @@ Supabase i EU som server (database, log ind, senere fillager).
 5. Gå til **Project Settings → API** og find **Project URL** og **anon public**-nøglen.
 
 **Opdatering:** når der kommer en ny fil i `supabase/migrations`, skal den køres på samme måde. For skaderegistrering er det
-`0004_skader.sql` (laver tabellerne og en privat mappe "fotos" til billeder under Storage).
+`0004_skader.sql` (laver tabellerne og en privat mappe "fotos" til billeder under Storage) og
+`0005_saelger.sql` (sælgeroplysninger på sagen).
 
 ### 2. Kør appen på din computer
 
@@ -144,7 +146,7 @@ supabase/migrations/      databaseskema og sikkerhedsregler
 
 ## Næste skridt
 
-1. Sælgeroplysninger, som skal være udfyldt før rapporten kan startes
+1. Bemærkninger, materialer pr. bygning og hustypebeskrivelse i rapporten
 2. Side til at rette og slette egne skadestekster i biblioteket. Et startbibliotek med 435 skadestekster fra tidligere rapporter
    ligger i `supabase/seed/skadestekster.json`, og forslaget til datamodellen står i `docs/datamodel-skader.md`
 3. Indberetning til Erhvervsstyrelsen, når adgangen til deres backend er på plads

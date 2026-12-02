@@ -7,6 +7,7 @@ import { anvendelse, tag, ydervaeg } from '../lib/bbr'
 import { BYGNINGSDELE, damageNumbers, sortedBuildings, sortedRooms } from '../lib/damages'
 import { formatDate } from '../lib/format'
 import { loadPhoto } from '../lib/photos'
+import { nummereret, SAELGER_INTRO, tomSaelger, visUddyb } from '../lib/saelger'
 import { BRUGT_HUS, gyldigTil, HVAD_KIGGES_EFTER, KORT_SIGT, MANGLER_ENDNU, OM_ORDNINGEN, OM_RAPPORTEN, SKADESOVERSIGT_INTRO } from '../lib/reportTexts'
 import {
   BYGNINGSDEL_LABEL,
@@ -265,6 +266,8 @@ export function ReportPage() {
           />
         ))}
 
+        {tilstand && <SaelgerSection c={c} />}
+
         {draft && tilstand && (
           <section className="r-section r-missing">
             <h2 className="r-h">Afsnit der mangler i udkastet</h2>
@@ -462,4 +465,65 @@ function usePhotoUrls(photos: DamagePhoto[] | undefined) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
   return urls
+}
+
+function SaelgerSection({ c }: { c: { saelger?: import('../lib/types').SaelgerData | null; owner_name: string | null } }) {
+  const s = c.saelger ?? tomSaelger()
+  const empty = !c.saelger || Object.values(s.svar).every((v) => !v)
+  return (
+    <section className="r-section r-page-start r-saelger">
+      <h2 className="r-h">Sælgeroplysninger</h2>
+      <p>{SAELGER_INTRO}</p>
+      {empty ? (
+        <p className="muted">Sælgeroplysningerne er ikke udfyldt.</p>
+      ) : (
+        <>
+          {nummereret(s).map((a) => (
+            <table key={a.titel} className="r-table r-sp">
+              <colgroup>
+                <col style={{ width: '10mm' }} />
+                <col />
+                <col style={{ width: '42%' }} />
+              </colgroup>
+              <thead>
+                <tr className="r-sub">
+                  <th colSpan={2}>{a.titel}</th>
+                  <th>Svar</th>
+                </tr>
+              </thead>
+              <tbody>
+                {a.spoergsmaal.map((q) => (
+                  <tr key={q.id}>
+                    <td>{q.nr}</td>
+                    <td>{q.tekst}</td>
+                    <td>
+                      <strong>{s.svar[q.id] || '–'}</strong>
+                      {visUddyb(q, s) && s.uddyb[q.id] && <div className="r-sp-uddyb">{s.uddyb[q.id]}</div>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+          <h3 className="r-h3">Yderligere bemærkninger</h3>
+          <p>{s.yderligere || 'Ingen yderligere bemærkninger.'}</p>
+        </>
+      )}
+      <div className="r-sign">
+        <div>
+          <span className="r-small">Dato</span>
+          <div>{formatDate(s.dato) || '–'}</div>
+        </div>
+        <div>
+          <span className="r-small">Underskrift – ejer/sælger</span>
+          {s.underskrift ? <img src={s.underskrift} alt="" className="r-sign-img" /> : <div className="r-sign-line" />}
+          <div>{s.navn || c.owner_name || ''}</div>
+        </div>
+        <div>
+          <span className="r-small">Sælger var til stede</span>
+          <div>{s.til_stede ? 'Ja' : 'Nej'}</div>
+        </div>
+      </div>
+    </section>
+  )
 }
