@@ -7,6 +7,8 @@ import { anvendelse, tag, ydervaeg } from '../lib/bbr'
 import { BYGNINGSDELE, damageNumbers, sortedBuildings, sortedRooms } from '../lib/damages'
 import { formatDate } from '../lib/format'
 import { loadPhoto } from '../lib/photos'
+import { nummereret, SAELGER_INTRO, tomSaelger, visUddyb } from '../lib/saelger'
+import { BRUGT_HUS, gyldigTil, HVAD_KIGGES_EFTER, KORT_SIGT, MANGLER_ENDNU, OM_ORDNINGEN, OM_RAPPORTEN, SKADESOVERSIGT_INTRO } from '../lib/reportTexts'
 import {
   BYGNINGSDEL_LABEL,
   REPORT_LABEL,
@@ -70,6 +72,11 @@ export function ReportPage() {
   const photosOf = (d: Damage) => photos.filter((p) => p.damage_id === d.id).sort((a, b) => a.sort - b.sort)
   const loading = photos.length > 0 && photos.some((p) => photoUrls[p.id] === undefined)
   const count = (v: Vurdering) => damages.filter((d) => d.vurdering === v).length
+  const tilstand = c.report_type === 'tilstandsrapport'
+  const fagpersonNavn = fagperson?.full_name || fagperson?.email || null
+  const firmaAdresse = [company?.address, [company?.postnr, company?.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || null
+  // Sidefod med rapport og adresse på hver side (kun ved udskrift).
+  const fod = [REPORT_LABEL[c.report_type], c.address_text, c.lobenummer].filter(Boolean).join(' · ').replace(/["\\]/g, '')
 
   return (
     <div className="report-wrap">
@@ -88,6 +95,7 @@ export function ReportPage() {
         dato og adresse i kanten.
       </p>
 
+      <style>{`@page { @bottom-left { content: "${fod}"; font-size: 8pt; color: #6e6359; } }`}</style>
       <article className="report">
         {/* Forside */}
         <section className="r-page r-cover">
@@ -102,8 +110,16 @@ export function ReportPage() {
             {c.postnr || c.city ? ` – ${[c.postnr, c.city].filter(Boolean).join(' ')}` : ''}
           </p>
           <dl className="r-meta">
-            <dt>Tilsynsdato</dt>
+            <dt>Besigtigelsesdato</dt>
             <dd>{formatDate(c.inspection_date) || '–'}</dd>
+            {tilstand && c.inspection_date && (
+              <>
+                <dt>Gyldighedsperiode</dt>
+                <dd>
+                  {formatDate(c.inspection_date)} – {formatDate(gyldigTil(c.inspection_date))}
+                </dd>
+              </>
+            )}
             <dt>Løbenummer</dt>
             <dd>{c.lobenummer || 'Tildeles ved indberetning'}</dd>
           </dl>
@@ -118,14 +134,35 @@ export function ReportPage() {
             </div>
             <div className="r-box">
               <h2>Rapporten er udarbejdet af</h2>
-              <Field label="Bygningssagkyndig" value={fagperson?.full_name || fagperson?.email || null} />
+              <Field label="Bygningssagkyndig" value={fagpersonNavn} />
               <Field label="Firma" value={[company?.name, company?.cvr ? `CVR ${company.cvr}` : null].filter(Boolean).join(', ') || null} />
-              <Field label="Adresse" value={[company?.address, [company?.postnr, company?.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || null} />
+              <Field label="Adresse" value={firmaAdresse} />
               <Field label="Telefon" value={fagperson?.phone || company?.phone || null} />
               <Field label="E-mail" value={fagperson?.email || company?.email || null} />
             </div>
           </div>
         </section>
+
+        {tilstand && (
+          <section className="r-section r-page-start">
+            <h2 className="r-h">Det skal du vide om tilstandsrapporten</h2>
+            <div className="r-cols">
+              {OM_RAPPORTEN.map((x) => (
+                <div key={x.titel}>
+                  <strong>{x.titel}</strong>
+                  <p>{x.tekst}</p>
+                </div>
+              ))}
+            </div>
+            <h3 className="r-h3">Hvad kigger den bygningssagkyndige efter?</h3>
+            <p>{HVAD_KIGGES_EFTER.tekst}</p>
+            <p>
+              Eksempler på forhold, der <strong>ikke</strong> kigges på: {HVAD_KIGGES_EFTER.ikke.join(' • ')}.
+            </p>
+            <h3 className="r-h3">Når du køber et brugt hus</h3>
+            <p>{BRUGT_HUS}</p>
+          </section>
+        )}
 
         {/* Bygninger */}
         <section className="r-section">
@@ -141,6 +178,7 @@ export function ReportPage() {
                   <th>Anvendelse (BBR)</th>
                   <th>Opført</th>
                   <th>Bebygget areal</th>
+                  <th>Boligareal</th>
                   <th>Samlet areal</th>
                 </tr>
               </thead>
@@ -159,6 +197,7 @@ export function ReportPage() {
                         {r?.byg027OmTilbygningsaar ? ` (ombygget ${r.byg027OmTilbygningsaar})` : ''}
                       </td>
                       <td>{r?.byg041BebyggetAreal ? `${r.byg041BebyggetAreal} m²` : '–'}</td>
+                      <td>{r?.byg039BygningensSamledeBoligAreal ? `${r.byg039BygningensSamledeBoligAreal} m²` : '–'}</td>
                       <td>{r?.byg038SamletBygningsareal ? `${r.byg038SamletBygningsareal} m²` : '–'}</td>
                     </tr>
                   )
@@ -198,10 +237,9 @@ export function ReportPage() {
         {/* Skadesoversigt */}
         <section className="r-section">
           <h2 className="r-h">Skadesoversigt</h2>
-          <p>
-            Her er de skader, der blev fundet ved gennemgangen. Hver skade har en vurdering, der viser, hvor alvorlig den er.
-            Den bygningssagkyndige kan knytte en bemærkning til skaden med sit skøn over årsag og konstruktion.
-          </p>
+          <p>{SKADESOVERSIGT_INTRO}</p>
+          <h3 className="r-h3">Sådan fungerer vurderingssystemet</h3>
+          <p>Hver skade får en vurdering ud fra, hvor store konsekvenser den kan have for bygningsdelen, og hvor akut den er at udbedre.</p>
           <div className="r-legend">
             {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
               <div key={v} className="r-legend-row">
@@ -212,6 +250,7 @@ export function ReportPage() {
               </div>
             ))}
           </div>
+          <p className="r-small">{KORT_SIGT}</p>
           {damages.length === 0 && <p className="muted">Der er ikke registreret skader.</p>}
         </section>
 
@@ -226,6 +265,47 @@ export function ReportPage() {
             photoUrls={photoUrls}
           />
         ))}
+
+        {tilstand && <SaelgerSection c={c} />}
+
+        {draft && tilstand && (
+          <section className="r-section r-missing">
+            <h2 className="r-h">Afsnit der mangler i udkastet</h2>
+            <p>Disse afsnit står i en færdig tilstandsrapport, men kan endnu ikke udfyldes i appen:</p>
+            <ul>
+              {MANGLER_ENDNU.map((m) => (
+                <li key={m.titel}>
+                  <strong>{m.titel}:</strong> {m.tekst}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {tilstand &&
+          OM_ORDNINGEN.map((sec, i) => (
+            <section key={sec.titel} className={`r-section r-info ${i === 0 ? 'r-page-start' : ''}`}>
+              <h2 className="r-h">{sec.titel}</h2>
+              {sec.afsnit.map((a, j) => (
+                <div key={j} className="r-info-block">
+                  {a.overskrift && <h3 className="r-h3">{a.overskrift}</h3>}
+                  <p>{a.tekst}</p>
+                </div>
+              ))}
+            </section>
+          ))}
+
+        <section className="r-section r-signoff">
+          <h2 className="r-h">Denne rapport er udarbejdet af</h2>
+          <div className="r-signoff-grid">
+            <Field label="Firma" value={company?.name} />
+            <Field label={tilstand ? 'Beskikket bygningssagkyndig' : 'Bygningssagkyndig'} value={fagpersonNavn} />
+            <Field label="Adresse" value={firmaAdresse} />
+            <Field label="Telefon" value={fagperson?.phone || company?.phone || null} />
+            <Field label="E-mail" value={fagperson?.email || company?.email || null} />
+            <Field label="Besigtigelsesdato" value={formatDate(c.inspection_date) || null} />
+          </div>
+        </section>
 
         <footer className="r-end">
           {REPORT_LABEL[c.report_type]} · {c.address_text} · {company?.name}
@@ -385,4 +465,65 @@ function usePhotoUrls(photos: DamagePhoto[] | undefined) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
   return urls
+}
+
+function SaelgerSection({ c }: { c: { saelger?: import('../lib/types').SaelgerData | null; owner_name: string | null } }) {
+  const s = c.saelger ?? tomSaelger()
+  const empty = !c.saelger || Object.values(s.svar).every((v) => !v)
+  return (
+    <section className="r-section r-page-start r-saelger">
+      <h2 className="r-h">Sælgeroplysninger</h2>
+      <p>{SAELGER_INTRO}</p>
+      {empty ? (
+        <p className="muted">Sælgeroplysningerne er ikke udfyldt.</p>
+      ) : (
+        <>
+          {nummereret(s).map((a) => (
+            <table key={a.titel} className="r-table r-sp">
+              <colgroup>
+                <col style={{ width: '10mm' }} />
+                <col />
+                <col style={{ width: '42%' }} />
+              </colgroup>
+              <thead>
+                <tr className="r-sub">
+                  <th colSpan={2}>{a.titel}</th>
+                  <th>Svar</th>
+                </tr>
+              </thead>
+              <tbody>
+                {a.spoergsmaal.map((q) => (
+                  <tr key={q.id}>
+                    <td>{q.nr}</td>
+                    <td>{q.tekst}</td>
+                    <td>
+                      <strong>{s.svar[q.id] || '–'}</strong>
+                      {visUddyb(q, s) && s.uddyb[q.id] && <div className="r-sp-uddyb">{s.uddyb[q.id]}</div>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+          <h3 className="r-h3">Yderligere bemærkninger</h3>
+          <p>{s.yderligere || 'Ingen yderligere bemærkninger.'}</p>
+        </>
+      )}
+      <div className="r-sign">
+        <div>
+          <span className="r-small">Dato</span>
+          <div>{formatDate(s.dato) || '–'}</div>
+        </div>
+        <div>
+          <span className="r-small">Underskrift – ejer/sælger</span>
+          {s.underskrift ? <img src={s.underskrift} alt="" className="r-sign-img" /> : <div className="r-sign-line" />}
+          <div>{s.navn || c.owner_name || ''}</div>
+        </div>
+        <div>
+          <span className="r-small">Sælger var til stede</span>
+          <div>{s.til_stede ? 'Ja' : 'Nej'}</div>
+        </div>
+      </div>
+    </section>
+  )
 }

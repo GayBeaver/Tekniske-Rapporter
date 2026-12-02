@@ -44,6 +44,7 @@ export interface Case {
   house_type: string | null
   jordstykke_id?: string | null
   bbr?: BbrData | null
+  saelger?: SaelgerData | null
   assigned_to: string | null
   created_by: string | null
   created_at: string
@@ -190,4 +191,16 @@ export interface DamageText {
   created_by?: string | null
   created_at: string
   updated_at: string
+}
+
+/** Sælgers svar på spørgeskemaet (se src/lib/saelger.ts). */
+export interface SaelgerData {
+  svar: Record<string, string>
+  uddyb: Record<string, string>
+  yderligere?: string | null
+  til_stede?: boolean
+  navn?: string | null
+  dato?: string | null
+  /** Sælgers underskrift som PNG (data-URL) */
+  underskrift?: string | null
 }
