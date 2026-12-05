@@ -1,8 +1,8 @@
 import Dexie, { type Table } from 'dexie'
-import type { Case, CaseBuilding, CaseRoom, Company, Damage, DamagePhoto, DamageText, Membership, PhotoBlob, Profile } from './types'
+import type { Case, CaseBuilding, CaseRoom, Company, Damage, DamagePhoto, DamageText, HiddenStandardText, Membership, PhotoBlob, PhraseText, Profile } from './types'
 
 /** Tabeller der synkroniseres med serveren gennem udbakken. */
-export type SyncTable = 'cases' | 'case_buildings' | 'case_rooms' | 'damages' | 'damage_photos' | 'damage_texts'
+export type SyncTable = 'cases' | 'case_buildings' | 'case_rooms' | 'damages' | 'damage_photos' | 'damage_texts' | 'hidden_standard_texts' | 'phrase_texts'
 
 /** Én ændring, der venter på at blive sendt til serveren. */
 export interface OutboxItem {
@@ -34,6 +34,8 @@ class LocalDB extends Dexie {
   damage_photos!: Table<DamagePhoto, string>
   damage_texts!: Table<DamageText, string>
   photo_blobs!: Table<PhotoBlob, string>
+  hidden_standard_texts!: Table<HiddenStandardText, string>
+  phrase_texts!: Table<PhraseText, string>
 
   constructor() {
     super('tekniske-rapporter')
@@ -53,6 +55,11 @@ class LocalDB extends Dexie {
       damage_photos: 'id, damage_id, case_id, company_id',
       damage_texts: 'id, company_id',
       photo_blobs: 'id, uploaded',
+    })
+    // Egne skadestekster
+    this.version(3).stores({
+      hidden_standard_texts: 'id, company_id',
+      phrase_texts: 'id, company_id',
     })
   }
 }

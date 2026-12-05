@@ -11,6 +11,7 @@ import { DamagesPage } from './pages/DamagesPage'
 import { DamageEditPage } from './pages/DamageEditPage'
 import { ReportPage } from './pages/ReportPage'
 import { SaelgerPage } from './pages/SaelgerPage'
+import { SkadeteksterPage } from './pages/SkadeteksterPage'
 
 export function App() {
   const { loading, session, needsMfa, companies } = useAuth()
@@ -30,6 +31,7 @@ export function App() {
         <Route path="/sager/:id/skader/:damageId" element={<DamageEditPage />} />
         <Route path="/sager/:id/rapport" element={<ReportPage />} />
         <Route path="/sager/:id/saelger" element={<SaelgerPage />} />
+        <Route path="/skadestekster" element={<SkadeteksterPage />} />
         <Route path="/indstillinger" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

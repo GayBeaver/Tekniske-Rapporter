@@ -1,6 +1,6 @@
 import { db, type SyncTable } from './db'
 import { requestSync } from './sync'
-import type { CaseBuilding, CaseRoom, Damage, DamagePhoto, DamageText, Bygningsdel } from './types'
+import type { CaseBuilding, CaseRoom, Damage, DamagePhoto, DamageText, Bygningsdel, HiddenStandardText, PhraseText } from './types'
 
 /**
  * Gem og slet bygninger, rum, skader, fotos og egne skadestekster lokalt.
@@ -36,6 +36,7 @@ async function queueDelete(table: SyncTable, id: string, payload?: Record<string
 }
 
 const CHILD_TABLES = [db.case_buildings, db.case_rooms, db.damages, db.damage_photos, db.damage_texts, db.photo_blobs, db.outbox]
+const TEXT_TABLES = [db.damage_texts, db.hidden_standard_texts, db.phrase_texts, db.outbox]
 
 async function put<T extends { id: string; updated_at: string }>(table: SyncTable, row: T): Promise<T> {
   const saved = { ...row, updated_at: new Date().toISOString() }
@@ -109,13 +110,24 @@ export async function deleteBuilding(b: CaseBuilding) {
   requestSync()
 }
 
-export async function deleteDamageText(t: DamageText) {
-  await db.transaction('rw', CHILD_TABLES, async () => {
-    await db.damage_texts.delete(t.id)
-    await queueDelete('damage_texts', t.id)
+export const saveHiddenText = (h: HiddenStandardText) => put('hidden_standard_texts', h)
+export const savePhrase = (p: PhraseText) => put('phrase_texts', p)
+
+/** Slet rækker i bibliotekets tabeller (egne tekster, skjulte standardtekster, egne risiko/bemærkninger). */
+async function deleteRows(table: 'damage_texts' | 'hidden_standard_texts' | 'phrase_texts', ids: string[]) {
+  if (!ids.length) return
+  await db.transaction('rw', TEXT_TABLES, async () => {
+    for (const id of ids) {
+      await db.table(table).delete(id)
+      await queueDelete(table, id)
+    }
   })
   requestSync()
 }
+
+export const deleteDamageText = (t: DamageText) => deleteRows('damage_texts', [t.id])
+export const deletePhrase = (p: PhraseText) => deleteRows('phrase_texts', [p.id])
+export const deleteHiddenTexts = (rows: HiddenStandardText[]) => deleteRows('hidden_standard_texts', rows.map((r) => r.id))
 
 /** Fjerner alt under en sag lokalt (bruges når en kladde slettes). Serveren sletter selv med. */
 export async function dropCaseChildren(caseId: string) {
