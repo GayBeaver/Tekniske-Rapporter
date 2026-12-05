@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
+import { CaseSteps } from '../components/CaseSteps'
 import { anvendelse, withLitra } from '../lib/bbr'
 import {
   BYGNINGSDELE,
@@ -31,7 +32,6 @@ import {
 /** Overblik over sagens bygninger, bygningsdele, rum og skader. */
 export function DamagesPage() {
   const { id: caseId } = useParams()
-  const navigate = useNavigate()
   const data = useLiveQuery(async () => {
     if (!caseId) return null
     const [c, buildings, rooms, damages, photos] = await Promise.all([
@@ -59,6 +59,7 @@ export function DamagesPage() {
 
   return (
     <div className="damages">
+      <CaseSteps caseId={c.id} current="skader" />
       <datalist id="bygning-forslag">
         {BYGNING_FORSLAG.map((n) => (
           <option key={n} value={n} />
@@ -75,14 +76,6 @@ export function DamagesPage() {
           <p className="muted small" style={{ margin: 0 }}>
             {c.address_text || 'Sag uden adresse'}
           </p>
-        </div>
-        <div className="row-gap">
-          <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}`)}>
-            Tilbage til sagen
-          </button>
-          <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}/rapport`)}>
-            Rapport (PDF)
-          </button>
         </div>
       </div>
       {locked && <p className="notice">Sagen er indberettet. Skaderne kan ses, men ikke rettes.</p>}
@@ -103,40 +96,42 @@ export function DamagesPage() {
         <>
           <BuildingHeader b={building} locked={locked} damageCount={damages.filter((d) => d.building_id === building.id).length} />
 
-          <section className="card">
-            <h2>Uden på {building.navn.toLowerCase() || 'bygningen'}</h2>
-            {BYGNINGSDELE.map((del) => (
-              <Group
-                key={del}
-                title={BYGNINGSDEL_LABEL[del]}
-                damages={damages.filter((d) => d.building_id === building.id && d.placering === 'udvendig' && d.bygningsdel === del)}
-                numbers={numbers}
-                photoCount={photoCount}
-                caseId={c.id}
-                newUrl={locked ? null : newDamageUrl(building, `del=${del}`)}
-              />
-            ))}
-          </section>
-
-          <section className="card">
-            <h2>Inde i {building.navn.toLowerCase() || 'bygningen'}</h2>
-            {rooms
-              .filter((r) => r.building_id === building.id)
-              .map((r) => (
+          <div className="dmg-cols">
+            <section className="card">
+              <h2>Uden på {building.navn.toLowerCase() || 'bygningen'}</h2>
+              {BYGNINGSDELE.map((del) => (
                 <Group
-                  key={r.id}
-                  title={[r.etage, r.navn].filter(Boolean).join(' – ') || 'Rum uden navn'}
-                  room={r}
-                  locked={locked}
-                  damages={damages.filter((d) => d.room_id === r.id)}
+                  key={del}
+                  title={BYGNINGSDEL_LABEL[del]}
+                  damages={damages.filter((d) => d.building_id === building.id && d.placering === 'udvendig' && d.bygningsdel === del)}
                   numbers={numbers}
                   photoCount={photoCount}
                   caseId={c.id}
-                  newUrl={locked ? null : newDamageUrl(building, `rum=${r.id}`)}
+                  newUrl={locked ? null : newDamageUrl(building, `del=${del}`)}
                 />
               ))}
-            {!locked && <AddRoom c={c} building={building} rooms={rooms} />}
-          </section>
+            </section>
+
+            <section className="card">
+              <h2>Inde i {building.navn.toLowerCase() || 'bygningen'}</h2>
+              {rooms
+                .filter((r) => r.building_id === building.id)
+                .map((r) => (
+                  <Group
+                    key={r.id}
+                    title={[r.etage, r.navn].filter(Boolean).join(' – ') || 'Rum uden navn'}
+                    room={r}
+                    locked={locked}
+                    damages={damages.filter((d) => d.room_id === r.id)}
+                    numbers={numbers}
+                    photoCount={photoCount}
+                    caseId={c.id}
+                    newUrl={locked ? null : newDamageUrl(building, `rum=${r.id}`)}
+                  />
+                ))}
+              {!locked && <AddRoom c={c} building={building} rooms={rooms} />}
+            </section>
+          </div>
         </>
       )}
     </div>
@@ -277,29 +272,23 @@ function BuildingHeader({ b, locked, damageCount }: { b: CaseBuilding; locked: b
       <div className="row-gap building-actions">
         <button
           type="button"
-          className="link"
+          className="btn small"
           onClick={() => {
             setNavn(b.navn)
             setLitra(b.litra ?? '')
             setEdit(true)
           }}
         >
-          Ret bygningens navn
-        </button>
-        <button
-          type="button"
-          className="link danger-link"
-          onClick={() => {
-            const msg = damageCount
-              ? `Slet ${b.navn} og bygningens ${damageCount} skade${damageCount > 1 ? 'r' : ''}? Det kan ikke fortrydes.`
-              : `Slet ${b.navn}?`
-            if (window.confirm(msg)) void deleteBuilding(b)
-          }}
-        >
-          Slet bygning
+          Ret bygning
         </button>
       </div>
     )
+  const remove = () => {
+    const msg = damageCount
+      ? `Slet ${b.navn} og bygningens ${damageCount} skade${damageCount > 1 ? 'r' : ''}? Det kan ikke fortrydes.`
+      : `Slet ${b.navn}?`
+    if (window.confirm(msg)) void deleteBuilding(b)
+  }
   return (
     <form
       className="row-gap building-actions"
@@ -313,6 +302,10 @@ function BuildingHeader({ b, locked, damageCount }: { b: CaseBuilding; locked: b
       <button className="btn primary small">Gem</button>
       <button type="button" className="btn small" onClick={() => setEdit(false)}>
         Annuller
+      </button>
+      <span className="spacer" />
+      <button type="button" className="btn small danger" onClick={remove}>
+        Slet bygning
       </button>
     </form>
   )
@@ -374,10 +367,14 @@ function RoomMenu({ room, damageCount }: { room: CaseRoom; damageCount: number }
   const [edit, setEdit] = useState(false)
   const [etage, setEtage] = useState(room.etage)
   const [navn, setNavn] = useState(room.navn)
+  const remove = () => {
+    const msg = damageCount ? `Slet rummet og dets ${damageCount} skade${damageCount > 1 ? 'r' : ''}?` : 'Slet rummet?'
+    if (window.confirm(msg)) void deleteRoom(room)
+  }
   if (edit)
     return (
       <form
-        className="row-gap"
+        className="row-gap room-edit"
         onSubmit={(e) => {
           e.preventDefault()
           void saveRoom({ ...room, etage, navn: navn.trim() }).then(() => setEdit(false))
@@ -393,24 +390,17 @@ function RoomMenu({ room, damageCount }: { room: CaseRoom; damageCount: number }
         <button type="button" className="btn small" onClick={() => setEdit(false)}>
           Annuller
         </button>
+        <span className="spacer" />
+        <button type="button" className="btn small danger" onClick={remove}>
+          Slet rum
+        </button>
       </form>
     )
+  // Slet ligger først inde i "Ret", så det ikke rammes ved et uheld lige ved siden af "+ Skade".
   return (
-    <>
-      <button type="button" className="link small" onClick={() => setEdit(true)}>
-        Ret
-      </button>
-      <button
-        type="button"
-        className="link small danger-link"
-        onClick={() => {
-          const msg = damageCount ? `Slet rummet og dets ${damageCount} skade${damageCount > 1 ? 'r' : ''}?` : 'Slet rummet?'
-          if (window.confirm(msg)) void deleteRoom(room)
-        }}
-      >
-        Slet
-      </button>
-    </>
+    <button type="button" className="btn small" onClick={() => setEdit(true)}>
+      Ret rum
+    </button>
   )
 }
 

@@ -8,6 +8,8 @@ import { supabase } from './supabase'
  * 3. Fjern lokale rækker, der er slettet på serveren (medmindre de har lokale ændringer).
  * Fotos: billedfilen sendes til Supabase Storage lige før foto-rækken.
  * Konflikter: seneste gemte version vinder. Planen er at låse en sag til én fagperson ad gangen.
+ * Fejler én ændring, sendes resten alligevel; den fejlende prøves igen næste gang og vises på siden Synkronisering.
+ * Tjek for slettede rækker (som henter alle id'er) køres kun hvert 10. minut eller ved "Synkronisér nu", for at spare data.
  */
 
 type Listener = (s: SyncState) => void
@@ -16,9 +18,13 @@ export interface SyncState {
   lastSync: number | null
   pending: number
   error: string | null
+  /** Antal ændringer der fejlede i seneste forsøg */
+  failed: number
+  /** Fremdrift mens udbakken sendes */
+  progress: { done: number; total: number; photo: boolean } | null
 }
 
-let state: SyncState = { running: false, lastSync: null, pending: 0, error: null }
+let state: SyncState = { running: false, lastSync: null, pending: 0, error: null, failed: 0, progress: null }
 const listeners = new Set<Listener>()
 let activeCompany: string | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
@@ -45,7 +51,11 @@ export function requestSync(delay = 800) {
   timer = setTimeout(() => void runSync(), delay)
 }
 
-export async function runSync() {
+const ID_CHECK_EVERY = 10 * 60_000
+const lastIdCheck = new Map<string, number>()
+
+/** full: tjek også for rækker slettet på serveren, uanset hvornår det sidst blev gjort. */
+export async function runSync(opts: { full?: boolean } = {}) {
   if (state.running || !activeCompany) return
   emit({ pending: await db.outbox.count() })
   if (!navigator.onLine) return
@@ -54,35 +64,57 @@ export async function runSync() {
 
   emit({ running: true, error: null })
   try {
-    await pushOutbox()
-    for (const t of PULL_TABLES) await pullTable(t, activeCompany)
+    const failed = await pushOutbox()
+    emit({ failed })
+    for (const t of PULL_TABLES) await pullTable(t, activeCompany, Boolean(opts.full))
+    if (failed) throw new Error(`${failed} ændring${failed > 1 ? 'er' : ''} kunne ikke sendes. Se siden Synkronisering.`)
     emit({ lastSync: Date.now() })
   } catch (e) {
     emit({ error: e instanceof Error ? e.message : String(e) })
   } finally {
-    emit({ running: false, pending: await db.outbox.count() })
+    emit({ running: false, progress: null, pending: await db.outbox.count() })
   }
+}
+
+/** Fjern én ændring fra udbakken, fx hvis den bliver ved med at fejle. Ændringen når aldrig serveren. */
+export async function discardOutboxItem(seq: number) {
+  await db.outbox.delete(seq)
+  emit({ pending: await db.outbox.count() })
 }
 
 const PULL_TABLES: SyncTable[] = ['cases', 'case_buildings', 'case_rooms', 'damages', 'damage_photos', 'damage_texts', 'hidden_standard_texts', 'phrase_texts']
 export const FOTO_BUCKET = 'fotos'
 
-function migrationHint(err: string) {
+export function migrationHint(err: string) {
   return /column|schema cache|relation|bucket/i.test(err)
     ? ' Databasen mangler en opdatering: kør de nyeste filer i supabase/migrations i Supabase.'
     : ''
 }
 
+/** Send udbakken. Returnerer antallet af ændringer, der fejlede. */
 async function pushOutbox() {
   const items = await db.outbox.orderBy('seq').toArray()
+  let failed = 0
+  let done = 0
   for (const item of items) {
-    const err = await pushItem(item)
-    if (err) {
-      await db.outbox.update(item.seq!, { lastError: err })
-      throw new Error(`Kunne ikke sende ændring: ${err}.${migrationHint(err)}`)
+    emit({ progress: { done, total: items.length, photo: item.table === 'damage_photos' && item.op === 'upsert' } })
+    let err: string | null
+    try {
+      err = await pushItem(item)
+    } catch (e) {
+      err = e instanceof Error ? e.message : String(e)
     }
-    await db.outbox.delete(item.seq!)
+    if (err) {
+      // Mistet net midt i: stop og prøv igen senere i stedet for at markere alt som fejl.
+      if (!navigator.onLine || /failed to fetch|network|load failed/i.test(err)) throw new Error('Forbindelsen blev afbrudt. Prøver igen senere.')
+      await db.outbox.update(item.seq!, { lastError: err })
+      failed++
+    } else {
+      await db.outbox.delete(item.seq!)
+    }
+    done++
   }
+  return failed
 }
 
 async function pushItem(item: OutboxItem): Promise<string | null> {
@@ -115,7 +147,7 @@ interface Row {
   updated_at: string
 }
 
-async function pullTable(table: SyncTable, companyId: string) {
+async function pullTable(table: SyncTable, companyId: string, full: boolean) {
   const key = `lastPull:${table}:${companyId}`
   // Sager brugte tidligere nøglen uden tabelnavn.
   const since =
@@ -138,7 +170,10 @@ async function pullTable(table: SyncTable, companyId: string) {
   const newest = data?.length ? (data[data.length - 1] as Row).updated_at : since
   await setMeta(key, newest)
 
-  // Find rækker slettet på serveren.
+  // Find rækker slettet på serveren (henter alle id'er, så det sker sjældnere).
+  const checkKey = `${table}:${companyId}`
+  if (!full && Date.now() - (lastIdCheck.get(checkKey) ?? 0) < ID_CHECK_EVERY) return
+  lastIdCheck.set(checkKey, Date.now())
   const ids = await supabase.from(table).select('id').eq('company_id', companyId)
   if (ids.error) throw new Error(ids.error.message)
   const serverIds = new Set(ids.data.map((r) => r.id as string))

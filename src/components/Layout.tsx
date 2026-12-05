@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useAuth } from '../auth/AuthProvider'
-import { runSync, subscribeSync, type SyncState } from '../lib/sync'
+import { subscribeSync, type SyncState } from '../lib/sync'
 
 export function Layout({ children }: { children: ReactNode }) {
   const { companies, activeCompany, setActiveCompany, profile } = useAuth()
@@ -26,7 +26,7 @@ export function Layout({ children }: { children: ReactNode }) {
     syncText = sync?.pending ? `Offline · ${sync.pending} venter` : 'Offline'
     syncClass = 'warn'
   } else if (sync?.running) {
-    syncText = 'Synkroniserer…'
+    syncText = sync.progress?.total ? `Sender ${sync.progress.done}/${sync.progress.total}` : 'Synkroniserer…'
   } else if (sync?.error) {
     syncText = 'Synk-fejl'
     syncClass = 'err'
@@ -59,13 +59,9 @@ export function Layout({ children }: { children: ReactNode }) {
           <span className="company-name">{activeCompany?.name}</span>
         )}
         <span className="spacer" />
-        <button
-          className={`sync-pill ${syncClass}`}
-          onClick={() => void runSync()}
-          title={sync?.error ?? 'Tryk for at synkronisere nu'}
-        >
+        <NavLink to="/synk" className={`sync-pill ${syncClass}`} title={sync?.error ?? 'Se hvad der venter, og synkronisér nu'}>
           {syncText}
-        </button>
+        </NavLink>
         <nav className="nav">
           <NavLink to="/" end>
             Sager

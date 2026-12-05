@@ -11,6 +11,7 @@ import { nummereret, SAELGER_INTRO, tomSaelger, visUddyb } from '../lib/saelger'
 import { BRUGT_HUS, gyldigTil, HVAD_KIGGES_EFTER, KORT_SIGT, OM_ORDNINGEN, OM_RAPPORTEN, SKADESOVERSIGT_INTRO } from '../lib/reportTexts'
 import { findHustype, HUSTYPE_INTRO, OPMAERKSOMHED_INTRO, opmaerksomhedspunkter } from '../lib/hustyper'
 import { BEMAERKNING_TEKSTER, manglerIndhold, MATERIAL_KATEGORIER, materialTekst, medStandard, RESTLEVETID_TEKST } from '../lib/rapport'
+import { CaseSteps } from '../components/CaseSteps'
 import {
   BYGNINGSDEL_LABEL,
   REPORT_LABEL,
@@ -88,6 +89,7 @@ export function ReportPage() {
 
   return (
     <div className="report-wrap">
+      <CaseSteps caseId={c.id} current="rapport" />
       <div className="report-toolbar no-print">
         <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}`)}>
           Tilbage til sagen

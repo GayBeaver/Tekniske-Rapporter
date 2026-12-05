@@ -13,6 +13,7 @@ import { ReportPage } from './pages/ReportPage'
 import { SaelgerPage } from './pages/SaelgerPage'
 import { IndholdPage } from './pages/IndholdPage'
 import { SkadeteksterPage } from './pages/SkadeteksterPage'
+import { SyncPage } from './pages/SyncPage'
 
 export function App() {
   const { loading, session, needsMfa, companies } = useAuth()
@@ -35,6 +36,7 @@ export function App() {
         <Route path="/sager/:id/indhold" element={<IndholdPage />} />
         <Route path="/skadestekster" element={<SkadeteksterPage />} />
         <Route path="/indstillinger" element={<SettingsPage />} />
+        <Route path="/synk" element={<SyncPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

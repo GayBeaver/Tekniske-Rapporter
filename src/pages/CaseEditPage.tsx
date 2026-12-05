@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
@@ -13,6 +13,9 @@ import { status as saelgerStatus } from '../lib/saelger'
 import { findHustype, foreslaaHustype, HOUSE_TYPE_NAMES } from '../lib/hustyper'
 import { manglerIndhold } from '../lib/rapport'
 import { sortedBuildings } from '../lib/damages'
+import { CaseSteps } from '../components/CaseSteps'
+import { SaveStatus } from '../components/SaveStatus'
+import { useAutosave } from '../hooks/useAutosave'
 import { REPORT_LABEL, STATUS_LABEL, type Case, type CaseStatus, type ReportType } from '../lib/types'
 
 export function CaseEditPage() {
@@ -22,11 +25,25 @@ export function CaseEditPage() {
   const members = useCompanyMembers(activeCompany?.id)
   const [c, setC] = useState<Case | null>(null)
   const [notFound, setNotFound] = useState(false)
-  const [busy, setBusy] = useState(false)
   const [bbrLoading, setBbrLoading] = useState(false)
   const [bbrError, setBbrError] = useState<string | null>(null)
   const damageCount = useLiveQuery(() => (id ? db.damages.where('case_id').equals(id).count() : Promise.resolve(0)), [id])
   const buildings = useLiveQuery(async () => (id ? sortedBuildings(await db.case_buildings.where('case_id').equals(id).toArray()) : []), [id])
+
+  const deleted = useRef(false)
+  const cRef = useRef(c)
+  cRef.current = c
+  const locked = c?.status === 'indberettet'
+  // Sagen gemmes af sig selv. En ny sag gemmes ved første ændring og får så sin egen adresse i appen.
+  const auto = useAutosave(
+    c,
+    async (v) => {
+      if (deleted.current) return
+      await saveCase(v)
+      if (!id) navigate(`/sager/${v.id}`, { replace: true })
+    },
+    Boolean(c) && !locked,
+  )
 
   useEffect(() => {
     if (!activeCompany || !session) return
@@ -53,6 +70,8 @@ export function CaseEditPage() {
         updated_at: now,
       })
     } else {
+      // Er det den nye sag, der lige har fået sin adresse, beholdes det, der står i formularen.
+      if (cRef.current?.id === id) return
       void db.cases.get(id).then((row) => (row ? setC(row) : setNotFound(true)))
     }
   }, [id, activeCompany, session])
@@ -60,7 +79,6 @@ export function CaseEditPage() {
   if (notFound) return <p>Sagen findes ikke, eller den er slettet.</p>
   if (!c) return <p className="muted">Indlæser…</p>
 
-  const locked = c.status === 'indberettet'
   const set = <K extends keyof Case>(k: K, v: Case[K]) => setC({ ...c, [k]: v })
   const text = (k: keyof Case) => ({
     value: (c[k] as string | null) ?? '',
@@ -110,202 +128,178 @@ export function CaseEditPage() {
     void loadBbr(d.husnummerId)
   }
 
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    setBusy(true)
-    await saveCase(c!)
-    setBusy(false)
-    navigate('/')
-  }
-
-  /** Gem sagen (så den findes lokalt) og gå til skaderegistreringen. */
-  async function goToDamages() {
-    if (!locked) await saveCase(c!)
-    navigate(`/sager/${c!.id}/skader`)
-  }
-
-  async function goToSaelger() {
-    if (!locked) await saveCase(c!)
-    navigate(`/sager/${c!.id}/saelger`)
-  }
-
-  async function goToIndhold() {
-    if (!locked) await saveCase(c!)
-    navigate(`/sager/${c!.id}/indhold`)
-  }
-
-  async function goToReport() {
-    if (!locked) await saveCase(c!)
-    navigate(`/sager/${c!.id}/rapport`)
+  /** Gem det sidste og gå til et andet trin på sagen. */
+  async function go(path: string) {
+    await auto.flush()
+    navigate(`/sager/${c!.id}${path}`)
   }
 
   async function onDelete() {
     if (!window.confirm('Slet kladden? Det kan ikke fortrydes.')) return
+    deleted.current = true
+    await auto.flush()
     await deleteDraft(c!)
     navigate('/')
   }
 
   return (
-    <form onSubmit={submit} className="case-form">
+    <form onSubmit={(e) => e.preventDefault()} className="case-form wide">
+      {id && <CaseSteps caseId={c.id} current="sag" beforeNavigate={auto.flush} />}
       <div className="page-head">
         <h1>{id ? c.address_text || 'Sag' : 'Ny sag'}</h1>
-        <div className="row-gap">
-          <button type="button" className="btn big" onClick={() => navigate(-1)}>
-            Annuller
-          </button>
-          {!locked && (
-            <button className="btn primary big" disabled={busy}>
-              Gem
-            </button>
-          )}
-        </div>
+        {!locked && <SaveStatus state={auto.state} />}
       </div>
       {locked && <p className="notice">Sagen er indberettet og kan ikke længere rettes.</p>}
+      {!id && <p className="notice">Sagen gemmes af sig selv, så snart du begynder at skrive.</p>}
 
-      <section className="card">
-        <h2>Rapporttype</h2>
-        <div className="segmented" role="radiogroup">
-          {(Object.keys(REPORT_LABEL) as ReportType[]).map((t) => (
-            <button
-              type="button"
-              key={t}
-              role="radio"
-              aria-checked={c.report_type === t}
-              className={c.report_type === t ? 'on' : ''}
-              onClick={() => set('report_type', t)}
-              disabled={locked}
-            >
-              {REPORT_LABEL[t]}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="card grid2">
-        <h2 className="span2">Ejendom</h2>
-        <label className="span2">
-          Adresse
-          <AddressSearch
-            value={c.address_text ?? ''}
-            onChange={(v) => setC((prev) => prev && { ...prev, address_text: v, dar_adresse_id: null })}
-            onSelect={(hit) => void onAddressSelect(hit)}
-            disabled={locked}
-            autoFocus={!id}
-          />
-          {!c.dar_adresse_id && (c.address_text ?? '').length > 0 && (
-            <small className="muted">Vælg adressen fra listen, så udfyldes postnr., kommune, BFE og BBR automatisk.</small>
-          )}
-        </label>
-        <label>
-          Postnr.
-          <input {...text('postnr')} inputMode="numeric" pattern="[0-9]{4}" maxLength={4} />
-        </label>
-        <label>
-          By
-          <input {...text('city')} />
-        </label>
-        <label>
-          Kommunenr.
-          <input {...text('kommunekode')} inputMode="numeric" maxLength={4} />
-        </label>
-        <label>
-          BFE-nr.
-          <input {...text('bfe_nr')} inputMode="numeric" />
-        </label>
-        <label className="span2">
-          Hustype
-          <select {...text('house_type')}>
-            <option value="">Vælg hustype …</option>
-            {c.house_type && !HOUSE_TYPE_NAMES.includes(c.house_type) && <option value={c.house_type}>{c.house_type}</option>}
-            {HOUSE_TYPE_NAMES.map((h) => (
-              <option key={h}>{h}</option>
-            ))}
-          </select>
-          <HustypeHint c={c} locked={locked} onPick={(h) => set('house_type', h)} />
-        </label>
-      </section>
-
-      <BbrCard
-        bbr={c.bbr}
-        loading={bbrLoading}
-        error={bbrError}
-        canFetch={Boolean(c.dar_adresse_id) && !locked}
-        onFetch={() => c.dar_adresse_id && void loadBbr(c.dar_adresse_id)}
-      />
-
-      <SaelgerCard c={c} busy={busy} onOpen={() => void goToSaelger()} />
-
-      <section className="card">
-        <div className="card-head">
-          <h2>Bemærkninger, materialer og tag</h2>
-          <button type="button" className={c.rapport ? 'btn' : 'btn primary'} onClick={() => void goToIndhold()} disabled={busy}>
-            {c.rapport ? 'Åbn' : 'Udfyld'}
-          </button>
-        </div>
-        <IndholdStatus c={c} buildings={buildings ?? []} />
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2>Bygningsdele og skader</h2>
-          <div className="row-gap">
-            <button type="button" className="btn" onClick={() => void goToReport()} disabled={busy}>
-              Rapport (PDF)
-            </button>
-            <button type="button" className="btn primary" onClick={() => void goToDamages()} disabled={busy}>
-              {damageCount ? 'Åbn skader' : locked ? 'Se skader' : 'Registrér skader'}
-            </button>
-          </div>
-        </div>
-        <p className="muted" style={{ margin: 0 }}>
-          {damageCount
-            ? `${damageCount} skade${damageCount > 1 ? 'r' : ''} registreret.`
-            : 'Ingen skader registreret endnu. Sagen gemmes, når du går til skaderne.'}
-        </p>
-      </section>
-
-      <section className="card grid2">
-        <h2 className="span2">Sag</h2>
-        <label>
-          Tilsynsdato
-          <input type="date" {...text('inspection_date')} />
-        </label>
-        <label>
-          Løbenummer
-          <input {...text('lobenummer')} placeholder="Tildeles ved indberetning" />
-        </label>
-        <label>
-          Ejer / sælger
-          <input {...text('owner_name')} autoComplete="off" />
-        </label>
-        <label>
-          Fagperson
-          <select {...text('assigned_to')}>
-            <option value="">Ingen</option>
-            {members.map((m) => (
-              <option key={m.user_id} value={m.user_id}>
-                {m.profile?.full_name || m.profile?.email || 'Ukendt bruger'}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Status
-          <select
-            value={c.status}
-            onChange={(e) => set('status', e.target.value as CaseStatus)}
-            disabled={locked}
-          >
-            {(Object.keys(STATUS_LABEL) as CaseStatus[])
-              .filter((s) => s !== 'indberettet' || c.status === 'indberettet')
-              .map((s) => (
-                <option key={s} value={s}>
-                  {STATUS_LABEL[s]}
-                </option>
+      <div className="cols">
+        <div className="col">
+          <section className="card">
+            <h2>Rapporttype</h2>
+            <div className="segmented" role="radiogroup">
+              {(Object.keys(REPORT_LABEL) as ReportType[]).map((t) => (
+                <button
+                  type="button"
+                  key={t}
+                  role="radio"
+                  aria-checked={c.report_type === t}
+                  className={c.report_type === t ? 'on' : ''}
+                  onClick={() => set('report_type', t)}
+                  disabled={locked}
+                >
+                  {REPORT_LABEL[t]}
+                </button>
               ))}
-          </select>
-        </label>
-      </section>
+            </div>
+          </section>
+
+          <section className="card grid2">
+            <h2 className="span2">Ejendom</h2>
+            <label className="span2">
+              Adresse
+              <AddressSearch
+                value={c.address_text ?? ''}
+                onChange={(v) => setC((prev) => prev && { ...prev, address_text: v, dar_adresse_id: null })}
+                onSelect={(hit) => void onAddressSelect(hit)}
+                disabled={locked}
+                autoFocus={!id}
+              />
+              {!c.dar_adresse_id && (c.address_text ?? '').length > 0 && (
+                <small className="muted">Vælg adressen fra listen, så udfyldes postnr., kommune, BFE og BBR automatisk.</small>
+              )}
+            </label>
+            <label>
+              Postnr.
+              <input {...text('postnr')} inputMode="numeric" pattern="[0-9]{4}" maxLength={4} />
+            </label>
+            <label>
+              By
+              <input {...text('city')} />
+            </label>
+            <label>
+              Kommunenr.
+              <input {...text('kommunekode')} inputMode="numeric" maxLength={4} />
+            </label>
+            <label>
+              BFE-nr.
+              <input {...text('bfe_nr')} inputMode="numeric" />
+            </label>
+            <label className="span2">
+              Hustype
+              <select {...text('house_type')}>
+                <option value="">Vælg hustype …</option>
+                {c.house_type && !HOUSE_TYPE_NAMES.includes(c.house_type) && <option value={c.house_type}>{c.house_type}</option>}
+                {HOUSE_TYPE_NAMES.map((h) => (
+                  <option key={h}>{h}</option>
+                ))}
+              </select>
+              <HustypeHint c={c} locked={locked} onPick={(h) => set('house_type', h)} />
+            </label>
+          </section>
+
+          <section className="card grid2">
+            <h2 className="span2">Sag</h2>
+            <label>
+              Tilsynsdato
+              <input type="date" {...text('inspection_date')} />
+            </label>
+            <label>
+              Løbenummer
+              <input {...text('lobenummer')} placeholder="Tildeles ved indberetning" />
+            </label>
+            <label>
+              Ejer / sælger
+              <input {...text('owner_name')} autoComplete="off" />
+            </label>
+            <label>
+              Fagperson
+              <select {...text('assigned_to')}>
+                <option value="">Ingen</option>
+                {members.map((m) => (
+                  <option key={m.user_id} value={m.user_id}>
+                    {m.profile?.full_name || m.profile?.email || 'Ukendt bruger'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Status
+              <select
+                value={c.status}
+                onChange={(e) => set('status', e.target.value as CaseStatus)}
+                disabled={locked}
+              >
+                {(Object.keys(STATUS_LABEL) as CaseStatus[])
+                  .filter((s) => s !== 'indberettet' || c.status === 'indberettet')
+                  .map((s) => (
+                    <option key={s} value={s}>
+                      {STATUS_LABEL[s]}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </section>
+        </div>
+
+        <div className="col">
+          <BbrCard
+            bbr={c.bbr}
+            loading={bbrLoading}
+            error={bbrError}
+            canFetch={Boolean(c.dar_adresse_id) && !locked}
+            onFetch={() => c.dar_adresse_id && void loadBbr(c.dar_adresse_id)}
+          />
+
+          <SaelgerCard c={c} onOpen={() => void go('/saelger')} />
+
+          <section className="card">
+            <div className="card-head">
+              <h2>Bemærkninger, materialer og tag</h2>
+              <button type="button" className={c.rapport ? 'btn' : 'btn primary'} onClick={() => void go('/indhold')}>
+                {c.rapport ? 'Åbn' : 'Udfyld'}
+              </button>
+            </div>
+            <IndholdStatus c={c} buildings={buildings ?? []} />
+          </section>
+
+          <section className="card">
+            <div className="card-head">
+              <h2>Bygningsdele og skader</h2>
+              <div className="row-gap">
+                <button type="button" className="btn" onClick={() => void go('/rapport')}>
+                  Rapport (PDF)
+                </button>
+                <button type="button" className="btn primary" onClick={() => void go('/skader')}>
+                  {damageCount ? 'Åbn skader' : locked ? 'Se skader' : 'Registrér skader'}
+                </button>
+              </div>
+            </div>
+            <p className="muted" style={{ margin: 0 }}>
+              {damageCount ? `${damageCount} skade${damageCount > 1 ? 'r' : ''} registreret.` : 'Ingen skader registreret endnu.'}
+            </p>
+          </section>
+        </div>
+      </div>
 
       {id && c.status === 'kladde' && (
         <button type="button" className="btn danger" onClick={() => void onDelete()}>
@@ -316,14 +310,14 @@ export function CaseEditPage() {
   )
 }
 
-function SaelgerCard({ c, busy, onOpen }: { c: Case; busy: boolean; onOpen: () => void }) {
+function SaelgerCard({ c, onOpen }: { c: Case; onOpen: () => void }) {
   const st = saelgerStatus(c.saelger)
   const started = st.besvaret > 0
   return (
     <section className="card">
       <div className="card-head">
         <h2>Sælgeroplysninger</h2>
-        <button type="button" className={started ? 'btn' : 'btn primary'} onClick={onOpen} disabled={busy}>
+        <button type="button" className={started ? 'btn' : 'btn primary'} onClick={onOpen}>
           {started ? 'Åbn' : 'Udfyld'}
         </button>
       </div>

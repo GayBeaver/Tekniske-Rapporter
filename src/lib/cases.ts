@@ -42,3 +42,10 @@ function toServer(c: Case): Partial<Case> {
   const { created_by: _cb, updated_at: _u, ...rest } = c
   return rest
 }
+
+/** Ret enkelte felter på en sag ud fra den nyeste lokale version, så andre felter ikke overskrives. */
+export async function patchCase(id: string, patch: Partial<Case>) {
+  const cur = await db.cases.get(id)
+  if (!cur) throw new Error('Sagen findes ikke lokalt')
+  return saveCase({ ...cur, ...patch })
+}
