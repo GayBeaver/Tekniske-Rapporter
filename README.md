@@ -23,6 +23,9 @@ Supabase i EU som server (database, log ind, senere fillager).
 - Sælgeroplysninger: Husweb-spørgeskemaet på sagen, som sælger kan udfylde og skrive under på tabletten
 - Rapport som PDF: forside, bygninger fra BBR, skadesoversigt pr. bygning med vurdering og fotos. Laves i browseren
   med "Gem som PDF", også uden net. Står der "Udkast" på forsiden, er sagen ikke indberettet endnu
+- Oversigtsfoto og nærfoto på hver skade: skaden markeres med en ring på oversigtsfotoet, så man kan se, hvor den sidder
+- Visuel rapport: et delbart link (`/r/<kode>`), som køber og mægler kan åbne på mobilen uden login. Viser skaderne med
+  oversigtsfoto, nærfoto og zoom, bygninger, materialer og bemærkninger. Se afsnittet "Visuel rapport" nedenfor
 
 ## Sikkerhed
 
@@ -132,6 +135,30 @@ end appen forventer, skriver appen det i kortet "Bygninger fra BBR".
 Får du en fejl i kortet "Bygninger fra BBR", står der hvad der mangler. Den præcise fejl fra
 Datafordeleren kan også ses i Supabase under **Edge Functions → bbr → Logs**.
 
+## Visuel rapport
+
+Den bygningssagkyndige åbner sagen, trykker **Visuel rapport → Publicér**, og appen laver et link med en
+tilfældig kode på 22 tegn. Køberen ser et fastlåst øjebliksbillede: retter man i sagen bagefter, skal man trykke
+**Opdatér**. Linket virker i 12 måneder fra seneste publicering og kan trækkes tilbage eller skiftes ud.
+Ejerens navn og sælgeroplysningerne kommer ikke med, og enkelte fotos kan fravælges.
+
+### Opsætning (én gang, og igen når funktionen er ændret)
+
+1. Kør `supabase/migrations/0008_visuel.sql` i Supabase under **SQL Editor**. Den laver tabellen `public_reports`,
+   den private bucket `visuel` og felterne til oversigts-/nærfoto på `damage_photos`.
+2. Læg serverfunktionen `visuel` op:
+
+   ```bash
+   git pull
+   npm run deploy:visuel
+   ```
+
+   Eller i browseren: **Edge Functions → Deploy a new function → Via Editor**, navn `visuel`, indsæt
+   `supabase/functions/visuel/index.ts`, og **slå "Verify JWT" fra** (køberen er ikke logget ind).
+   Funktionen bruger serverens egen nøgle, som Supabase selv giver den; der skal ikke sættes nogen hemmelighed.
+3. Hostingen skal sende alle adresser til `index.html` (også `/r/...`). På Render: **Redirects/Rewrites** med
+   kilde `/*`, destination `/index.html`, handling **Rewrite**.
+
 ## Mappestruktur
 
 ```
@@ -141,6 +168,8 @@ src/
   lib/sync.ts             udbakke og synkronisering med Supabase
   lib/cases.ts            gem og slet sager lokalt
   pages/                  skærmene
+  visuel/                 køberens side af den visuelle rapport (indlæses for sig, uden login)
+supabase/functions/       serverfunktioner (bbr, visuel)
 supabase/migrations/      databaseskema og sikkerhedsregler
 ```
 

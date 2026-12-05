@@ -139,6 +139,11 @@ export function CaseEditPage() {
     navigate(`/sager/${c!.id}/rapport`)
   }
 
+  async function goToVisuel() {
+    if (!locked) await saveCase(c!)
+    navigate(`/sager/${c!.id}/visuel`)
+  }
+
   async function onDelete() {
     if (!window.confirm('Slet kladden? Det kan ikke fortrydes.')) return
     await deleteDraft(c!)
@@ -263,6 +268,20 @@ export function CaseEditPage() {
             : 'Ingen skader registreret endnu. Sagen gemmes, når du går til skaderne.'}
         </p>
       </section>
+
+      {id && (
+        <section className="card">
+          <div className="card-head">
+            <h2>Visuel rapport</h2>
+            <button type="button" className="btn" onClick={() => void goToVisuel()} disabled={busy}>
+              Åbn
+            </button>
+          </div>
+          <p className="muted" style={{ margin: 0 }}>
+            Del rapporten med fotos som et link, som køber og mægler kan åbne på mobilen.
+          </p>
+        </section>
+      )}
 
       <section className="card grid2">
         <h2 className="span2">Sag</h2>

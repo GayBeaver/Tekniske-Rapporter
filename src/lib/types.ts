@@ -159,6 +159,10 @@ export interface DamagePhoto extends CaseChild {
   storage_path: string
   tekst: string | null
   taget: string | null
+  /** Oversigtsfoto (taget langt fra) eller nærfoto. null = ikke angivet. */
+  slags?: 'oversigt' | 'naer' | null
+  /** Hvor skaden sidder på et oversigtsfoto (0-1 af billedets bredde/højde). */
+  markering?: { x: number; y: number } | null
 }
 
 /** Billedfilen ligger lokalt, indtil den er sendt (og bagefter som cache til brug uden net). */

@@ -3,6 +3,15 @@
  * Teksterne er generelle og kan rettes her. Den officielle rapport dannes af Erhvervsstyrelsens system ved indberetning.
  */
 
+import type { Vurdering } from './types'
+
+export const VURDERING_FORKLARING: Record<Vurdering, string> = {
+  kritisk: 'Skader, som allerede har medført eller på kort sigt vil medføre, at bygningsdelens funktion svigter. Svigtet kan give skader på andre bygningsdele.',
+  alvorlig: 'Skader, som på længere sigt vil medføre, at bygningsdelens funktion svigter. Svigtet kan give skader på andre bygningsdele.',
+  mindre_alvorlig: 'Skader, som ikke har indflydelse på bygningsdelens eller bygningens funktion.',
+  mulig: 'Forhold, som bør undersøges nærmere for at afklare, om der er tale om en skade, og hvor alvorlig den er.',
+}
+
 export const OM_RAPPORTEN: { titel: string; tekst: string }[] = [
   {
     titel: 'Synlige skader',
