@@ -8,13 +8,18 @@ import { BYGNINGSDELE, damageNumbers, sortedBuildings, sortedRooms } from '../li
 import { formatDate } from '../lib/format'
 import { loadPhoto } from '../lib/photos'
 import { nummereret, SAELGER_INTRO, tomSaelger, visUddyb } from '../lib/saelger'
-import { BRUGT_HUS, gyldigTil, HVAD_KIGGES_EFTER, KORT_SIGT, MANGLER_ENDNU, OM_ORDNINGEN, OM_RAPPORTEN, SKADESOVERSIGT_INTRO } from '../lib/reportTexts'
+import { BRUGT_HUS, gyldigTil, HVAD_KIGGES_EFTER, KORT_SIGT, OM_ORDNINGEN, OM_RAPPORTEN, SKADESOVERSIGT_INTRO } from '../lib/reportTexts'
+import { findHustype, HUSTYPE_INTRO, OPMAERKSOMHED_INTRO, opmaerksomhedspunkter } from '../lib/hustyper'
+import { BEMAERKNING_TEKSTER, manglerIndhold, MATERIAL_KATEGORIER, materialTekst, medStandard, RESTLEVETID_TEKST } from '../lib/rapport'
 import {
   BYGNINGSDEL_LABEL,
   REPORT_LABEL,
   VURDERING_LABEL,
+  type Afgraensning,
   type BbrBygning,
+  type Case,
   type CaseBuilding,
+  type RapportData,
   type Damage,
   type DamagePhoto,
   type Vurdering,
@@ -73,6 +78,9 @@ export function ReportPage() {
   const loading = photos.length > 0 && photos.some((p) => photoUrls[p.id] === undefined)
   const count = (v: Vurdering) => damages.filter((d) => d.vurdering === v).length
   const tilstand = c.report_type === 'tilstandsrapport'
+  const rapport = medStandard(c.rapport)
+  const mangler = manglerIndhold(c.rapport, buildings, c.house_type)
+  const byggeaar = main?.byg026Opfoerelsesaar ?? null
   const fagpersonNavn = fagperson?.full_name || fagperson?.email || null
   const firmaAdresse = [company?.address, [company?.postnr, company?.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || null
   // Sidefod med rapport og adresse på hver side (kun ved udskrift).
@@ -164,6 +172,8 @@ export function ReportPage() {
           </section>
         )}
 
+        <HustypeSection c={c} r={rapport} byggeaar={byggeaar} />
+
         {/* Bygninger */}
         <section className="r-section">
           <h2 className="r-h">Bygninger i rapporten</h2>
@@ -234,6 +244,8 @@ export function ReportPage() {
           {c.bbr && <p className="r-small">Bygningsdata er hentet fra BBR den {formatDate(c.bbr.hentet)}.</p>}
         </section>
 
+        <BemaerkningerSection r={rapport} buildings={buildings} />
+
         {/* Skadesoversigt */}
         <section className="r-section">
           <h2 className="r-h">Skadesoversigt</h2>
@@ -268,12 +280,12 @@ export function ReportPage() {
 
         {tilstand && <SaelgerSection c={c} />}
 
-        {draft && tilstand && (
-          <section className="r-section r-missing">
-            <h2 className="r-h">Afsnit der mangler i udkastet</h2>
-            <p>Disse afsnit står i en færdig tilstandsrapport, men kan endnu ikke udfyldes i appen:</p>
+        {draft && mangler.length > 0 && (
+          <section className="r-section r-missing no-print">
+            <h2 className="r-h">Det mangler i udkastet</h2>
+            <p>Udfyld disse oplysninger på sagen, før rapporten er komplet (afsnittet kommer ikke med, når rapporten gemmes som PDF):</p>
             <ul>
-              {MANGLER_ENDNU.map((m) => (
+              {mangler.map((m) => (
                 <li key={m.titel}>
                   <strong>{m.titel}:</strong> {m.tekst}
                 </li>
@@ -306,6 +318,8 @@ export function ReportPage() {
             <Field label="Besigtigelsesdato" value={formatDate(c.inspection_date) || null} />
           </div>
         </section>
+
+        <MaterialerSection r={rapport} buildings={buildings} tilstand={tilstand} />
 
         <footer className="r-end">
           {REPORT_LABEL[c.report_type]} · {c.address_text} · {company?.name}
@@ -524,6 +538,225 @@ function SaelgerSection({ c }: { c: { saelger?: import('../lib/types').SaelgerDa
           <div>{s.til_stede ? 'Ja' : 'Nej'}</div>
         </div>
       </div>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------- Hustype, opmærksomhedspunkter og tag
+
+function HustypeSection({ c, r, byggeaar }: { c: Case; r: RapportData; byggeaar: number | null }) {
+  const h = findHustype(c.house_type)
+  const punkter = opmaerksomhedspunkter(r, byggeaar)
+  const tag = r.tag_levetid.filter((t) => t.type)
+  const nu = new Date().getFullYear()
+  return (
+    <>
+      {h && (
+        <section className="r-section r-page-start">
+          <h2 className="r-h">Hustypebeskrivelse</h2>
+          <p className="r-small">{HUSTYPE_INTRO}</p>
+          <h3 className="r-h3">Kendetegn og byggeteknik</h3>
+          <p>
+            <strong>{h.navn}</strong>
+          </p>
+          {h.kendetegn.map((t, i) => (
+            <p key={i}>{t}</p>
+          ))}
+        </section>
+      )}
+      <section className={`r-section ${h ? '' : 'r-page-start'}`}>
+        <h2 className="r-h">Opmærksomhedspunkter</h2>
+        <p className="r-small">{OPMAERKSOMHED_INTRO}</p>
+        <div className="r-punkter">
+          {punkter.map((p) => (
+            <div key={p.titel} className="r-punkt">
+              <strong>{p.titel}</strong>
+              <p>{p.tekst}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      {tag.length > 0 && (
+        <section className="r-section">
+          <h2 className="r-h">Tagets restlevetid</h2>
+          {RESTLEVETID_TEKST.map((t, i) => (
+            <p key={i} className={i === 0 ? '' : 'r-small'}>
+              {t}
+            </p>
+          ))}
+          {tag.map((t) => {
+            const slut = t.etableret && t.levetid ? t.etableret + t.levetid : null
+            return (
+              <div key={t.id} className="r-tag">
+                <div className="r-tag-title">
+                  {t.del} – {t.type}
+                </div>
+                {slut && t.etableret ? (
+                  <>
+                    <div className="r-tag-bar">
+                      <div className={`r-tag-fill ${nu > slut ? 'over' : ''}`} style={{ width: `${Math.min(100, Math.max(0, ((nu - t.etableret) / (slut - t.etableret)) * 100))}%` }} />
+                      {nu <= slut && <div className="r-tag-nu" style={{ left: `${((nu - t.etableret) / (slut - t.etableret)) * 100}%` }} />}
+                    </div>
+                    <div className="r-tag-scale">
+                      <span>Lagt {t.etableret}</span>
+                      <span>Statistisk levetid {t.levetid} år · nu {nu}</span>
+                      <span>{nu > slut ? `Levetid udløbet ${slut}` : `Forventes udskiftet ${slut}`}</span>
+                    </div>
+                  </>
+                ) : (
+                  <p className="r-small">Oplægningstidspunktet er ukendt, så den statistiske restlevetid kan ikke beregnes.</p>
+                )}
+              </div>
+            )
+          })}
+        </section>
+      )}
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Bemærkninger
+
+function BemaerkningerSection({ r, buildings }: { r: RapportData; buildings: CaseBuilding[] }) {
+  const T = BEMAERKNING_TEKSTER
+  const navn = (id: string | null) => buildings.find((b) => b.id === id)?.navn || null
+  const udfyldt = (rows: Afgraensning[]) => rows.filter((a) => a.tekst.trim() || a.del.trim())
+  /** Grupperet pr. bygning som i Husweb: "Beboelse" og derunder "Tag: …". */
+  const grupperet = (rows: Afgraensning[]) => {
+    const g = new Map<string, string[]>()
+    for (const a of udfyldt(rows)) {
+      const k = navn(a.building_id) ?? 'Ejendommen'
+      const linje = [a.del.trim(), a.tekst.trim()].filter(Boolean).join(': ')
+      g.set(k, [...(g.get(k) ?? []), linje])
+    }
+    return [...g.entries()]
+  }
+  const liste = (rows: Afgraensning[], ingen: string) => {
+    const g = grupperet(rows)
+    if (!g.length) return <p>{ingen}</p>
+    return g.map(([b, linjer]) => (
+      <div key={b}>
+        <div className="r-bem-b">{b}</div>
+        {linjer.map((l, i) => (
+          <div key={i}>{l}</div>
+        ))}
+      </div>
+    ))
+  }
+  const termo = buildings.filter((b) => r.termoruder.includes(b.id))
+  const undtaget = r.undtaget.filter((u) => u.navn.trim() || u.tekst.trim())
+  const energi = r.energimaerke?.nr
+    ? `Der forelå energimærke med nr. ${r.energimaerke.nr}${r.energimaerke.fra ? `, gyldigt fra ${formatDate(r.energimaerke.fra)}` : ''}${r.energimaerke.til ? ` til ${formatDate(r.energimaerke.til)}` : ''}.`
+    : null
+  return (
+    <section className="r-section r-page-start">
+      <h2 className="r-h">Bemærkninger</h2>
+      <p>{T.intro}</p>
+
+      <div className="r-bem">
+        <h3 className="r-h3">{T.undtaget.titel}</h3>
+        <p className="r-small">{T.undtaget.tekst}</p>
+        {undtaget.length ? (
+          undtaget.map((u) => (
+            <div key={u.id}>
+              <strong>{u.navn || 'Bygning'}:</strong> {u.tekst}
+            </div>
+          ))
+        ) : (
+          <p>{T.undtaget.ingen}</p>
+        )}
+      </div>
+      <div className="r-bem">
+        <h3 className="r-h3">{T.ikke_besigtiget.titel}</h3>
+        <p className="r-small">{T.ikke_besigtiget.tekst}</p>
+        {liste(r.ikke_besigtiget, T.ikke_besigtiget.ingen)}
+      </div>
+      <div className="r-bem">
+        <h3 className="r-h3">{T.utilgaengelig.titel}</h3>
+        <p className="r-small">{T.utilgaengelig.tekst}</p>
+        {liste(r.utilgaengelig, T.utilgaengelig.ingen)}
+      </div>
+      {termo.length > 0 && (
+        <div className="r-bem">
+          <h3 className="r-h3">{T.termoruder.titel}</h3>
+          <p className="r-small">{T.termoruder.tekst}</p>
+          {termo.map((b) => (
+            <div key={b.id}>{b.navn}</div>
+          ))}
+        </div>
+      )}
+      <div className="r-bem">
+        <h3 className="r-h3">{T.bbr.titel}</h3>
+        <p className="r-small">{T.bbr.tekst}</p>
+        {udfyldt(r.bbr_afvigelser).length ? (
+          udfyldt(r.bbr_afvigelser).map((a) => (
+            <div key={a.id}>
+              {navn(a.building_id) ? <strong>{navn(a.building_id)}: </strong> : null}
+              {a.tekst}
+            </div>
+          ))
+        ) : (
+          <p>{T.bbr.ingen}</p>
+        )}
+      </div>
+      <div className="r-bem">
+        <h3 className="r-h3">Følgende materiale forelå</h3>
+        <div>{r.bbr_meddelelse ? `BBR-ejermeddelelse ${formatDate(r.bbr_meddelelse)}` : 'BBR-ejermeddelelse: ikke oplyst'}</div>
+        <div>{r.tidligere_rapport ? `Tidligere tilstandsrapport: lb.nr. ${r.tidligere_rapport}` : 'Der findes ingen tidligere rapporter på ejendommen'}</div>
+        {r.andre_bygningsoplysninger && (
+          <>
+            <div className="r-bem-b">Andre bygningsoplysninger</div>
+            <p style={{ whiteSpace: 'pre-wrap' }}>{r.andre_bygningsoplysninger}</p>
+          </>
+        )}
+      </div>
+      <div className="r-bem">
+        <h3 className="r-h3">Øvrige oplysninger</h3>
+        {r.verdenshjoerner && (
+          <>
+            <div className="r-bem-b">Verdenshjørner</div>
+            <p>{r.verdenshjoerner}</p>
+          </>
+        )}
+        {energi && <p>{energi}</p>}
+        {r.oevrige && <p style={{ whiteSpace: 'pre-wrap' }}>{r.oevrige}</p>}
+        {!r.verdenshjoerner && !energi && !r.oevrige && <p>Ingen øvrige oplysninger.</p>}
+      </div>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------- Materialer
+
+function MaterialerSection({ r, buildings, tilstand }: { r: RapportData; buildings: CaseBuilding[]; tilstand: boolean }) {
+  if (!buildings.length) return null
+  return (
+    <section className="r-section r-page-start">
+      <h2 className="r-h">{tilstand ? 'Oplysninger til ejerskifteforsikring' : 'Oplysninger til materialer'}</h2>
+      <p>
+        Afsnittet beskriver bygningernes konstruktioner. Oplysningerne er til brug for ejerskifteforsikringen, men vedlægges{' '}
+        {tilstand ? 'tilstandsrapporten' : 'rapporten'} som bilag. De er ikke en garanti for, at materialer og konstruktioner er korrekt angivet.
+      </p>
+      {buildings.map((b) => {
+        const m = r.materialer[b.id] ?? {}
+        return (
+          <table key={b.id} className="r-table r-mat">
+            <thead>
+              <tr className="r-sub">
+                <th colSpan={2}>{[b.litra, b.navn].filter(Boolean).join(' – ')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MATERIAL_KATEGORIER.map((k) => (
+                <tr key={k.id}>
+                  <td>{k.titel}</td>
+                  <td>{m[k.id]?.ingen ? '-' : (materialTekst(k, m[k.id]) ?? '-')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )
+      })}
     </section>
   )
 }

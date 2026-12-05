@@ -6,11 +6,14 @@ import { db } from '../lib/db'
 import { deleteDraft, newCaseId, saveCase } from '../lib/cases'
 import { useCompanyMembers } from '../lib/members'
 import { getAddressDetails, type AddressHit } from '../lib/address'
-import { fetchBbr } from '../lib/bbr'
+import { fetchBbr, withLitra } from '../lib/bbr'
 import { AddressSearch } from '../components/AddressSearch'
 import { BbrCard } from '../components/BbrCard'
 import { status as saelgerStatus } from '../lib/saelger'
-import { HOUSE_TYPES, REPORT_LABEL, STATUS_LABEL, type Case, type CaseStatus, type ReportType } from '../lib/types'
+import { findHustype, foreslaaHustype, HOUSE_TYPE_NAMES } from '../lib/hustyper'
+import { manglerIndhold } from '../lib/rapport'
+import { sortedBuildings } from '../lib/damages'
+import { REPORT_LABEL, STATUS_LABEL, type Case, type CaseStatus, type ReportType } from '../lib/types'
 
 export function CaseEditPage() {
   const { id } = useParams()
@@ -23,6 +26,7 @@ export function CaseEditPage() {
   const [bbrLoading, setBbrLoading] = useState(false)
   const [bbrError, setBbrError] = useState<string | null>(null)
   const damageCount = useLiveQuery(() => (id ? db.damages.where('case_id').equals(id).count() : Promise.resolve(0)), [id])
+  const buildings = useLiveQuery(async () => (id ? sortedBuildings(await db.case_buildings.where('case_id').equals(id).toArray()) : []), [id])
 
   useEffect(() => {
     if (!activeCompany || !session) return
@@ -125,6 +129,11 @@ export function CaseEditPage() {
     navigate(`/sager/${c!.id}/saelger`)
   }
 
+  async function goToIndhold() {
+    if (!locked) await saveCase(c!)
+    navigate(`/sager/${c!.id}/indhold`)
+  }
+
   async function goToReport() {
     if (!locked) await saveCase(c!)
     navigate(`/sager/${c!.id}/rapport`)
@@ -207,10 +216,12 @@ export function CaseEditPage() {
           Hustype
           <select {...text('house_type')}>
             <option value="">Vælg hustype …</option>
-            {HOUSE_TYPES.map((h) => (
+            {c.house_type && !HOUSE_TYPE_NAMES.includes(c.house_type) && <option value={c.house_type}>{c.house_type}</option>}
+            {HOUSE_TYPE_NAMES.map((h) => (
               <option key={h}>{h}</option>
             ))}
           </select>
+          <HustypeHint c={c} locked={locked} onPick={(h) => set('house_type', h)} />
         </label>
       </section>
 
@@ -223,6 +234,16 @@ export function CaseEditPage() {
       />
 
       <SaelgerCard c={c} busy={busy} onOpen={() => void goToSaelger()} />
+
+      <section className="card">
+        <div className="card-head">
+          <h2>Bemærkninger, materialer og tag</h2>
+          <button type="button" className={c.rapport ? 'btn' : 'btn primary'} onClick={() => void goToIndhold()} disabled={busy}>
+            {c.rapport ? 'Åbn' : 'Udfyld'}
+          </button>
+        </div>
+        <IndholdStatus c={c} buildings={buildings ?? []} />
+      </section>
 
       <section className="card">
         <div className="card-head">
@@ -311,5 +332,40 @@ function SaelgerCard({ c, busy, onOpen }: { c: Case; busy: boolean; onOpen: () =
         {started && (st.underskrevet ? ' · underskrevet af sælger' : ' · mangler underskrift')}
       </p>
     </section>
+  )
+}
+
+function HustypeHint({ c, locked, onPick }: { c: Case; locked: boolean; onPick: (h: string) => void }) {
+  const forslag = foreslaaHustype(c.bbr?.bygninger.length ? withLitra(c.bbr.bygninger)[0] : undefined)
+  const gammel = c.house_type && !HOUSE_TYPE_NAMES.includes(c.house_type) ? findHustype(c.house_type)?.navn : undefined
+  if (locked) return null
+  if (gammel)
+    return (
+      <span className="small muted">
+        Hustypen har fået nyt navn.{' '}
+        <button type="button" className="link" onClick={() => onPick(gammel)}>
+          Skift til "{gammel}"
+        </button>
+      </span>
+    )
+  if (forslag && forslag !== c.house_type)
+    return (
+      <span className="small muted">
+        Forslag ud fra BBR:{' '}
+        <button type="button" className="link" onClick={() => onPick(forslag)}>
+          {forslag}
+        </button>
+      </span>
+    )
+  return null
+}
+
+function IndholdStatus({ c, buildings }: { c: Case; buildings: import('../lib/types').CaseBuilding[] }) {
+  const mangler = manglerIndhold(c.rapport, buildings, c.house_type)
+  if (!mangler.length) return <p className="ok-text" style={{ margin: 0 }}>Alt er udfyldt.</p>
+  return (
+    <p className="muted" style={{ margin: 0 }}>
+      Mangler: {mangler.map((m) => m.titel.toLowerCase()).join(', ')}.
+    </p>
   )
 }
