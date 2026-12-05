@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { db } from '../lib/db'
-import { saveCase } from '../lib/cases'
+import { patchCase } from '../lib/cases'
+import { CaseSteps } from '../components/CaseSteps'
+import { SaveStatus } from '../components/SaveStatus'
+import { useAutosave } from '../hooks/useAutosave'
 import { nummereret, SAELGER_INTRO, status, tomSaelger, visUddyb, type Spoergsmaal } from '../lib/saelger'
 import type { Case, SaelgerData } from '../lib/types'
 
@@ -12,8 +15,8 @@ export function SaelgerPage() {
   const [c, setC] = useState<Case | null>(null)
   const [s, setS] = useState<SaelgerData>(tomSaelger())
   const [missing, setMissing] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [dirty, setDirty] = useState(false)
+  // Svarene gemmes af sig selv kort efter hver ændring.
+  const auto = useAutosave(s, (v) => patchCase(id!, { saelger: v }), Boolean(c) && c?.status !== 'indberettet')
 
   useEffect(() => {
     if (!id) return
@@ -30,22 +33,13 @@ export function SaelgerPage() {
   const st = status(s)
   const update = (patch: Partial<SaelgerData>) => {
     setS((prev) => ({ ...prev, ...patch }))
-    setDirty(true)
   }
   const answer = (qid: string, v: string) => update({ svar: { ...s.svar, [qid]: v } })
   const elaborate = (qid: string, v: string) => update({ uddyb: { ...s.uddyb, [qid]: v } })
 
-  async function save(andBack: boolean) {
-    setBusy(true)
-    const saved = await saveCase({ ...c!, saelger: s })
-    setC(saved)
-    setDirty(false)
-    setBusy(false)
-    if (andBack) navigate(`/sager/${c!.id}`)
-  }
-
   return (
     <div className="case-form saelger">
+      <CaseSteps caseId={c.id} current="saelger" beforeNavigate={auto.flush} />
       <div className="page-head">
         <div>
           <h1>Sælgeroplysninger</h1>
@@ -53,16 +47,7 @@ export function SaelgerPage() {
             {c.address_text} · {st.besvaret} af {st.ialt} besvaret
           </p>
         </div>
-        <div className="row-gap">
-          <button type="button" className="btn big" onClick={() => (!dirty || window.confirm('Luk uden at gemme?')) && navigate(`/sager/${c.id}`)}>
-            {locked ? 'Tilbage' : 'Annuller'}
-          </button>
-          {!locked && (
-            <button type="button" className="btn primary big" disabled={busy} onClick={() => void save(true)}>
-              Gem
-            </button>
-          )}
-        </div>
+        {!locked && <SaveStatus state={auto.state} />}
       </div>
       {locked && <p className="notice">Sagen er indberettet og kan ikke længere rettes.</p>}
       <p className="notice">{SAELGER_INTRO}</p>
@@ -117,11 +102,8 @@ export function SaelgerPage() {
       {!locked && (
         <div className="row-gap saelger-save">
           <span className="spacer" />
-          <button type="button" className="btn big" disabled={busy || !dirty} onClick={() => void save(false)}>
-            Gem og bliv her
-          </button>
-          <button type="button" className="btn primary big" disabled={busy} onClick={() => void save(true)}>
-            Gem
+          <button type="button" className="btn primary big" onClick={() => void auto.flush().then(() => navigate(`/sager/${c.id}`))}>
+            Færdig
           </button>
         </div>
       )}

@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
-import { saveCase } from '../lib/cases'
+import { patchCase } from '../lib/cases'
+import { CaseSteps } from '../components/CaseSteps'
+import { SaveStatus } from '../components/SaveStatus'
+import { useAutosave } from '../hooks/useAutosave'
 import { sortedBuildings } from '../lib/damages'
 import { withLitra } from '../lib/bbr'
 import {
@@ -35,8 +38,8 @@ export function IndholdPage() {
   const [c, setC] = useState<Case | null>(null)
   const [r, setR] = useState<RapportData>(medStandard(null))
   const [missing, setMissing] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [dirty, setDirty] = useState(false)
+  // Svarene gemmes af sig selv kort efter hver ændring.
+  const auto = useAutosave(r, (v) => patchCase(id!, { rapport: v }), Boolean(c) && c?.status !== 'indberettet')
   const [fane, setFane] = useState<Fane>('bemaerkninger')
   const buildings = useLiveQuery(async () => (id ? sortedBuildings(await db.case_buildings.where('case_id').equals(id).toArray()) : []), [id])
   const rooms = useLiveQuery(async () => (id ? await db.case_rooms.where('case_id').equals(id).toArray() : []), [id])
@@ -55,16 +58,6 @@ export function IndholdPage() {
   const locked = c.status === 'indberettet'
   const update = (patch: Partial<RapportData>) => {
     setR((prev) => ({ ...prev, ...patch }))
-    setDirty(true)
-  }
-
-  async function save(andBack: boolean) {
-    setBusy(true)
-    const saved = await saveCase({ ...c!, rapport: r })
-    setC(saved)
-    setDirty(false)
-    setBusy(false)
-    if (andBack) navigate(`/sager/${c!.id}`)
   }
 
   const delForslag = [...new Set([...DEL_FORSLAG, ...(rooms ?? []).map((x) => x.navn).filter(Boolean)])]
@@ -72,6 +65,7 @@ export function IndholdPage() {
 
   return (
     <div className="case-form indhold">
+      <CaseSteps caseId={c.id} current="indhold" beforeNavigate={auto.flush} />
       <div className="page-head">
         <div>
           <h1>Bemærkninger, materialer og tag</h1>
@@ -79,16 +73,7 @@ export function IndholdPage() {
             {c.address_text}
           </p>
         </div>
-        <div className="row-gap">
-          <button type="button" className="btn big" onClick={() => (!dirty || window.confirm('Luk uden at gemme?')) && navigate(`/sager/${c.id}`)}>
-            {locked ? 'Tilbage' : 'Annuller'}
-          </button>
-          {!locked && (
-            <button type="button" className="btn primary big" disabled={busy} onClick={() => void save(true)}>
-              Gem
-            </button>
-          )}
-        </div>
+        {!locked && <SaveStatus state={auto.state} />}
       </div>
       {locked && <p className="notice">Sagen er indberettet og kan ikke længere rettes.</p>}
 
@@ -133,11 +118,8 @@ export function IndholdPage() {
       {!locked && (
         <div className="row-gap saelger-save">
           <span className="spacer" />
-          <button type="button" className="btn big" disabled={busy || !dirty} onClick={() => void save(false)}>
-            Gem og bliv her
-          </button>
-          <button type="button" className="btn primary big" disabled={busy} onClick={() => void save(true)}>
-            Gem
+          <button type="button" className="btn primary big" onClick={() => void auto.flush().then(() => navigate(`/sager/${c.id}`))}>
+            Færdig
           </button>
         </div>
       )}

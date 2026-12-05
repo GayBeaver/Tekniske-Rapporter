@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
 import { db } from '../lib/db'
 import { damageNumbers, deleteDamage, deletePhoto, newId, nextSort, saveDamage, saveDamageText, savePhoto } from '../lib/damages'
 import { loadPhoto, photoPath, shrinkPhoto } from '../lib/photos'
+import { clearDraft, loadDraft, saveDraft } from '../lib/draft'
 import { canEditOwn, kategoriFor, loadSeed, ownTexts, standardTexts, suggest, visibleLibrary, type LibraryText } from '../lib/skadestekster'
 import { PhraseField } from '../components/PhraseField'
 import { MarkedImage, SLAGS_LABEL, type FotoSlags, type Markering } from '../visuel/Marker'
@@ -24,14 +25,32 @@ type PhotoMeta = { slags?: FotoSlags | null; markering?: Markering | null }
 
 type GemTekst = 'nej' | 'mine' | 'firma' | 'opdater'
 
-/** Registrér eller ret én skade, med forslag fra skadestekstbiblioteket og fotos. */
+/** Ugemte ændringer på en skade. Fotoene ligger i photo_blobs, så kun deres id, tekst og type gemmes her. */
+interface DamageDraft {
+  d: Damage
+  newPhotos: { id: string; tekst: string; slags: FotoSlags | null; markering: Markering | null }[]
+  captions: Record<string, string>
+  meta: Record<string, PhotoMeta>
+  gemTekst: GemTekst
+}
+
+/** Ny side for hver skade, også ved "Gem og ny skade", så formularen starter forfra. */
 export function DamageEditPage() {
+  const loc = useLocation()
+  return <DamageEdit key={loc.key} />
+}
+
+/** Registrér eller ret én skade, med forslag fra skadestekstbiblioteket og fotos. */
+function DamageEdit() {
   const { id: caseId, damageId } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
+  const justSaved = Boolean((location.state as { saved?: boolean } | null)?.saved)
   const { session, role } = useAuth()
   const userId = session?.user.id ?? ''
   const isNew = damageId === 'ny'
+  const draftKey = `damage:${caseId}:${isNew ? `ny?${params.toString()}` : damageId}`
 
   const ctx = useLiveQuery(async () => {
     if (!caseId) return null
@@ -64,11 +83,42 @@ export function DamageEditPage() {
   const [gemTekst, setGemTekst] = useState<GemTekst>('nej')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // dirty: der er ændringer, som ikke er gemt på skaden endnu (de ligger i kladden imens)
+  const [dirty, setDirty] = useState(false)
+  const [restored, setRestored] = useState(false)
+  const started = useRef(false)
 
-  // Byg skaden én gang, når sagen er indlæst.
+  // Byg skaden én gang, når sagen er indlæst: fra en gemt kladde, hvis der er en.
   useEffect(() => {
-    if (!ctx || d) return
+    if (!ctx || d || started.current) return
     if (!ctx.c) return setMissing(true)
+    started.current = true
+    void loadDraft<DamageDraft>(draftKey).then(async (draft) => {
+      if (draft) {
+        const blobs = await db.photo_blobs.bulkGet(draft.newPhotos.map((p) => p.id))
+        const restoredPhotos: NewPhoto[] = []
+        draft.newPhotos.forEach((p, i) => {
+          const blob = blobs[i]?.blob
+          if (!blob) return
+          const url = URL.createObjectURL(blob)
+          urls.current.push(url)
+          restoredPhotos.push({ ...p, blob, url })
+        })
+        setD(draft.d)
+        setNewPhotos(restoredPhotos)
+        setCaptions(draft.captions)
+        setMeta(draft.meta ?? {})
+        setGemTekst(draft.gemTekst)
+        setDirty(true)
+        setRestored(true)
+        return
+      }
+      buildFresh()
+    })
+  }, [ctx, d, draftKey])
+
+  function buildFresh() {
+    if (!ctx?.c) return
     if (!isNew) {
       const found = ctx.damages.find((x) => x.id === damageId)
       return found ? setD(found) : setMissing(true)
@@ -95,11 +145,24 @@ export function DamageEditPage() {
       created_at: now,
       updated_at: now,
     })
-  }, [ctx, d, isNew, damageId, params])
+  }
 
   // Frigør forhåndsvisninger af nye fotos, når siden lukkes.
   const urls = useRef<string[]>([])
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), [])
+
+  // Gem kladden ved hver ændring, så intet går tabt, hvis appen lukkes eller du går væk fra siden.
+  useEffect(() => {
+    if (!dirty || !d) return
+    const draft: DamageDraft = {
+      d,
+      newPhotos: newPhotos.map((p) => ({ id: p.id, tekst: p.tekst, slags: p.slags, markering: p.markering })),
+      captions,
+      meta,
+      gemTekst,
+    }
+    void saveDraft(draftKey, draft)
+  }, [dirty, d, newPhotos, captions, meta, gemTekst, draftKey])
 
   if (missing) return <p>Skaden findes ikke, eller den er slettet.</p>
   if (!ctx || !d || !ctx.c) return <p className="muted">Indlæser…</p>
@@ -116,12 +179,25 @@ export function DamageEditPage() {
     .join(' · ')
   const kategori = kategoriFor(d.placering, d.bygningsdel, room?.etage, room?.navn)
   const nr = isNew ? null : damageNumbers(ctx.buildings, ctx.rooms, ctx.damages).get(d.id)
-  const set = <K extends keyof Damage>(k: K, v: Damage[K]) => setD({ ...d, [k]: v })
+  const set = <K extends keyof Damage>(k: K, v: Damage[K]) => {
+    setD({ ...d, [k]: v })
+    setDirty(true)
+  }
   // Er skaden startet fra en egen tekst, som brugeren må rette, kan den tekst opdateres herfra.
   const ownSource = ctx.texts.find((t) => t.id === d.skadestekst_id && canEditOwn(t, userId, role))
   const back = () => navigate(`/sager/${c.id}/skader`)
+  const sameSpotUrl = `/sager/${c.id}/skader/ny?bygning=${d.building_id}&${d.room_id ? `rum=${d.room_id}` : `del=${d.bygningsdel}`}`
+
+  /** Annuller: kassér kladden og de fotos, der ikke er gemt på skaden. */
+  async function cancel() {
+    if (dirty && !window.confirm('Kassér ændringerne på skaden?')) return
+    await db.photo_blobs.bulkDelete(newPhotos.map((p) => p.id))
+    await clearDraft(draftKey)
+    back()
+  }
 
   function pick(t: LibraryText) {
+    setDirty(true)
     setD((prev) =>
       prev && {
         ...prev,
@@ -141,22 +217,32 @@ export function DamageEditPage() {
       const blob = await shrinkPhoto(f)
       const url = URL.createObjectURL(blob)
       urls.current.push(url)
-      added.push({ id: newId(), blob, url, tekst: '', slags, markering: null })
+      const id = newId()
+      // Fotoet gemmes lokalt med det samme. Det sendes først, når skaden er gemt.
+      await db.photo_blobs.put({ id, blob, uploaded: false })
+      added.push({ id, blob, url, tekst: '', slags, markering: null })
     }
     setNewPhotos((p) => [...p, ...added])
+    setDirty(true)
     // Et nyt oversigtsfoto: bed straks om at markere skaden.
     if (slags === 'oversigt' && added.length === 1) setMarking({ id: added[0].id, url: added[0].url, markering: null })
   }
 
   const slagsOf = (p: DamagePhoto): FotoSlags | null => (meta[p.id]?.slags !== undefined ? (meta[p.id].slags ?? null) : (p.slags ?? null))
   const markOf = (p: DamagePhoto): Markering | null => (meta[p.id]?.markering !== undefined ? (meta[p.id].markering ?? null) : (p.markering ?? null))
+  function removeNewPhoto(id: string) {
+    setNewPhotos((all) => all.filter((x) => x.id !== id))
+    void db.photo_blobs.delete(id)
+    setDirty(true)
+  }
   function setPhotoMeta(id: string, m: PhotoMeta) {
+    setDirty(true)
     if (newPhotos.some((x) => x.id === id)) setNewPhotos((all) => all.map((x) => (x.id === id ? { ...x, ...m } : x)))
     else setMeta((prev) => ({ ...prev, [id]: { ...prev[id], ...m } }))
   }
   const alleSlags = [...(photos ?? []).map(slagsOf), ...newPhotos.map((p) => p.slags)]
 
-  async function submit(e: FormEvent) {
+  async function submit(e: FormEvent, next = false) {
     e.preventDefault()
     if (!d) return
     if (!d.skade.trim()) {
@@ -180,7 +266,6 @@ export function DamageEditPage() {
       // Nye fotos: billedet gemmes lokalt og sendes ved næste synk
       let sort = nextSort(photos ?? [])
       for (const p of newPhotos) {
-        await db.photo_blobs.put({ id: p.id, blob: p.blob, uploaded: false })
         const now = new Date().toISOString()
         await savePhoto({
           id: p.id,
@@ -224,7 +309,10 @@ export function DamageEditPage() {
           updated_at: now,
         })
       }
-      back()
+      setDirty(false)
+      await clearDraft(draftKey)
+      if (next) navigate(sameSpotUrl, { state: { saved: true } })
+      else back()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
       setBusy(false)
@@ -234,11 +322,13 @@ export function DamageEditPage() {
   async function onDelete() {
     if (!d || !window.confirm('Slet skaden og dens fotos? Det kan ikke fortrydes.')) return
     await deleteDamage(d)
+    await db.photo_blobs.bulkDelete(newPhotos.map((p) => p.id))
+    await clearDraft(draftKey)
     back()
   }
 
   return (
-    <form onSubmit={submit} className="case-form damage-form">
+    <form onSubmit={(e) => void submit(e)} className="case-form wide damage-form">
       <div className="page-head">
         <div>
           <h1>{isNew ? 'Ny skade' : `Skade nr. ${nr ?? ''}`}</h1>
@@ -247,9 +337,14 @@ export function DamageEditPage() {
           </p>
         </div>
         <div className="row-gap">
-          <button type="button" className="btn big" onClick={back}>
+          <button type="button" className="btn big" onClick={() => (locked ? back() : void cancel())}>
             {locked ? 'Tilbage' : 'Annuller'}
           </button>
+          {!locked && (
+            <button type="button" className="btn big" disabled={busy} onClick={(e) => void submit(e, true)} title="Gem og registrér den næste skade samme sted">
+              Gem og ny skade
+            </button>
+          )}
           {!locked && (
             <button className="btn primary big" disabled={busy}>
               Gem
@@ -258,131 +353,150 @@ export function DamageEditPage() {
         </div>
       </div>
       {error && <p className="notice err">{error}</p>}
+      {justSaved && !dirty && <p className="notice ok">Skaden er gemt. Du kan registrere den næste samme sted.</p>}
+      {restored && (
+        <p className="notice warn">
+          Ugemte ændringer fra sidst er hentet frem. Tryk Gem for at beholde dem, eller Annuller for at kassere dem.
+        </p>
+      )}
 
-      <section className="card">
-        <h2>Vurdering</h2>
-        <div className="v-picker" role="radiogroup" aria-label="Vurdering">
-          {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
-            <button
-              type="button"
-              key={v}
-              role="radio"
-              aria-checked={d.vurdering === v}
-              className={`v-option v-${v} ${d.vurdering === v ? 'on' : ''}`}
-              onClick={() => set('vurdering', v)}
-              disabled={locked}
-            >
-              {VURDERING_LABEL[v]}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="card damage-texts">
-        <label>
-          Skade
-          <textarea rows={3} value={d.skade} onChange={(e) => set('skade', e.target.value)} disabled={locked} placeholder="Beskriv skaden, eller vælg en tekst nedenfor" />
-        </label>
-        {!locked && <Library kategori={kategori} placering={d.placering} own={ownTexts(ctx.texts, userId)} hidden={ctx.hidden} onPick={pick} />}
-        <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risiko" own={ctx.phrases} disabled={locked} />
-        <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkning" own={ctx.phrases} disabled={locked} />
-        {!locked && (
-          <label className="gem-tekst">
-            Gem teksten i biblioteket
-            <select value={gemTekst} onChange={(e) => setGemTekst(e.target.value as GemTekst)}>
-              <option value="nej">Nej</option>
-              <option value="mine">Ja, i mit bibliotek</option>
-              <option value="firma">Ja, i firmaets bibliotek</option>
-              {ownSource && <option value="opdater">Ja, opdatér den valgte tekst</option>}
-            </select>
-          </label>
-        )}
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2>Fotos</h2>
-          {!locked && (
-            <div className="row-gap">
-              <label className="btn small primary file-btn">
-                Oversigtsfoto
-                <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, 'oversigt').then(() => (e.target.value = ''))} />
-              </label>
-              <label className="btn small primary file-btn">
-                Nærfoto
-                <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, 'naer').then(() => (e.target.value = ''))} />
-              </label>
-              <label className="btn small file-btn">
-                Vælg billeder
-                <input type="file" accept="image/*" multiple onChange={(e) => void addFiles(e.target.files, null).then(() => (e.target.value = ''))} />
-              </label>
-            </div>
+      <div className="damage-cols">
+        <section className="card damage-side">
+          <div className="card-head">
+            <h2>Fotos</h2>
+            {!locked && (
+              <div className="row-gap">
+                <label className="btn big primary file-btn">
+                  Oversigtsfoto
+                  <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, 'oversigt').then(() => (e.target.value = ''))} />
+                </label>
+                <label className="btn big primary file-btn">
+                  Nærfoto
+                  <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, 'naer').then(() => (e.target.value = ''))} />
+                </label>
+                <label className="btn big file-btn">
+                  Vælg billeder
+                  <input type="file" accept="image/*" multiple onChange={(e) => void addFiles(e.target.files, null).then(() => (e.target.value = ''))} />
+                </label>
+              </div>
+            )}
+          </div>
+          {!locked && (!alleSlags.includes('oversigt') || !alleSlags.includes('naer')) && (
+            <p className="muted small">
+              Tag et <strong>oversigtsfoto</strong> langt fra og markér skaden på det, og et <strong>nærfoto</strong> af selve skaden. Så kan køberen se, hvor skaden sidder, og zoome ind.
+            </p>
           )}
-        </div>
-        {!locked && (!alleSlags.includes('oversigt') || !alleSlags.includes('naer')) && (
-          <p className="muted small">
-            Tag et <strong>oversigtsfoto</strong> langt fra og markér skaden på det, og et <strong>nærfoto</strong> af selve skaden. Så kan køberen se, hvor skaden sidder, og zoome ind.
-          </p>
-        )}
-        {(photos?.length ?? 0) + newPhotos.length === 0 && <p className="muted">Ingen fotos endnu.</p>}
-        <ul className="photo-grid">
-          {(photos ?? []).map((p) => (
-            <li key={p.id}>
-              <StoredPhoto photo={p} markering={slagsOf(p) === 'oversigt' ? markOf(p) : null} onMark={!locked && slagsOf(p) === 'oversigt' ? (url) => setMarking({ id: p.id, url, markering: markOf(p) ?? null }) : undefined} />
-              <SlagsPicker value={slagsOf(p)} disabled={locked} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
-              <input
-                value={captions[p.id] ?? p.tekst ?? ''}
-                onChange={(e) => setCaptions({ ...captions, [p.id]: e.target.value })}
-                placeholder="Billedtekst"
-                disabled={locked}
-                aria-label="Billedtekst"
-              />
-              {!locked && (
-                <button type="button" className="photo-del" aria-label="Slet foto" onClick={() => window.confirm('Slet fotoet?') && void deletePhoto(p)}>
+          {(photos?.length ?? 0) + newPhotos.length === 0 && <p className="muted">Ingen fotos endnu.</p>}
+          <ul className="photo-grid">
+            {(photos ?? []).map((p) => (
+              <li key={p.id}>
+                <StoredPhoto photo={p} markering={slagsOf(p) === 'oversigt' ? markOf(p) : null} onMark={!locked && slagsOf(p) === 'oversigt' ? (url) => setMarking({ id: p.id, url, markering: markOf(p) ?? null }) : undefined} />
+                <SlagsPicker value={slagsOf(p)} disabled={locked} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
+                <input
+                  value={captions[p.id] ?? p.tekst ?? ''}
+                  onChange={(e) => {
+                    setCaptions({ ...captions, [p.id]: e.target.value })
+                    setDirty(true)
+                  }}
+                  placeholder="Billedtekst"
+                  disabled={locked}
+                  aria-label="Billedtekst"
+                />
+                {!locked && (
+                  <button type="button" className="photo-del" aria-label="Slet foto" onClick={() => window.confirm('Slet fotoet?') && void deletePhoto(p)}>
+                    ×
+                  </button>
+                )}
+              </li>
+            ))}
+            {newPhotos.map((p) => (
+              <li key={p.id}>
+                <button type="button" className="photo-markbtn" disabled={p.slags !== 'oversigt'} onClick={() => setMarking({ id: p.id, url: p.url, markering: p.markering })}>
+                  <MarkedImage src={p.url} markering={p.slags === 'oversigt' ? p.markering : null} />
+                  {p.slags === 'oversigt' && <span className="photo-markhint">{p.markering ? 'Flyt markering' : 'Markér skaden'}</span>}
+                </button>
+                <SlagsPicker value={p.slags} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
+                <input
+                  value={p.tekst}
+                  onChange={(e) => {
+                    setNewPhotos((all) => all.map((x) => (x.id === p.id ? { ...x, tekst: e.target.value } : x)))
+                    setDirty(true)
+                  }}
+                  placeholder="Billedtekst"
+                  aria-label="Billedtekst"
+                />
+                <button type="button" className="photo-del" aria-label="Fjern foto" onClick={() => removeNewPhoto(p.id)}>
                   ×
                 </button>
-              )}
-            </li>
-          ))}
-          {newPhotos.map((p) => (
-            <li key={p.id}>
-              <button type="button" className="photo-markbtn" disabled={p.slags !== 'oversigt'} onClick={() => setMarking({ id: p.id, url: p.url, markering: p.markering })}>
-                <MarkedImage src={p.url} markering={p.slags === 'oversigt' ? p.markering : null} />
-                {p.slags === 'oversigt' && <span className="photo-markhint">{p.markering ? 'Flyt markering' : 'Markér skaden'}</span>}
-              </button>
-              <SlagsPicker value={p.slags} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
-              <input
-                value={p.tekst}
-                onChange={(e) => setNewPhotos((all) => all.map((x) => (x.id === p.id ? { ...x, tekst: e.target.value } : x)))}
-                placeholder="Billedtekst"
-                aria-label="Billedtekst"
-              />
-              <button type="button" className="photo-del" aria-label="Fjern foto" onClick={() => setNewPhotos((all) => all.filter((x) => x.id !== p.id))}>
-                ×
-              </button>
-              <span className="photo-new">Ikke gemt</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+                <span className="photo-new">Gemmes med skaden</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className="damage-main">
 
-      {marking && (
-        <MarkDialog
-          url={marking.url}
-          markering={marking.markering}
-          onCancel={() => setMarking(null)}
-          onSave={(m) => {
-            setPhotoMeta(marking.id, { markering: m })
-            setMarking(null)
-          }}
-        />
-      )}
+          <section className="card">
+            <h2>Vurdering</h2>
+            <div className="v-picker" role="radiogroup" aria-label="Vurdering">
+              {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
+                <button
+                  type="button"
+                  key={v}
+                  role="radio"
+                  aria-checked={d.vurdering === v}
+                  className={`v-option v-${v} ${d.vurdering === v ? 'on' : ''}`}
+                  onClick={() => set('vurdering', v)}
+                  disabled={locked}
+                >
+                  {VURDERING_LABEL[v]}
+                </button>
+              ))}
+            </div>
+          </section>
 
-      {!isNew && !locked && (
-        <button type="button" className="btn danger" onClick={() => void onDelete()}>
-          Slet skade
-        </button>
-      )}
+          <section className="card damage-texts">
+            <label>
+              Skade
+              <textarea rows={3} value={d.skade} onChange={(e) => set('skade', e.target.value)} disabled={locked} placeholder="Beskriv skaden, eller vælg en tekst nedenfor" />
+            </label>
+            {!locked && <Library kategori={kategori} placering={d.placering} own={ownTexts(ctx.texts, userId)} hidden={ctx.hidden} onPick={pick} />}
+            <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risiko" own={ctx.phrases} disabled={locked} />
+            <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkning" own={ctx.phrases} disabled={locked} />
+            {!locked && (
+              <label className="gem-tekst">
+                Gem teksten i biblioteket
+                <select value={gemTekst} onChange={(e) => {
+                    setGemTekst(e.target.value as GemTekst)
+                    setDirty(true)
+                  }}>
+                  <option value="nej">Nej</option>
+                  <option value="mine">Ja, i mit bibliotek</option>
+                  <option value="firma">Ja, i firmaets bibliotek</option>
+                  {ownSource && <option value="opdater">Ja, opdatér den valgte tekst</option>}
+                </select>
+              </label>
+            )}
+          </section>
+
+          {marking && (
+            <MarkDialog
+              url={marking.url}
+              markering={marking.markering}
+              onCancel={() => setMarking(null)}
+              onSave={(m) => {
+                setPhotoMeta(marking.id, { markering: m })
+                setMarking(null)
+              }}
+            />
+          )}
+
+          {!isNew && !locked && (
+            <button type="button" className="btn danger" onClick={() => void onDelete()}>
+              Slet skade
+            </button>
+          )}
+        </div>
+      </div>
     </form>
   )
 }

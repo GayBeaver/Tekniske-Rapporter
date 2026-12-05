@@ -13,6 +13,7 @@ import { ReportPage } from './pages/ReportPage'
 import { SaelgerPage } from './pages/SaelgerPage'
 import { IndholdPage } from './pages/IndholdPage'
 import { SkadeteksterPage } from './pages/SkadeteksterPage'
+import { SyncPage } from './pages/SyncPage'
 import { VisuelPage } from './pages/VisuelPage'
 
 export function App() {
@@ -37,6 +38,7 @@ export function App() {
         <Route path="/sager/:id/visuel" element={<VisuelPage />} />
         <Route path="/skadestekster" element={<SkadeteksterPage />} />
         <Route path="/indstillinger" element={<SettingsPage />} />
+        <Route path="/synk" element={<SyncPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
