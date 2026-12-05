@@ -70,6 +70,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <NavLink to="/" end>
             Sager
           </NavLink>
+          <NavLink to="/skadestekster">Skadestekster</NavLink>
           <NavLink to="/indstillinger" title={profile?.full_name ?? ''}>
             Indstillinger
           </NavLink>

@@ -64,8 +64,14 @@ export async function runSync() {
   }
 }
 
-const PULL_TABLES: SyncTable[] = ['cases', 'case_buildings', 'case_rooms', 'damages', 'damage_photos', 'damage_texts']
+const PULL_TABLES: SyncTable[] = ['cases', 'case_buildings', 'case_rooms', 'damages', 'damage_photos', 'damage_texts', 'hidden_standard_texts', 'phrase_texts']
 export const FOTO_BUCKET = 'fotos'
+
+function migrationHint(err: string) {
+  return /column|schema cache|relation|bucket/i.test(err)
+    ? ' Databasen mangler en opdatering: kør de nyeste filer i supabase/migrations i Supabase.'
+    : ''
+}
 
 async function pushOutbox() {
   const items = await db.outbox.orderBy('seq').toArray()
@@ -73,10 +79,7 @@ async function pushOutbox() {
     const err = await pushItem(item)
     if (err) {
       await db.outbox.update(item.seq!, { lastError: err })
-      const hint = /column|schema cache|relation|bucket/i.test(err)
-        ? ' Databasen mangler en opdatering: kør de nyeste filer i supabase/migrations i Supabase.'
-        : ''
-      throw new Error(`Kunne ikke sende ændring: ${err}.${hint}`)
+      throw new Error(`Kunne ikke sende ændring: ${err}.${migrationHint(err)}`)
     }
     await db.outbox.delete(item.seq!)
   }
@@ -127,7 +130,7 @@ async function pullTable(table: SyncTable, companyId: string) {
     .eq('company_id', companyId)
     .gt('updated_at', since)
     .order('updated_at')
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(`${error.message}.${migrationHint(error.message)}`)
 
   const pendingIds = new Set((await db.outbox.toArray()).map((o) => o.rowId))
   const rows = (data as Row[]).filter((r) => !pendingIds.has(r.id))
