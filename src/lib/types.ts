@@ -188,6 +188,32 @@ export interface DamageText {
   risiko: string | null
   bemaerkning: string | null
   brugt: number
+  /** Standardteksten, den er kopieret fra. Kopien erstatter standardteksten i biblioteket. */
+  standard_id?: string | null
+  created_by?: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** En standardtekst, som firmaet har valgt at skjule. */
+export interface HiddenStandardText {
+  id: string
+  company_id: string
+  standard_id: string
+  created_by?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type PhraseKind = 'risiko' | 'bemaerkning'
+
+/** Egne risiko- og bemærkningstekster. */
+export interface PhraseText {
+  id: string
+  company_id: string
+  user_id: string | null
+  slags: PhraseKind
+  tekst: string
   created_by?: string | null
   created_at: string
   updated_at: string

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
 import { db } from '../lib/db'
 import { damageNumbers, deleteDamage, deletePhoto, newId, nextSort, saveDamage, saveDamageText, savePhoto } from '../lib/damages'
 import { loadPhoto, photoPath, shrinkPhoto } from '../lib/photos'
-import { kategoriFor, loadSeed, ownTexts, suggest, type LibraryText } from '../lib/skadestekster'
-import { BYGNINGSDEL_LABEL, VURDERING_LABEL, type Bygningsdel, type Damage, type DamagePhoto, type Vurdering } from '../lib/types'
+import { canEditOwn, kategoriFor, loadSeed, ownTexts, standardTexts, suggest, visibleLibrary, type LibraryText } from '../lib/skadestekster'
+import { PhraseField } from '../components/PhraseField'
+import { BYGNINGSDEL_LABEL, VURDERING_LABEL, type Bygningsdel, type Damage, type DamagePhoto, type HiddenStandardText, type Vurdering } from '../lib/types'
 
 interface NewPhoto {
   id: string
@@ -15,27 +16,32 @@ interface NewPhoto {
   tekst: string
 }
 
-type GemTekst = 'nej' | 'mine' | 'firma'
+type GemTekst = 'nej' | 'mine' | 'firma' | 'opdater'
 
 /** Registrér eller ret én skade, med forslag fra skadestekstbiblioteket og fotos. */
 export function DamageEditPage() {
   const { id: caseId, damageId } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const { session } = useAuth()
+  const { session, role } = useAuth()
   const userId = session?.user.id ?? ''
   const isNew = damageId === 'ny'
 
   const ctx = useLiveQuery(async () => {
     if (!caseId) return null
-    const [c, buildings, rooms, damages, texts] = await Promise.all([
+    const [c, buildings, rooms, damages] = await Promise.all([
       db.cases.get(caseId),
       db.case_buildings.where('case_id').equals(caseId).toArray(),
       db.case_rooms.where('case_id').equals(caseId).toArray(),
       db.damages.where('case_id').equals(caseId).toArray(),
-      db.damage_texts.toArray(),
     ])
-    return { c, buildings, rooms, damages, texts }
+    const cid = c?.company_id ?? ''
+    const [texts, hidden, phrases] = await Promise.all([
+      db.damage_texts.where('company_id').equals(cid).toArray(),
+      db.hidden_standard_texts.where('company_id').equals(cid).toArray(),
+      db.phrase_texts.where('company_id').equals(cid).toArray(),
+    ])
+    return { c, buildings, rooms, damages, texts, hidden, phrases }
   }, [caseId])
   const photos = useLiveQuery(
     () => (damageId && !isNew ? db.damage_photos.where('damage_id').equals(damageId).sortBy('sort') : Promise.resolve([] as DamagePhoto[])),
@@ -102,6 +108,8 @@ export function DamageEditPage() {
   const kategori = kategoriFor(d.placering, d.bygningsdel, room?.etage, room?.navn)
   const nr = isNew ? null : damageNumbers(ctx.buildings, ctx.rooms, ctx.damages).get(d.id)
   const set = <K extends keyof Damage>(k: K, v: Damage[K]) => setD({ ...d, [k]: v })
+  // Er skaden startet fra en egen tekst, som brugeren må rette, kan den tekst opdateres herfra.
+  const ownSource = ctx.texts.find((t) => t.id === d.skadestekst_id && canEditOwn(t, userId, role))
   const back = () => navigate(`/sager/${c.id}/skader`)
 
   function pick(t: LibraryText) {
@@ -165,7 +173,15 @@ export function DamageEditPage() {
         })
       }
 
-      if (gemTekst !== 'nej') {
+      if (gemTekst === 'opdater' && ownSource) {
+        await saveDamageText({
+          ...ownSource,
+          vurdering: saved.vurdering,
+          skade: saved.skade,
+          risiko: saved.risiko,
+          bemaerkning: saved.bemaerkning,
+        })
+      } else if (gemTekst === 'mine' || gemTekst === 'firma') {
         const now = new Date().toISOString()
         await saveDamageText({
           id: newId(),
@@ -178,6 +194,7 @@ export function DamageEditPage() {
           risiko: saved.risiko,
           bemaerkning: saved.bemaerkning,
           brugt: 1,
+          created_by: userId,
           created_at: now,
           updated_at: now,
         })
@@ -241,9 +258,9 @@ export function DamageEditPage() {
           Skade
           <textarea rows={3} value={d.skade} onChange={(e) => set('skade', e.target.value)} disabled={locked} placeholder="Beskriv skaden, eller vælg en tekst nedenfor" />
         </label>
-        {!locked && <Library kategori={kategori} placering={d.placering} own={ownTexts(ctx.texts, userId)} onPick={pick} />}
-        <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risikotekster" disabled={locked} />
-        <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkningstekster" disabled={locked} />
+        {!locked && <Library kategori={kategori} placering={d.placering} own={ownTexts(ctx.texts, userId)} hidden={ctx.hidden} onPick={pick} />}
+        <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risiko" own={ctx.phrases} disabled={locked} />
+        <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkning" own={ctx.phrases} disabled={locked} />
         {!locked && (
           <label className="gem-tekst">
             Gem teksten i biblioteket
@@ -251,6 +268,7 @@ export function DamageEditPage() {
               <option value="nej">Nej</option>
               <option value="mine">Ja, i mit bibliotek</option>
               <option value="firma">Ja, i firmaets bibliotek</option>
+              {ownSource && <option value="opdater">Ja, opdatér den valgte tekst</option>}
             </select>
           </label>
         )}
@@ -322,25 +340,29 @@ function Library({
   kategori,
   placering,
   own,
+  hidden,
   onPick,
 }: {
   kategori: string
   placering: Damage['placering']
   own: LibraryText[]
+  hidden: HiddenStandardText[]
   onPick: (t: LibraryText) => void
 }) {
   const [q, setQ] = useState('')
   const [standard, setStandard] = useState<LibraryText[]>([])
   useEffect(() => {
-    void loadSeed().then((s) => setStandard(s.skadestekster.map((t) => ({ ...t, kilde: 'standard' as const }))))
+    void loadSeed().then((s) => setStandard(standardTexts(s)))
   }, [])
-  const hits = useMemo(() => suggest([...own, ...standard], kategori, placering, q), [own, standard, kategori, placering, q])
+  const hits = useMemo(() => suggest(visibleLibrary(standard, own, hidden), kategori, placering, q), [own, standard, hidden, kategori, placering, q])
 
   return (
     <div className="library">
       <div className="library-head">
         <strong>Skadestekster</strong>
-        <span className="muted small">{q ? 'Søger i alle kategorier' : kategori}</span>
+        <span className="muted small">
+          {q ? 'Søger i alle kategorier' : kategori} · <Link to="/skadestekster">Ret biblioteket</Link>
+        </span>
       </div>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Søg, fx revner, fliser, undertag" aria-label="Søg i skadestekster" />
       <ul className="library-list">
@@ -356,46 +378,6 @@ function Library({
         ))}
       </ul>
     </div>
-  )
-}
-
-function PhraseField({
-  label,
-  value,
-  onChange,
-  kind,
-  disabled,
-}: {
-  label: string
-  value: string | null
-  onChange: (v: string | null) => void
-  kind: 'risikotekster' | 'bemaerkningstekster'
-  disabled: boolean
-}) {
-  const [phrases, setPhrases] = useState<string[]>([])
-  useEffect(() => {
-    void loadSeed().then((s) => setPhrases(s[kind].map((p) => p.tekst)))
-  }, [kind])
-  return (
-    <label>
-      {label}
-      <textarea rows={2} value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} disabled={disabled} />
-      {!disabled && phrases.length > 0 && (
-        <select
-          value=""
-          onChange={(e) => e.target.value && onChange(e.target.value)}
-          aria-label={`Vælg standardtekst til ${label.toLowerCase()}`}
-          className="phrase-select"
-        >
-          <option value="">Vælg standardtekst …</option>
-          {phrases.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
-      )}
-    </label>
   )
 }
 
