@@ -120,20 +120,6 @@ export const OM_ORDNINGEN: { titel: string; afsnit: { overskrift?: string; tekst
   },
 ]
 
-/** Afsnit, som appen endnu ikke kan udfylde. Vises som påmindelse i udkast. */
-export const MANGLER_ENDNU: { titel: string; tekst: string }[] = [
-  {
-    titel: 'Bemærkninger',
-    tekst:
-      'Undtagne bygninger, bygningsdele der ikke kunne besigtiges eller var gjort utilgængelige, termoruder, afvigelser fra BBR, materiale der forelå, verdenshjørner og energimærke.',
-  },
-  {
-    titel: 'Oplysninger til ejerskifteforsikring',
-    tekst: 'Materialer og konstruktioner pr. bygning: tag, ydervægge, vinduer, fundament, kælder, vådrum, gulve, vægge, lofter, trapper og VVS.',
-  },
-  { titel: 'Hustypebeskrivelse og tagets restlevetid', tekst: 'Beskrivelse af hustypen, opmærksomhedspunkter og forventet levetid for taget.' },
-]
-
 /** Tilsynsdato + 6 måneder (som i Husweb). */
 export function gyldigTil(isoDate: string | null) {
   if (!isoDate) return null

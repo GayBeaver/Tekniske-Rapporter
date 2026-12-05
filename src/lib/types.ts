@@ -45,6 +45,7 @@ export interface Case {
   jordstykke_id?: string | null
   bbr?: BbrData | null
   saelger?: SaelgerData | null
+  rapport?: RapportData | null
   assigned_to: string | null
   created_by: string | null
   created_at: string
@@ -89,17 +90,7 @@ export const REPORT_LABEL: Record<ReportType, string> = {
   byggeteknisk: 'Byggeteknisk rapport',
 }
 
-export const HOUSE_TYPES = [
-  'Bindingsværkshuse før 1900',
-  'Murermesterhuse 1900–1960',
-  'Funkishuse 1930–1950',
-  'Parcelhuse 1960–1975',
-  'Enfamiliehuse 1975–2000',
-  'Huse efter 2000',
-  'Rækkehuse',
-  'Fritidshuse',
-  'Landejendomme',
-]
+// Hustyperne står i src/lib/hustyper.ts.
 
 // ---- Skaderegistrering (se docs/datamodel-skader.md) ----
 
@@ -203,4 +194,51 @@ export interface SaelgerData {
   dato?: string | null
   /** Sælgers underskrift som PNG (data-URL) */
   underskrift?: string | null
+}
+
+// ---- Rapportens indhold (se src/lib/rapport.ts) ----
+
+/** Valgte standardformuleringer for én bygningsdel. `ingen` = bygningen har ikke denne del (vises som "-"). */
+export interface MaterialValg {
+  valgt: string[]
+  fritekst?: string | null
+  ingen?: boolean
+}
+
+/** En bygningsdel eller et rum, der ikke kunne besigtiges, var gjort utilgængeligt eller afviger fra BBR. */
+export interface Afgraensning {
+  id: string
+  building_id: string | null
+  del: string
+  tekst: string
+}
+
+export interface TagLevetid {
+  id: string
+  del: 'Tagbelægning' | 'Undertag' | 'Inddækninger'
+  type: string
+  /** Årstal for oplægning. null = ukendt. */
+  etableret: number | null
+  /** Statistisk levetid i år. */
+  levetid: number | null
+}
+
+export interface RapportData {
+  undtaget: { id: string; navn: string; tekst: string }[]
+  ikke_besigtiget: Afgraensning[]
+  utilgaengelig: Afgraensning[]
+  /** Bygninger med termoruder */
+  termoruder: string[]
+  bbr_afvigelser: Afgraensning[]
+  /** Dato for BBR-ejermeddelelse */
+  bbr_meddelelse?: string | null
+  tidligere_rapport?: string | null
+  andre_bygningsoplysninger?: string | null
+  verdenshjoerner?: string | null
+  energimaerke?: { nr?: string | null; fra?: string | null; til?: string | null } | null
+  oevrige?: string | null
+  /** Materialer pr. bygning (case_buildings.id) og bygningsdel */
+  materialer: Record<string, Record<string, MaterialValg>>
+  /** Tagets restlevetid for beboelsesbygningen */
+  tag_levetid: TagLevetid[]
 }
