@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
@@ -8,6 +8,7 @@ import { loadPhoto, photoPath, shrinkPhoto } from '../lib/photos'
 import { clearDraft, loadDraft, saveDraft } from '../lib/draft'
 import { canEditOwn, kategoriFor, loadSeed, ownTexts, standardTexts, suggest, visibleLibrary, type LibraryText } from '../lib/skadestekster'
 import { PhraseField } from '../components/PhraseField'
+import { MarkedImage, SLAGS_LABEL, type FotoSlags, type Markering } from '../visuel/Marker'
 import { BYGNINGSDEL_LABEL, VURDERING_LABEL, type Bygningsdel, type Damage, type DamagePhoto, type HiddenStandardText, type Vurdering } from '../lib/types'
 
 interface NewPhoto {
@@ -15,15 +16,21 @@ interface NewPhoto {
   blob: Blob
   url: string
   tekst: string
+  slags: FotoSlags | null
+  markering: Markering | null
 }
+
+/** Ændringer af type og markering på gemte fotos, indtil skaden gemmes. */
+type PhotoMeta = { slags?: FotoSlags | null; markering?: Markering | null }
 
 type GemTekst = 'nej' | 'mine' | 'firma' | 'opdater'
 
-/** Ugemte ændringer på en skade. Fotoene ligger i photo_blobs, så kun deres id og tekst gemmes her. */
+/** Ugemte ændringer på en skade. Fotoene ligger i photo_blobs, så kun deres id, tekst og type gemmes her. */
 interface DamageDraft {
   d: Damage
-  newPhotos: { id: string; tekst: string }[]
+  newPhotos: { id: string; tekst: string; slags: FotoSlags | null; markering: Markering | null }[]
   captions: Record<string, string>
+  meta: Record<string, PhotoMeta>
   gemTekst: GemTekst
 }
 
@@ -70,6 +77,9 @@ function DamageEdit() {
   const [missing, setMissing] = useState(false)
   const [newPhotos, setNewPhotos] = useState<NewPhoto[]>([])
   const [captions, setCaptions] = useState<Record<string, string>>({})
+  const [meta, setMeta] = useState<Record<string, PhotoMeta>>({})
+  /** Fotoet, der markeres på lige nu: id + billedadresse */
+  const [marking, setMarking] = useState<{ id: string; url: string; markering: Markering | null } | null>(null)
   const [gemTekst, setGemTekst] = useState<GemTekst>('nej')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -92,11 +102,12 @@ function DamageEdit() {
           if (!blob) return
           const url = URL.createObjectURL(blob)
           urls.current.push(url)
-          restoredPhotos.push({ id: p.id, blob, url, tekst: p.tekst })
+          restoredPhotos.push({ ...p, blob, url })
         })
         setD(draft.d)
         setNewPhotos(restoredPhotos)
         setCaptions(draft.captions)
+        setMeta(draft.meta ?? {})
         setGemTekst(draft.gemTekst)
         setDirty(true)
         setRestored(true)
@@ -143,9 +154,15 @@ function DamageEdit() {
   // Gem kladden ved hver ændring, så intet går tabt, hvis appen lukkes eller du går væk fra siden.
   useEffect(() => {
     if (!dirty || !d) return
-    const draft: DamageDraft = { d, newPhotos: newPhotos.map((p) => ({ id: p.id, tekst: p.tekst })), captions, gemTekst }
+    const draft: DamageDraft = {
+      d,
+      newPhotos: newPhotos.map((p) => ({ id: p.id, tekst: p.tekst, slags: p.slags, markering: p.markering })),
+      captions,
+      meta,
+      gemTekst,
+    }
     void saveDraft(draftKey, draft)
-  }, [dirty, d, newPhotos, captions, gemTekst, draftKey])
+  }, [dirty, d, newPhotos, captions, meta, gemTekst, draftKey])
 
   if (missing) return <p>Skaden findes ikke, eller den er slettet.</p>
   if (!ctx || !d || !ctx.c) return <p className="muted">Indlæser…</p>
@@ -193,7 +210,7 @@ function DamageEdit() {
     )
   }
 
-  async function addFiles(files: FileList | null) {
+  async function addFiles(files: FileList | null, slags: FotoSlags | null) {
     if (!files?.length) return
     const added: NewPhoto[] = []
     for (const f of Array.from(files)) {
@@ -203,17 +220,27 @@ function DamageEdit() {
       const id = newId()
       // Fotoet gemmes lokalt med det samme. Det sendes først, når skaden er gemt.
       await db.photo_blobs.put({ id, blob, uploaded: false })
-      added.push({ id, blob, url, tekst: '' })
+      added.push({ id, blob, url, tekst: '', slags, markering: null })
     }
     setNewPhotos((p) => [...p, ...added])
     setDirty(true)
+    // Et nyt oversigtsfoto: bed straks om at markere skaden.
+    if (slags === 'oversigt' && added.length === 1) setMarking({ id: added[0].id, url: added[0].url, markering: null })
   }
 
+  const slagsOf = (p: DamagePhoto): FotoSlags | null => (meta[p.id]?.slags !== undefined ? (meta[p.id].slags ?? null) : (p.slags ?? null))
+  const markOf = (p: DamagePhoto): Markering | null => (meta[p.id]?.markering !== undefined ? (meta[p.id].markering ?? null) : (p.markering ?? null))
   function removeNewPhoto(id: string) {
     setNewPhotos((all) => all.filter((x) => x.id !== id))
     void db.photo_blobs.delete(id)
     setDirty(true)
   }
+  function setPhotoMeta(id: string, m: PhotoMeta) {
+    setDirty(true)
+    if (newPhotos.some((x) => x.id === id)) setNewPhotos((all) => all.map((x) => (x.id === id ? { ...x, ...m } : x)))
+    else setMeta((prev) => ({ ...prev, [id]: { ...prev[id], ...m } }))
+  }
+  const alleSlags = [...(photos ?? []).map(slagsOf), ...newPhotos.map((p) => p.slags)]
 
   async function submit(e: FormEvent, next = false) {
     e.preventDefault()
@@ -230,7 +257,11 @@ function DamageEdit() {
 
       // Ændrede billedtekster på eksisterende fotos
       for (const p of photos ?? []) {
-        if (captions[p.id] !== undefined && captions[p.id] !== (p.tekst ?? '')) await savePhoto({ ...p, tekst: clean(captions[p.id]) })
+        const tekstAendret = captions[p.id] !== undefined && captions[p.id] !== (p.tekst ?? '')
+        if (tekstAendret || meta[p.id]) {
+          const slags = slagsOf(p)
+          await savePhoto({ ...p, tekst: tekstAendret ? clean(captions[p.id]) : p.tekst, slags, markering: slags === 'oversigt' ? markOf(p) : null })
+        }
       }
       // Nye fotos: billedet gemmes lokalt og sendes ved næste synk
       let sort = nextSort(photos ?? [])
@@ -243,6 +274,8 @@ function DamageEdit() {
           company_id: c.company_id,
           storage_path: photoPath(c.company_id, c.id, p.id),
           tekst: clean(p.tekst),
+          slags: p.slags,
+          markering: p.slags === 'oversigt' ? p.markering : null,
           taget: now,
           sort: sort++,
           created_at: now,
@@ -334,21 +367,31 @@ function DamageEdit() {
             {!locked && (
               <div className="row-gap">
                 <label className="btn big primary file-btn">
-                  Tag foto
-                  <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files).then(() => (e.target.value = ''))} />
+                  Oversigtsfoto
+                  <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, 'oversigt').then(() => (e.target.value = ''))} />
+                </label>
+                <label className="btn big primary file-btn">
+                  Nærfoto
+                  <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, 'naer').then(() => (e.target.value = ''))} />
                 </label>
                 <label className="btn big file-btn">
                   Vælg billeder
-                  <input type="file" accept="image/*" multiple onChange={(e) => void addFiles(e.target.files).then(() => (e.target.value = ''))} />
+                  <input type="file" accept="image/*" multiple onChange={(e) => void addFiles(e.target.files, null).then(() => (e.target.value = ''))} />
                 </label>
               </div>
             )}
           </div>
-          {(photos?.length ?? 0) + newPhotos.length === 0 && <p className="muted">Ingen fotos endnu. Tag det første med kameraet.</p>}
+          {!locked && (!alleSlags.includes('oversigt') || !alleSlags.includes('naer')) && (
+            <p className="muted small">
+              Tag et <strong>oversigtsfoto</strong> langt fra og markér skaden på det, og et <strong>nærfoto</strong> af selve skaden. Så kan køberen se, hvor skaden sidder, og zoome ind.
+            </p>
+          )}
+          {(photos?.length ?? 0) + newPhotos.length === 0 && <p className="muted">Ingen fotos endnu.</p>}
           <ul className="photo-grid">
             {(photos ?? []).map((p) => (
               <li key={p.id}>
-                <StoredPhoto photo={p} />
+                <StoredPhoto photo={p} markering={slagsOf(p) === 'oversigt' ? markOf(p) : null} onMark={!locked && slagsOf(p) === 'oversigt' ? (url) => setMarking({ id: p.id, url, markering: markOf(p) ?? null }) : undefined} />
+                <SlagsPicker value={slagsOf(p)} disabled={locked} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
                 <input
                   value={captions[p.id] ?? p.tekst ?? ''}
                   onChange={(e) => {
@@ -368,7 +411,11 @@ function DamageEdit() {
             ))}
             {newPhotos.map((p) => (
               <li key={p.id}>
-                <img src={p.url} alt="" />
+                <button type="button" className="photo-markbtn" disabled={p.slags !== 'oversigt'} onClick={() => setMarking({ id: p.id, url: p.url, markering: p.markering })}>
+                  <MarkedImage src={p.url} markering={p.slags === 'oversigt' ? p.markering : null} />
+                  {p.slags === 'oversigt' && <span className="photo-markhint">{p.markering ? 'Flyt markering' : 'Markér skaden'}</span>}
+                </button>
+                <SlagsPicker value={p.slags} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
                 <input
                   value={p.tekst}
                   onChange={(e) => {
@@ -431,6 +478,17 @@ function DamageEdit() {
             )}
           </section>
 
+          {marking && (
+            <MarkDialog
+              url={marking.url}
+              markering={marking.markering}
+              onCancel={() => setMarking(null)}
+              onSave={(m) => {
+                setPhotoMeta(marking.id, { markering: m })
+                setMarking(null)
+              }}
+            />
+          )}
 
           {!isNew && !locked && (
             <button type="button" className="btn danger" onClick={() => void onDelete()}>
@@ -488,7 +546,7 @@ function Library({
   )
 }
 
-function StoredPhoto({ photo }: { photo: DamagePhoto }) {
+function StoredPhoto({ photo, markering, onMark }: { photo: DamagePhoto; markering: Markering | null; onMark?: (url: string) => void }) {
   const [url, setUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -505,6 +563,55 @@ function StoredPhoto({ photo }: { photo: DamagePhoto }) {
       if (u) URL.revokeObjectURL(u)
     }
   }, [photo.id, photo.storage_path])
-  if (url) return <img src={url} alt={photo.tekst ?? ''} />
-  return <div className="photo-missing">{failed ? 'Fotoet kan hentes, når der er net' : 'Henter…'}</div>
+  if (!url) return <div className="photo-missing">{failed ? 'Fotoet kan hentes, når der er net' : 'Henter…'}</div>
+  return (
+    <button type="button" className="photo-markbtn" disabled={!onMark} onClick={() => onMark?.(url)}>
+      <MarkedImage src={url} alt={photo.tekst ?? ''} markering={markering} />
+      {onMark && <span className="photo-markhint">{markering ? 'Flyt markering' : 'Markér skaden'}</span>}
+    </button>
+  )
+}
+
+function SlagsPicker({ value, onChange, disabled }: { value: FotoSlags | null; onChange: (v: FotoSlags | null) => void; disabled?: boolean }) {
+  return (
+    <div className="slags-picker" role="group" aria-label="Fototype">
+      {(['oversigt', 'naer'] as FotoSlags[]).map((k) => (
+        <button key={k} type="button" className={value === k ? 'on' : ''} aria-pressed={value === k} disabled={disabled} onClick={() => onChange(value === k ? null : k)}>
+          {SLAGS_LABEL[k]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Tryk på billedet, der hvor skaden sidder. */
+function MarkDialog({ url, markering, onSave, onCancel }: { url: string; markering: Markering | null; onSave: (m: Markering | null) => void; onCancel: () => void }) {
+  const [m, setM] = useState<Markering | null>(markering)
+  function place(e: PointerEvent<HTMLSpanElement>) {
+    const r = e.currentTarget.getBoundingClientRect()
+    const clamp = (v: number) => Math.min(1, Math.max(0, v))
+    setM({ x: Math.round(clamp((e.clientX - r.left) / r.width) * 1000) / 1000, y: Math.round(clamp((e.clientY - r.top) / r.height) * 1000) / 1000 })
+  }
+  return (
+    <div className="mark-dialog" role="dialog" aria-modal="true" aria-label="Markér skaden">
+      <p className="mark-help">Tryk på billedet, der hvor skaden sidder.</p>
+      <div className="mark-stage">
+        <span onPointerDown={place} className="mark-target">
+          <MarkedImage src={url} markering={m} />
+        </span>
+      </div>
+      <div className="row-gap mark-actions">
+        <button type="button" className="btn big" onClick={onCancel}>
+          Annullér
+        </button>
+        <button type="button" className="btn big" onClick={() => setM(null)} disabled={!m}>
+          Fjern markering
+        </button>
+        <span className="spacer" />
+        <button type="button" className="btn primary big" onClick={() => onSave(m)}>
+          Gem markering
+        </button>
+      </div>
+    </div>
+  )
 }

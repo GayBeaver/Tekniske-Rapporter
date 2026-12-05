@@ -9,13 +9,18 @@ const MAX_SIDE = 2000
  * så det fylder ca. 0,5 MB i stedet for 5-10 MB. Billedet vendes efter kameraets EXIF-oplysning.
  */
 export async function shrinkPhoto(file: Blob): Promise<Blob> {
+  return resizeImage(file, MAX_SIDE, 0.82)
+}
+
+/** Skalerer et billede ned til højst `maxSide` px på den lange led (JPEG). Bruges også til den visuelle rapport. */
+export async function resizeImage(file: Blob, maxSide: number, quality: number): Promise<Blob> {
   let bmp: ImageBitmap
   try {
     bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
   } catch {
     return file // fx HEIC som browseren ikke kan læse: gem originalen
   }
-  const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height))
+  const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height))
   const w = Math.round(bmp.width * scale)
   const h = Math.round(bmp.height * scale)
   const canvas = document.createElement('canvas')
@@ -23,7 +28,7 @@ export async function shrinkPhoto(file: Blob): Promise<Blob> {
   canvas.height = h
   canvas.getContext('2d')!.drawImage(bmp, 0, 0, w, h)
   bmp.close()
-  return await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b ?? file), 'image/jpeg', 0.82))
+  return await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b ?? file), 'image/jpeg', quality))
 }
 
 export function photoPath(companyId: string, caseId: string, photoId: string) {

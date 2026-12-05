@@ -298,6 +298,20 @@ export function CaseEditPage() {
               {damageCount ? `${damageCount} skade${damageCount > 1 ? 'r' : ''} registreret.` : 'Ingen skader registreret endnu.'}
             </p>
           </section>
+
+          {id && (
+            <section className="card">
+              <div className="card-head">
+                <h2>Visuel rapport</h2>
+                <button type="button" className="btn" onClick={() => void go('/visuel')}>
+                  Åbn
+                </button>
+              </div>
+              <p className="muted" style={{ margin: 0 }}>
+                Del rapporten med fotos som et link, som køber og mægler kan åbne på mobilen.
+              </p>
+            </section>
+          )}
         </div>
       </div>
 
