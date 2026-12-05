@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
@@ -6,9 +6,10 @@ import { db } from '../lib/db'
 import { anvendelse, tag, ydervaeg } from '../lib/bbr'
 import { BYGNINGSDELE, damageNumbers, sortedBuildings, sortedRooms } from '../lib/damages'
 import { formatDate } from '../lib/format'
-import { loadPhoto } from '../lib/photos'
+import { usePhotoUrls } from '../lib/usePhotoUrls'
+import { MarkedImage, sortBySlags } from '../visuel/Marker'
 import { nummereret, SAELGER_INTRO, tomSaelger, visUddyb } from '../lib/saelger'
-import { BRUGT_HUS, gyldigTil, HVAD_KIGGES_EFTER, KORT_SIGT, OM_ORDNINGEN, OM_RAPPORTEN, SKADESOVERSIGT_INTRO } from '../lib/reportTexts'
+import { BRUGT_HUS, gyldigTil, VURDERING_FORKLARING, HVAD_KIGGES_EFTER, KORT_SIGT, OM_ORDNINGEN, OM_RAPPORTEN, SKADESOVERSIGT_INTRO } from '../lib/reportTexts'
 import { findHustype, HUSTYPE_INTRO, OPMAERKSOMHED_INTRO, opmaerksomhedspunkter } from '../lib/hustyper'
 import { BEMAERKNING_TEKSTER, manglerIndhold, MATERIAL_KATEGORIER, materialTekst, medStandard, RESTLEVETID_TEKST } from '../lib/rapport'
 import {
@@ -25,12 +26,6 @@ import {
   type Vurdering,
 } from '../lib/types'
 
-const VURDERING_FORKLARING: Record<Vurdering, string> = {
-  kritisk: 'Skader, som allerede har medført eller på kort sigt vil medføre, at bygningsdelens funktion svigter. Svigtet kan give skader på andre bygningsdele.',
-  alvorlig: 'Skader, som på længere sigt vil medføre, at bygningsdelens funktion svigter. Svigtet kan give skader på andre bygningsdele.',
-  mindre_alvorlig: 'Skader, som ikke har indflydelse på bygningsdelens eller bygningens funktion.',
-  mulig: 'Forhold, som bør undersøges nærmere for at afklare, om der er tale om en skade, og hvor alvorlig den er.',
-}
 
 /**
  * Rapporten som en side, der er lavet til at blive udskrevet eller gemt som PDF (A4).
@@ -74,7 +69,7 @@ export function ReportPage() {
   const numbers = damageNumbers(buildings, rooms, damages)
   const main = mainBbr(buildings, bbrById) ?? c.bbr?.bygninger[0]
   const draft = c.status !== 'indberettet'
-  const photosOf = (d: Damage) => photos.filter((p) => p.damage_id === d.id).sort((a, b) => a.sort - b.sort)
+  const photosOf = (d: Damage) => sortBySlags(photos.filter((p) => p.damage_id === d.id).sort((a, b) => a.sort - b.sort))
   const loading = photos.length > 0 && photos.some((p) => photoUrls[p.id] === undefined)
   const count = (v: Vurdering) => damages.filter((d) => d.vurdering === v).length
   const tilstand = c.report_type === 'tilstandsrapport'
@@ -432,7 +427,15 @@ function DamageTable({
                   <div className="r-photos">
                     {ph.map((p) => (
                       <figure key={p.id}>
-                        {photoUrls[p.id] ? <img src={photoUrls[p.id]!} alt={p.tekst ?? ''} /> : <div className="r-photo-missing">Foto ikke hentet</div>}
+                        {photoUrls[p.id] ? (
+                          p.slags === 'oversigt' && p.markering ? (
+                            <MarkedImage src={photoUrls[p.id]!} alt={p.tekst ?? ''} markering={p.markering} className="r-mk" />
+                          ) : (
+                            <img src={photoUrls[p.id]!} alt={p.tekst ?? ''} />
+                          )
+                        ) : (
+                          <div className="r-photo-missing">Foto ikke hentet</div>
+                        )}
                         {p.tekst && <figcaption>{p.tekst}</figcaption>}
                       </figure>
                     ))}
@@ -454,31 +457,6 @@ function mainBbr(buildings: CaseBuilding[], byId: Map<string, BbrBygning>) {
     if (r) return r
   }
   return undefined
-}
-
-/** Henter alle fotos som lokale adresser. undefined = henter, null = kunne ikke hentes. */
-function usePhotoUrls(photos: DamagePhoto[] | undefined) {
-  const [urls, setUrls] = useState<Record<string, string | null>>({})
-  const key = (photos ?? []).map((p) => p.id).join(',')
-  useEffect(() => {
-    let alive = true
-    const made: string[] = []
-    setUrls({})
-    for (const p of photos ?? []) {
-      void loadPhoto(p.id, p.storage_path).then((blob) => {
-        if (!alive) return
-        const u = blob ? URL.createObjectURL(blob) : null
-        if (u) made.push(u)
-        setUrls((prev) => ({ ...prev, [p.id]: u }))
-      })
-    }
-    return () => {
-      alive = false
-      made.forEach((u) => URL.revokeObjectURL(u))
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
-  return urls
 }
 
 function SaelgerSection({ c }: { c: { saelger?: import('../lib/types').SaelgerData | null; owner_name: string | null } }) {
