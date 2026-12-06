@@ -12,17 +12,20 @@ import './styles.css'
 // kun henter den lille rapportside og ikke login, lokal database og synk.
 const AppRoot = lazy(() => import('./AppRoot'))
 const PublicReport = lazy(() => import('./visuel/PublicReport').then((m) => ({ default: m.PublicReport })))
+const PublicSaelger = lazy(() => import('./saelger/PublicSaelger').then((m) => ({ default: m.PublicSaelger })))
 const kode = /^\/r\/([A-Za-z0-9_-]+)\/?$/.exec(window.location.pathname)?.[1]
+// Sælgers link til at udfylde sælgeroplysningerne (/s/<kode>), også uden login.
+const saelgerKode = /^\/s\/([A-Za-z0-9_-]+)\/?$/.exec(window.location.pathname)?.[1]
 
 // Uden fast lager kan browseren slette offline-data, der ikke er sendt endnu. Køberens rapport har ingen offline-data.
-if (!kode) void requestPersistentStorage()
+if (!kode && !saelgerKode) void requestPersistentStorage()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {!isConfigured ? (
       <SetupPage />
     ) : (
-      <Suspense fallback={<div className="center muted">Indlæser…</div>}>{kode ? <PublicReport kode={kode} /> : <AppRoot />}</Suspense>
+      <Suspense fallback={<div className="center muted">Indlæser…</div>}>{kode ? <PublicReport kode={kode} /> : saelgerKode ? <PublicSaelger kode={saelgerKode} /> : <AppRoot />}</Suspense>
     )}
   </StrictMode>,
 )

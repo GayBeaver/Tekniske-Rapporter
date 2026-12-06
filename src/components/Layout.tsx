@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../lib/db'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useAuth } from '../auth/AuthProvider'
 import { subscribeSync, type SyncState } from '../lib/sync'
@@ -7,6 +9,14 @@ import { subscribeSync, type SyncState } from '../lib/sync'
 export function Layout({ children }: { children: ReactNode }) {
   const { companies, activeCompany, setActiveCompany, profile } = useAuth()
   const online = useOnline()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  // Inde på en sag er der kun en tilbage-knap, så man ikke kommer til at trykke sig ud af sagen.
+  const caseId = /^\/sager\/([^/]+)/.exec(pathname)?.[1]
+  const caseTitle = useLiveQuery(
+    async () => (caseId && caseId !== 'ny' ? ((await db.cases.get(caseId))?.address_text ?? '') : ''),
+    [caseId],
+  )
   const [sync, setSync] = useState<SyncState | null>(null)
   useEffect(() => {
     const unsub = subscribeSync(setSync)
@@ -37,6 +47,18 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="app">
+      {caseId ? (
+        <header className="topbar case-topbar">
+          <button type="button" className="btn back-btn" onClick={() => navigate(backPath(pathname))}>
+            <span aria-hidden="true">‹</span> Tilbage
+          </button>
+          <span className="case-topbar-title">{caseId === 'ny' ? 'Ny sag' : caseTitle || 'Sag'}</span>
+          <span className="spacer" />
+          <span className={`sync-pill ${syncClass}`} title={sync?.error ?? undefined}>
+            {syncText}
+          </span>
+        </header>
+      ) : (
       <header className="topbar">
         <NavLink to="/" className="brand">
           <img src="/icon.svg" alt="" />
@@ -72,6 +94,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </NavLink>
         </nav>
       </header>
+      )}
       {needRefresh && (
         <div className="banner">
           Der er en ny version af appen.{' '}
@@ -83,6 +106,14 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="main">{children}</main>
     </div>
   )
+}
+
+/** Ét trin op: fra en skade til skadelisten, fra et trin på sagen til sagen, og fra sagen til sagslisten. */
+export function backPath(pathname: string) {
+  const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean) // ['sager', id, trin, underside]
+  if (parts.length >= 4) return `/sager/${parts[1]}/${parts[2]}`
+  if (parts.length === 3) return `/sager/${parts[1]}`
+  return '/'
 }
 
 function useOnline() {

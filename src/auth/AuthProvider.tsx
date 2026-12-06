@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { db, getMeta, setMeta, wipeLocalData } from '../lib/db'
 import { setSyncCompany } from '../lib/sync'
@@ -31,6 +32,7 @@ export function useAuth() {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [session, setSession] = useState<Session | null>(null)
   const [needsMfa, setNeedsMfa] = useState(false)
@@ -158,9 +160,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         await supabase.auth.signOut({ scope: 'local' })
         await wipeLocalData()
+        // Næste login starter på sagslisten.
+        navigate('/', { replace: true })
       },
     }
-  }, [loading, session, needsMfa, loadError, profile, memberships, companies, activeId, checkMfa, loadUserData])
+  }, [loading, session, needsMfa, loadError, profile, memberships, companies, activeId, checkMfa, loadUserData, navigate])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
