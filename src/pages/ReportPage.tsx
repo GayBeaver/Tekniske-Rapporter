@@ -83,8 +83,9 @@ export function ReportPage() {
   const fod = [REPORT_LABEL[c.report_type], c.address_text, c.lobenummer].filter(Boolean).join(' · ').replace(/["\\]/g, '')
 
   return (
-    <div className="report-wrap">
+    <>
       <CaseSteps caseId={c.id} current="rapport" />
+    <div className="report-wrap">
       <div className="report-toolbar no-print">
         <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}`)}>
           Tilbage til sagen
@@ -327,6 +328,7 @@ export function ReportPage() {
         </footer>
       </article>
     </div>
+    </>
   )
 }
 

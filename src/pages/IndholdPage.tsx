@@ -64,8 +64,9 @@ export function IndholdPage() {
   const bbrBygninger = c.bbr?.bygninger ?? []
 
   return (
-    <div className="case-form indhold">
+    <>
       <CaseSteps caseId={c.id} current="indhold" beforeNavigate={auto.flush} />
+    <div className="case-form indhold">
       <div className="page-head">
         <div>
           <h1>Bemærkninger, materialer og tag</h1>
@@ -124,6 +125,7 @@ export function IndholdPage() {
         </div>
       )}
     </div>
+    </>
   )
 }
 

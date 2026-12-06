@@ -38,8 +38,9 @@ export function SaelgerPage() {
   const elaborate = (qid: string, v: string) => update({ uddyb: { ...s.uddyb, [qid]: v } })
 
   return (
-    <div className="case-form saelger">
+    <>
       <CaseSteps caseId={c.id} current="saelger" beforeNavigate={auto.flush} />
+    <div className="case-form saelger">
       <div className="page-head">
         <div>
           <h1>Sælgeroplysninger</h1>
@@ -108,6 +109,7 @@ export function SaelgerPage() {
         </div>
       )}
     </div>
+    </>
   )
 }
 
