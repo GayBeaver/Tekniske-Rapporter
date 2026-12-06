@@ -211,16 +211,21 @@ export function importRows(rows: string[][]): ImportResult {
 
 
 /**
- * Forslag til en skade: egne tekster først, så standardtekster.
- * Uden søgning vises kategoriens tekster, mest brugte først. Med søgning søges i alle kategorier,
- * men kategoriens egne tekster står øverst.
+ * Forslag til en skade: egne tekster først, så standardtekster, mest brugte først.
+ * Kun den valgte bygningsdels/rums tekster vises (`here`). Med søgning vises træf fra andre
+ * kategorier for sig (`other`), så de ikke blandes med de relevante.
+ * Er der ikke valgt sted endnu, søges i hele biblioteket.
  */
-export function suggest(all: LibraryText[], kategori: string, placering: Placering, query: string, limit = 40) {
+export function suggest(all: LibraryText[], kategori: string, placering: Placering | null, query: string, limit = 40) {
   const words = norm(query).split(' ').filter(Boolean)
-  const rank = (t: LibraryText) => (t.kilde === 'standard' ? 0 : 1000) + (t.kategori === kategori ? 500 : 0) + t.brugt
-  return all
-    .filter((t) => t.placering === placering)
-    .filter((t) => (words.length ? words.every((w) => norm(`${t.skade} ${t.risiko ?? ''}`).includes(w)) : t.kategori === kategori))
-    .sort((a, b) => rank(b) - rank(a))
-    .slice(0, limit)
+  const rank = (t: LibraryText) => (t.kilde === 'standard' ? 0 : 1000) + t.brugt
+  const match = (t: LibraryText) => words.every((w) => norm(`${t.skade} ${t.risiko ?? ''} ${t.bemaerkning ?? ''}`).includes(w))
+  const byRank = (a: LibraryText, b: LibraryText) => rank(b) - rank(a)
+  if (!kategori || !placering) {
+    return { here: words.length ? all.filter(match).sort(byRank).slice(0, limit) : [], other: [] as LibraryText[] }
+  }
+  const mine = all.filter((t) => t.placering === placering && t.kategori === kategori)
+  const here = mine.filter(match).sort(byRank).slice(0, limit)
+  const other = words.length ? all.filter((t) => !(t.placering === placering && t.kategori === kategori) && match(t)).sort(byRank).slice(0, limit) : []
+  return { here, other }
 }
