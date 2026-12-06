@@ -46,6 +46,7 @@ export function DamagesPage() {
     return { c: c ?? null, buildings: sortedBuildings(buildings), rooms: sortedRooms(rooms), damages, photoCount }
   }, [caseId])
   const [selected, setSelected] = useState<string | null>(null)
+  const [addingRoom, setAddingRoom] = useState(false)
 
   if (data === undefined) return <p className="muted">Indlæser…</p>
   if (!data?.c) return <p>Sagen findes ikke. Den skal gemmes, før der kan registreres skader.</p>
@@ -78,25 +79,38 @@ export function DamagesPage() {
             {c.address_text || 'Sag uden adresse'}
           </p>
         </div>
+        {damages.length > 0 && (
+          <div className="v-summary">
+            {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
+              <span key={v} className={`v-badge v-${v}`}>
+                {VURDERING_LABEL[v]}: {count(v)}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
       {locked && <p className="notice">Sagen er indberettet. Skaderne kan ses, men ikke rettes.</p>}
 
-      {damages.length > 0 && (
-        <div className="v-summary">
-          {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
-            <span key={v} className={`v-badge v-${v}`}>
-              {VURDERING_LABEL[v]}: {count(v)}
-            </span>
-          ))}
-        </div>
-      )}
-
-      <BuildingBar c={c} buildings={buildings} current={building} onSelect={setSelected} locked={locked} />
+      {/* Bygninger og "opret" ligger fast øverst, så man ikke skal scrolle op efter dem */}
+      <div className="dmg-toolbar">
+        <BuildingBar c={c} buildings={buildings} current={building} onSelect={setSelected} locked={locked} />
+        {building && <BuildingHeader b={building} locked={locked} damageCount={damages.filter((d) => d.building_id === building.id).length} />}
+        <span className="spacer" />
+        {building && !locked && (
+          <div className="row-gap dmg-create">
+            <button type="button" className={`btn big ${addingRoom ? 'on' : ''}`} onClick={() => setAddingRoom((x) => !x)} aria-expanded={addingRoom}>
+              + Rum
+            </button>
+            <Link to={`/sager/${c.id}/skader/ny?bygning=${building.id}`} className="btn big primary">
+              + Ny skade
+            </Link>
+          </div>
+        )}
+        {building && !locked && addingRoom && <AddRoom c={c} building={building} rooms={rooms} onDone={() => setAddingRoom(false)} />}
+      </div>
 
       {building && (
         <>
-          <BuildingHeader b={building} locked={locked} damageCount={damages.filter((d) => d.building_id === building.id).length} />
-
           <div className="dmg-cols">
             <section className="card">
               <h2>Uden på {building.navn.toLowerCase() || 'bygningen'}</h2>
@@ -115,6 +129,9 @@ export function DamagesPage() {
 
             <section className="card">
               <h2>Inde i {building.navn.toLowerCase() || 'bygningen'}</h2>
+              {rooms.filter((r) => r.building_id === building.id).length === 0 && (
+                <p className="muted small dmg-none">Ingen rum endnu. Tryk + Ny skade og vælg + Nyt rum, så oprettes rummet sammen med skaden.</p>
+              )}
               {rooms
                 .filter((r) => r.building_id === building.id)
                 .map((r) => (
@@ -130,7 +147,6 @@ export function DamagesPage() {
                     newUrl={locked ? null : newDamageUrl(building, `rum=${r.id}`)}
                   />
                 ))}
-              {!locked && <AddRoom c={c} building={building} rooms={rooms} />}
             </section>
           </div>
         </>
@@ -293,7 +309,7 @@ function BuildingHeader({ b, locked, damageCount }: { b: CaseBuilding; locked: b
   }
   return (
     <form
-      className="row-gap building-actions"
+      className="row-gap building-actions editing"
       onSubmit={(e) => {
         e.preventDefault()
         void saveBuilding({ ...b, navn: navn.trim(), litra: litra.trim() || null }).then(() => setEdit(false))
@@ -334,9 +350,10 @@ function Group({
 }) {
   const sorted = [...damages].sort((a, b) => (numbers.get(a.id) ?? 0) - (numbers.get(b.id) ?? 0))
   return (
-    <div className="dmg-group">
+    <div className={`dmg-group ${sorted.length ? '' : 'empty'}`}>
       <div className="dmg-group-head">
         <h3>{title}</h3>
+        {sorted.length === 0 && <span className="muted small">Ingen skader</span>}
         <span className="spacer" />
         {room && !locked && <RoomMenu room={room} damageCount={damages.length} />}
         {newUrl && (
@@ -345,9 +362,7 @@ function Group({
           </Link>
         )}
       </div>
-      {sorted.length === 0 ? (
-        <p className="muted small dmg-none">Ingen skader registreret.</p>
-      ) : (
+      {sorted.length === 0 ? null : (
         <ul className="dmg-list">
           {sorted.map((d) => (
             <li key={d.id}>
@@ -406,7 +421,7 @@ function RoomMenu({ room, damageCount }: { room: CaseRoom; damageCount: number }
   )
 }
 
-function AddRoom({ c, building, rooms }: { c: Case; building: CaseBuilding; rooms: CaseRoom[] }) {
+function AddRoom({ c, building, rooms, onDone }: { c: Case; building: CaseBuilding; rooms: CaseRoom[]; onDone: () => void }) {
   const last = rooms.filter((r) => r.building_id === building.id).at(-1)
   const [etage, setEtage] = useState(last?.etage ?? 'Stueplan')
   const [navn, setNavn] = useState('')
@@ -426,6 +441,7 @@ function AddRoom({ c, building, rooms }: { c: Case; building: CaseBuilding; room
       updated_at: now,
     })
     setNavn('')
+    onDone()
   }
 
   return (
@@ -441,9 +457,12 @@ function AddRoom({ c, building, rooms }: { c: Case; building: CaseBuilding; room
           <option key={x}>{x}</option>
         ))}
       </select>
-      <input value={navn} onChange={(e) => setNavn(e.target.value)} list="rum-forslag" placeholder="Rum, fx Badeværelse mod nord" aria-label="Rum" />
-      <button className="btn" disabled={!navn.trim()}>
-        + Rum
+      <input autoFocus value={navn} onChange={(e) => setNavn(e.target.value)} list="rum-forslag" placeholder="Rum, fx Badeværelse mod nord" aria-label="Rum" />
+      <button className="btn primary" disabled={!navn.trim()}>
+        Opret rum
+      </button>
+      <button type="button" className="btn" onClick={onDone}>
+        Annuller
       </button>
     </form>
   )
