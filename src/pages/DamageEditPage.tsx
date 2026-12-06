@@ -3,13 +3,38 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
 import { db } from '../lib/db'
-import { damageNumbers, deleteDamage, deletePhoto, newId, nextSort, saveDamage, saveDamageText, savePhoto } from '../lib/damages'
+import {
+  BYGNINGSDELE,
+  damageNumbers,
+  deleteDamage,
+  deletePhoto,
+  newId,
+  nextSort,
+  saveDamage,
+  saveDamageText,
+  savePhoto,
+  saveRoom,
+  sortedBuildings,
+  sortedRooms,
+} from '../lib/damages'
 import { loadPhoto, photoPath, shrinkPhoto } from '../lib/photos'
 import { clearDraft, loadDraft, saveDraft } from '../lib/draft'
-import { canEditOwn, kategoriFor, loadSeed, ownTexts, standardTexts, suggest, visibleLibrary, type LibraryText } from '../lib/skadestekster'
+import { canEditOwn, KATEGORIER, kategoriFor, loadSeed, ownTexts, standardTexts, suggest, visibleLibrary, type LibraryText } from '../lib/skadestekster'
 import { PhraseField } from '../components/PhraseField'
+import { CameraDialog, kameraMuligt } from '../components/CameraDialog'
 import { MarkedImage, SLAGS_LABEL, type FotoSlags, type Markering } from '../visuel/Marker'
-import { BYGNINGSDEL_LABEL, VURDERING_LABEL, type Bygningsdel, type Damage, type DamagePhoto, type HiddenStandardText, type Vurdering } from '../lib/types'
+import {
+  BYGNINGSDEL_LABEL,
+  ETAGER,
+  RUM_FORSLAG,
+  VURDERING_LABEL,
+  type Bygningsdel,
+  type Damage,
+  type DamagePhoto,
+  type HiddenStandardText,
+  type Placering,
+  type Vurdering,
+} from '../lib/types'
 
 interface NewPhoto {
   id: string
@@ -25,6 +50,13 @@ type PhotoMeta = { slags?: FotoSlags | null; markering?: Markering | null }
 
 type GemTekst = 'nej' | 'mine' | 'firma' | 'opdater'
 
+/** Et rum, der oprettes direkte fra skaden. Det gemmes først sammen med skaden. */
+interface NytRum {
+  id: string
+  etage: string
+  navn: string
+}
+
 /** Ugemte ændringer på en skade. Fotoene ligger i photo_blobs, så kun deres id, tekst og type gemmes her. */
 interface DamageDraft {
   d: Damage
@@ -32,7 +64,12 @@ interface DamageDraft {
   captions: Record<string, string>
   meta: Record<string, PhotoMeta>
   gemTekst: GemTekst
+  nytRum?: NytRum | null
+  kat?: string | null
 }
+
+/** Hurtigvalg, når der oprettes et rum fra skaden. */
+const RUM_HURTIG = ['Badeværelse', 'Toilet', 'Køkken', 'Bryggers', 'Stue', 'Værelse', 'Gang', 'Entré', 'Kælder', 'Tagrum']
 
 /** Ny side for hver skade, også ved "Gem og ny skade", så formularen starter forfra. */
 export function DamageEditPage() {
@@ -66,7 +103,7 @@ function DamageEdit() {
       db.hidden_standard_texts.where('company_id').equals(cid).toArray(),
       db.phrase_texts.where('company_id').equals(cid).toArray(),
     ])
-    return { c, buildings, rooms, damages, texts, hidden, phrases }
+    return { c, buildings: sortedBuildings(buildings), rooms: sortedRooms(rooms), damages, texts, hidden, phrases }
   }, [caseId])
   const photos = useLiveQuery(
     () => (damageId && !isNew ? db.damage_photos.where('damage_id').equals(damageId).sortBy('sort') : Promise.resolve([] as DamagePhoto[])),
@@ -81,6 +118,12 @@ function DamageEdit() {
   /** Fotoet, der markeres på lige nu: id + billedadresse */
   const [marking, setMarking] = useState<{ id: string; url: string; markering: Markering | null } | null>(null)
   const [gemTekst, setGemTekst] = useState<GemTekst>('nej')
+  const [nytRum, setNytRum] = useState<NytRum | null>(null)
+  /** Valgt kategori for skadeteksterne, hvis den ikke skal gættes ud fra rummets navn */
+  const [kat, setKat] = useState<string | null>(null)
+  const [camera, setCamera] = useState(false)
+  /** Fotos taget i kameraet denne gang, så der kan markeres på oversigtsfotoet bagefter */
+  const shots = useRef<NewPhoto[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // dirty: der er ændringer, som ikke er gemt på skaden endnu (de ligger i kladden imens)
@@ -109,6 +152,8 @@ function DamageEdit() {
         setCaptions(draft.captions)
         setMeta(draft.meta ?? {})
         setGemTekst(draft.gemTekst)
+        setNytRum(draft.nytRum ?? null)
+        setKat(draft.kat ?? null)
         setDirty(true)
         setRestored(true)
         return
@@ -123,18 +168,19 @@ function DamageEdit() {
       const found = ctx.damages.find((x) => x.id === damageId)
       return found ? setD(found) : setMissing(true)
     }
-    const building = ctx.buildings.find((b) => b.id === params.get('bygning'))
+    // Stedet kan være givet med fra skadeoversigten. Ellers vælges det øverst på skaden.
+    const building = ctx.buildings.find((b) => b.id === params.get('bygning')) ?? ctx.buildings[0]
+    if (!building) return setMissing(true)
     const room = ctx.rooms.find((r) => r.id === params.get('rum'))
     const del = params.get('del') as Bygningsdel | null
-    if (!building || (!room && !del)) return setMissing(true)
     const now = new Date().toISOString()
     setD({
       id: newId(),
       case_id: ctx.c.id,
       company_id: ctx.c.company_id,
-      building_id: building.id,
+      building_id: room?.building_id ?? building.id,
       placering: room ? 'indvendig' : 'udvendig',
-      bygningsdel: room ? null : del,
+      bygningsdel: room ? null : del && BYGNINGSDELE.includes(del) ? del : null,
       room_id: room?.id ?? null,
       vurdering: 'alvorlig',
       skade: '',
@@ -160,24 +206,28 @@ function DamageEdit() {
       captions,
       meta,
       gemTekst,
+      nytRum,
+      kat,
     }
     void saveDraft(draftKey, draft)
-  }, [dirty, d, newPhotos, captions, meta, gemTekst, draftKey])
+  }, [dirty, d, newPhotos, captions, meta, gemTekst, nytRum, kat, draftKey])
 
-  if (missing) return <p>Skaden findes ikke, eller den er slettet.</p>
+  if (missing) return <p>Skaden findes ikke, eller den er slettet. Er der ingen bygninger på sagen, så tilføj dem under Skader først.</p>
   if (!ctx || !d || !ctx.c) return <p className="muted">Indlæser…</p>
 
   const c = ctx.c
   const locked = c.status === 'indberettet'
   const building = ctx.buildings.find((b) => b.id === d.building_id)
-  const room = ctx.rooms.find((r) => r.id === d.room_id)
+  const room = ctx.rooms.find((r) => r.id === d.room_id) ?? (nytRum && nytRum.id === d.room_id ? nytRum : undefined)
+  const hasSted = d.placering === 'udvendig' ? Boolean(d.bygningsdel) : Boolean(room && (room !== nytRum || nytRum.navn.trim()))
   const where = [
     building ? `${building.litra ? building.litra + '. ' : ''}${building.navn}` : '',
     d.placering === 'udvendig' ? (d.bygningsdel ? BYGNINGSDEL_LABEL[d.bygningsdel] : '') : [room?.etage, room?.navn].filter(Boolean).join(' – '),
   ]
     .filter(Boolean)
     .join(' · ')
-  const kategori = kategoriFor(d.placering, d.bygningsdel, room?.etage, room?.navn)
+  const gaettet = d.placering === 'udvendig' ? (d.bygningsdel ? kategoriFor('udvendig', d.bygningsdel) : '') : room ? kategoriFor('indvendig', null, room.etage, room.navn) : ''
+  const kategori = d.placering === 'indvendig' && room && kat ? kat : gaettet
   const nr = isNew ? null : damageNumbers(ctx.buildings, ctx.rooms, ctx.damages).get(d.id)
   const set = <K extends keyof Damage>(k: K, v: Damage[K]) => {
     setD({ ...d, [k]: v })
@@ -186,7 +236,39 @@ function DamageEdit() {
   // Er skaden startet fra en egen tekst, som brugeren må rette, kan den tekst opdateres herfra.
   const ownSource = ctx.texts.find((t) => t.id === d.skadestekst_id && canEditOwn(t, userId, role))
   const back = () => navigate(`/sager/${c.id}/skader`)
-  const sameSpotUrl = `/sager/${c.id}/skader/ny?bygning=${d.building_id}&${d.room_id ? `rum=${d.room_id}` : `del=${d.bygningsdel}`}`
+
+  // ---- Sted: bygning, bygningsdel eller rum ----
+  const buildingRooms = ctx.rooms.filter((r) => r.building_id === d.building_id)
+  function chooseBuilding(id: string) {
+    setNytRum(null)
+    setKat(null)
+    // Rummet hører til den gamle bygning; bygningsdelen kan godt blive stående.
+    setD({ ...d!, building_id: id, room_id: null, placering: d!.placering === 'indvendig' ? 'indvendig' : 'udvendig' })
+    setDirty(true)
+  }
+  function chooseDel(del: Bygningsdel) {
+    setNytRum(null)
+    setKat(null)
+    setD({ ...d!, placering: 'udvendig', bygningsdel: del, room_id: null })
+    setDirty(true)
+  }
+  function chooseRoom(id: string) {
+    setNytRum(null)
+    setKat(null)
+    setD({ ...d!, placering: 'indvendig', bygningsdel: null, room_id: id })
+    setDirty(true)
+  }
+  function startNytRum() {
+    const r: NytRum = { id: newId(), etage: buildingRooms.at(-1)?.etage ?? 'Stueplan', navn: '' }
+    setNytRum(r)
+    setKat(null)
+    setD({ ...d!, placering: 'indvendig', bygningsdel: null, room_id: r.id })
+    setDirty(true)
+  }
+  function editNytRum(p: Partial<NytRum>) {
+    setNytRum((r) => r && { ...r, ...p })
+    setDirty(true)
+  }
 
   /** Annuller: kassér kladden og de fotos, der ikke er gemt på skaden. */
   async function cancel() {
@@ -210,10 +292,10 @@ function DamageEdit() {
     )
   }
 
-  async function addFiles(files: FileList | null, slags: FotoSlags | null) {
-    if (!files?.length) return
+  async function addBlobs(files: Blob[], slags: FotoSlags | null, askMark = true) {
+    if (!files.length) return []
     const added: NewPhoto[] = []
-    for (const f of Array.from(files)) {
+    for (const f of files) {
       const blob = await shrinkPhoto(f)
       const url = URL.createObjectURL(blob)
       urls.current.push(url)
@@ -225,7 +307,20 @@ function DamageEdit() {
     setNewPhotos((p) => [...p, ...added])
     setDirty(true)
     // Et nyt oversigtsfoto: bed straks om at markere skaden.
-    if (slags === 'oversigt' && added.length === 1) setMarking({ id: added[0].id, url: added[0].url, markering: null })
+    if (askMark && slags === 'oversigt' && added.length === 1) setMarking({ id: added[0].id, url: added[0].url, markering: null })
+    return added
+  }
+  const addFiles = (files: FileList | null, slags: FotoSlags | null) => addBlobs(Array.from(files ?? []), slags)
+
+  function openCamera() {
+    shots.current = []
+    setCamera(true)
+  }
+  function closeCamera() {
+    setCamera(false)
+    // Markér skaden på det første oversigtsfoto, der blev taget.
+    const o = shots.current.find((p) => p.slags === 'oversigt')
+    if (o) setMarking({ id: o.id, url: o.url, markering: null })
   }
 
   const slagsOf = (p: DamagePhoto): FotoSlags | null => (meta[p.id]?.slags !== undefined ? (meta[p.id].slags ?? null) : (p.slags ?? null))
@@ -245,6 +340,11 @@ function DamageEdit() {
   async function submit(e: FormEvent, next = false) {
     e.preventDefault()
     if (!d) return
+    if (!hasSted) {
+      setError(nytRum ? 'Skriv rummets navn, fx Badeværelse.' : 'Vælg øverst, hvor skaden er: en bygningsdel udvendigt eller et rum.')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
     if (!d.skade.trim()) {
       setError('Skriv en skadetekst, eller vælg en fra biblioteket.')
       return
@@ -253,6 +353,21 @@ function DamageEdit() {
     setError(null)
     try {
       const clean = (s: string | null) => (s?.trim() ? s.trim() : null)
+      // Et nyt rum oprettes først, så skaden har noget at høre til.
+      if (nytRum && d.room_id === nytRum.id && !ctx!.rooms.some((r) => r.id === nytRum.id)) {
+        const now = new Date().toISOString()
+        await saveRoom({
+          id: nytRum.id,
+          case_id: c.id,
+          company_id: c.company_id,
+          building_id: d.building_id,
+          etage: nytRum.etage,
+          navn: nytRum.navn.trim(),
+          sort: nextSort(ctx!.rooms),
+          created_at: now,
+          updated_at: now,
+        })
+      }
       const saved = await saveDamage({ ...d, skade: d.skade.trim(), risiko: clean(d.risiko), bemaerkning: clean(d.bemaerkning) })
 
       // Ændrede billedtekster på eksisterende fotos
@@ -311,7 +426,8 @@ function DamageEdit() {
       }
       setDirty(false)
       await clearDraft(draftKey)
-      if (next) navigate(sameSpotUrl, { state: { saved: true } })
+      const sameSpot = `/sager/${c.id}/skader/ny?bygning=${saved.building_id}&${saved.room_id ? `rum=${saved.room_id}` : `del=${saved.bygningsdel}`}`
+      if (next) navigate(sameSpot, { state: { saved: true } })
       else back()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -327,13 +443,20 @@ function DamageEdit() {
     back()
   }
 
+  const gemValg: [GemTekst, string][] = [
+    ['nej', 'Nej'],
+    ['mine', 'Mit bibliotek'],
+    ['firma', 'Firmaets'],
+    ...(ownSource ? ([['opdater', 'Opdatér valgte']] as [GemTekst, string][]) : []),
+  ]
+
   return (
     <form onSubmit={(e) => void submit(e)} className="case-form wide damage-form">
-      <div className="page-head">
+      <div className="page-head damage-head">
         <div>
           <h1>{isNew ? 'Ny skade' : `Skade nr. ${nr ?? ''}`}</h1>
           <p className="muted small" style={{ margin: 0 }}>
-            {where}
+            {where || 'Vælg hvor skaden er'}
           </p>
         </div>
         <div className="row-gap">
@@ -361,134 +484,219 @@ function DamageEdit() {
       )}
 
       <div className="damage-cols">
-        <section className="card damage-side">
-          <div className="card-head">
-            <h2>Fotos</h2>
-            {!locked && (
-              <div className="row-gap">
-                <label className="btn big primary file-btn">
-                  Oversigtsfoto
-                  <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, 'oversigt').then(() => (e.target.value = ''))} />
-                </label>
-                <label className="btn big primary file-btn">
-                  Nærfoto
-                  <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, 'naer').then(() => (e.target.value = ''))} />
-                </label>
-                <label className="btn big file-btn">
-                  Vælg billeder
-                  <input type="file" accept="image/*" multiple onChange={(e) => void addFiles(e.target.files, null).then(() => (e.target.value = ''))} />
-                </label>
+        <div className="damage-main">
+          <section className={`card sted ${hasSted ? '' : 'sted-missing'}`}>
+            <div className="sted-head">
+              <h2>Hvor er skaden?</h2>
+              {ctx.buildings.length > 1 && (
+                <div className="segmented sted-buildings" role="radiogroup" aria-label="Bygning">
+                  {ctx.buildings.map((b) => (
+                    <button type="button" key={b.id} role="radio" aria-checked={b.id === d.building_id} className={b.id === d.building_id ? 'on' : ''} disabled={locked} onClick={() => chooseBuilding(b.id)}>
+                      {b.litra ? `${b.litra}. ` : ''}
+                      {b.navn || 'Bygning'}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="sted-row">
+              <span className="sted-label">Udvendigt</span>
+              <div className="chips" role="radiogroup" aria-label="Bygningsdel udvendigt">
+                {BYGNINGSDELE.map((del) => {
+                  const on = d.placering === 'udvendig' && d.bygningsdel === del
+                  return (
+                    <button type="button" key={del} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={locked} onClick={() => chooseDel(del)}>
+                      {BYGNINGSDEL_LABEL[del]}
+                    </button>
+                  )
+                })}
               </div>
-            )}
-          </div>
-          {!locked && (!alleSlags.includes('oversigt') || !alleSlags.includes('naer')) && (
-            <p className="muted small">
-              Tag et <strong>oversigtsfoto</strong> langt fra og markér skaden på det, og et <strong>nærfoto</strong> af selve skaden. Så kan køberen se, hvor skaden sidder, og zoome ind.
-            </p>
-          )}
-          {(photos?.length ?? 0) + newPhotos.length === 0 && <p className="muted">Ingen fotos endnu.</p>}
-          <ul className="photo-grid">
-            {(photos ?? []).map((p) => (
-              <li key={p.id}>
-                <StoredPhoto photo={p} markering={slagsOf(p) === 'oversigt' ? markOf(p) : null} onMark={!locked && slagsOf(p) === 'oversigt' ? (url) => setMarking({ id: p.id, url, markering: markOf(p) ?? null }) : undefined} />
-                <SlagsPicker value={slagsOf(p)} disabled={locked} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
-                <input
-                  value={captions[p.id] ?? p.tekst ?? ''}
-                  onChange={(e) => {
-                    setCaptions({ ...captions, [p.id]: e.target.value })
-                    setDirty(true)
-                  }}
-                  placeholder="Billedtekst"
-                  disabled={locked}
-                  aria-label="Billedtekst"
-                />
+            </div>
+            <div className="sted-row">
+              <span className="sted-label">Indvendigt</span>
+              <div className="chips" role="radiogroup" aria-label="Rum">
+                {buildingRooms.map((r) => {
+                  const on = d.room_id === r.id
+                  return (
+                    <button type="button" key={r.id} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={locked} onClick={() => chooseRoom(r.id)}>
+                      {[r.etage, r.navn].filter(Boolean).join(' – ')}
+                    </button>
+                  )
+                })}
                 {!locked && (
-                  <button type="button" className="photo-del" aria-label="Slet foto" onClick={() => window.confirm('Slet fotoet?') && void deletePhoto(p)}>
-                    ×
+                  <button type="button" className={`chip add ${nytRum && d.room_id === nytRum.id ? 'on' : ''}`} onClick={() => (nytRum && d.room_id === nytRum.id ? undefined : startNytRum())}>
+                    + Nyt rum
                   </button>
                 )}
-              </li>
-            ))}
-            {newPhotos.map((p) => (
-              <li key={p.id}>
-                <button type="button" className="photo-markbtn" disabled={p.slags !== 'oversigt'} onClick={() => setMarking({ id: p.id, url: p.url, markering: p.markering })}>
-                  <MarkedImage src={p.url} markering={p.slags === 'oversigt' ? p.markering : null} />
-                  {p.slags === 'oversigt' && <span className="photo-markhint">{p.markering ? 'Flyt markering' : 'Markér skaden'}</span>}
-                </button>
-                <SlagsPicker value={p.slags} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
-                <input
-                  value={p.tekst}
-                  onChange={(e) => {
-                    setNewPhotos((all) => all.map((x) => (x.id === p.id ? { ...x, tekst: e.target.value } : x)))
-                    setDirty(true)
-                  }}
-                  placeholder="Billedtekst"
-                  aria-label="Billedtekst"
-                />
-                <button type="button" className="photo-del" aria-label="Fjern foto" onClick={() => removeNewPhoto(p.id)}>
-                  ×
-                </button>
-                <span className="photo-new">Gemmes med skaden</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <div className="damage-main">
-
-          <section className="card">
-            <h2>Vurdering</h2>
-            <div className="v-picker" role="radiogroup" aria-label="Vurdering">
-              {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
-                <button
-                  type="button"
-                  key={v}
-                  role="radio"
-                  aria-checked={d.vurdering === v}
-                  className={`v-option v-${v} ${d.vurdering === v ? 'on' : ''}`}
-                  onClick={() => set('vurdering', v)}
-                  disabled={locked}
-                >
-                  {VURDERING_LABEL[v]}
-                </button>
-              ))}
+              </div>
             </div>
+            {nytRum && d.room_id === nytRum.id && (
+              <div className="nyt-rum">
+                <div className="row-gap">
+                  <select value={nytRum.etage} onChange={(e) => editNytRum({ etage: e.target.value })} aria-label="Etage">
+                    {ETAGER.map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                  <input autoFocus value={nytRum.navn} onChange={(e) => editNytRum({ navn: e.target.value })} list="rum-forslag-skade" placeholder="Rummets navn, fx Badeværelse mod nord" aria-label="Rummets navn" />
+                  <datalist id="rum-forslag-skade">
+                    {RUM_FORSLAG.map((n) => (
+                      <option key={n} value={n} />
+                    ))}
+                  </datalist>
+                </div>
+                <div className="chips small">
+                  {RUM_HURTIG.map((n) => (
+                    <button type="button" key={n} className={`chip ${nytRum.navn === n ? 'on' : ''}`} onClick={() => editNytRum({ navn: n })}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                <p className="muted small" style={{ margin: 0 }}>
+                  Rummet oprettes, når skaden gemmes.
+                </p>
+              </div>
+            )}
           </section>
 
           <section className="card damage-texts">
+            <div>
+              <span className="field-label">Vurdering</span>
+              <div className="v-picker" role="radiogroup" aria-label="Vurdering">
+                {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
+                  <button
+                    type="button"
+                    key={v}
+                    role="radio"
+                    aria-checked={d.vurdering === v}
+                    className={`v-option v-${v} ${d.vurdering === v ? 'on' : ''}`}
+                    onClick={() => set('vurdering', v)}
+                    disabled={locked}
+                  >
+                    {VURDERING_LABEL[v]}
+                  </button>
+                ))}
+              </div>
+            </div>
             <label>
               Skade
               <textarea rows={3} value={d.skade} onChange={(e) => set('skade', e.target.value)} disabled={locked} placeholder="Beskriv skaden, eller vælg en tekst nedenfor" />
             </label>
-            {!locked && <Library kategori={kategori} placering={d.placering} own={ownTexts(ctx.texts, userId)} hidden={ctx.hidden} onPick={pick} />}
-            <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risiko" own={ctx.phrases} disabled={locked} />
-            <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkning" own={ctx.phrases} disabled={locked} />
             {!locked && (
-              <label className="gem-tekst">
-                Gem teksten i biblioteket
-                <select value={gemTekst} onChange={(e) => {
-                    setGemTekst(e.target.value as GemTekst)
-                    setDirty(true)
-                  }}>
-                  <option value="nej">Nej</option>
-                  <option value="mine">Ja, i mit bibliotek</option>
-                  <option value="firma">Ja, i firmaets bibliotek</option>
-                  {ownSource && <option value="opdater">Ja, opdatér den valgte tekst</option>}
-                </select>
-              </label>
+              <Library
+                kategori={hasSted ? kategori : ''}
+                placering={hasSted ? d.placering : null}
+                kategoriValg={d.placering === 'indvendig' && hasSted ? { value: kategori, gaettet, onChange: (k) => (setKat(k === gaettet ? null : k), setDirty(true)) } : null}
+                own={ownTexts(ctx.texts, userId)}
+                hidden={ctx.hidden}
+                onPick={pick}
+              />
+            )}
+          </section>
+        </div>
+
+        <div className="damage-side">
+          <section className="card damage-texts">
+            <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risiko" own={ctx.phrases} kategori={kategori} disabled={locked} />
+            <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkning" own={ctx.phrases} kategori={kategori} disabled={locked} />
+            {!locked && (
+              <div className="gem-tekst">
+                <span className="field-label">Gem teksten i biblioteket</span>
+                <div className="segmented small" role="radiogroup" aria-label="Gem teksten i biblioteket">
+                  {gemValg.map(([v, l]) => (
+                    <button
+                      type="button"
+                      key={v}
+                      role="radio"
+                      aria-checked={gemTekst === v}
+                      className={gemTekst === v ? 'on' : ''}
+                      onClick={() => {
+                        setGemTekst(v)
+                        setDirty(true)
+                      }}
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
           </section>
 
-          {marking && (
-            <MarkDialog
-              url={marking.url}
-              markering={marking.markering}
-              onCancel={() => setMarking(null)}
-              onSave={(m) => {
-                setPhotoMeta(marking.id, { markering: m })
-                setMarking(null)
-              }}
-            />
-          )}
+          <section className="card damage-photos">
+            <div className="card-head">
+              <h2>Fotos</h2>
+              {!locked && (
+                <div className="row-gap">
+                  {kameraMuligt() ? (
+                    <button type="button" className="btn big primary" onClick={openCamera}>
+                      📷 Tag fotos
+                    </button>
+                  ) : (
+                    <label className="btn big primary file-btn">
+                      📷 Tag foto
+                      <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, alleSlags.includes('oversigt') ? 'naer' : 'oversigt').then(() => (e.target.value = ''))} />
+                    </label>
+                  )}
+                  <label className="btn big file-btn">
+                    Vælg billeder
+                    <input type="file" accept="image/*" multiple onChange={(e) => void addFiles(e.target.files, null).then(() => (e.target.value = ''))} />
+                  </label>
+                </div>
+              )}
+            </div>
+            {!locked && (!alleSlags.includes('oversigt') || !alleSlags.includes('naer')) && (
+              <p className="muted small">
+                Tag et <strong>oversigtsfoto</strong> langt fra og markér skaden på det, og et <strong>nærfoto</strong> af selve skaden. Så kan køberen se, hvor skaden sidder, og zoome ind.
+              </p>
+            )}
+            {(photos?.length ?? 0) + newPhotos.length === 0 && <p className="muted" style={{ margin: 0 }}>Ingen fotos endnu.</p>}
+            <ul className="photo-grid">
+              {(photos ?? []).map((p) => (
+                <li key={p.id}>
+                  <StoredPhoto photo={p} markering={slagsOf(p) === 'oversigt' ? markOf(p) : null} onMark={!locked && slagsOf(p) === 'oversigt' ? (url) => setMarking({ id: p.id, url, markering: markOf(p) ?? null }) : undefined} />
+                  <SlagsPicker value={slagsOf(p)} disabled={locked} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
+                  <input
+                    value={captions[p.id] ?? p.tekst ?? ''}
+                    onChange={(e) => {
+                      setCaptions({ ...captions, [p.id]: e.target.value })
+                      setDirty(true)
+                    }}
+                    placeholder="Billedtekst"
+                    disabled={locked}
+                    aria-label="Billedtekst"
+                  />
+                  {!locked && (
+                    <button type="button" className="photo-del" aria-label="Slet foto" onClick={() => window.confirm('Slet fotoet?') && void deletePhoto(p)}>
+                      ×
+                    </button>
+                  )}
+                </li>
+              ))}
+              {newPhotos.map((p) => (
+                <li key={p.id}>
+                  <button type="button" className="photo-markbtn" disabled={p.slags !== 'oversigt'} onClick={() => setMarking({ id: p.id, url: p.url, markering: p.markering })}>
+                    <MarkedImage src={p.url} markering={p.slags === 'oversigt' ? p.markering : null} />
+                    {p.slags === 'oversigt' && <span className="photo-markhint">{p.markering ? 'Flyt markering' : 'Markér skaden'}</span>}
+                  </button>
+                  <SlagsPicker value={p.slags} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
+                  <input
+                    value={p.tekst}
+                    onChange={(e) => {
+                      setNewPhotos((all) => all.map((x) => (x.id === p.id ? { ...x, tekst: e.target.value } : x)))
+                      setDirty(true)
+                    }}
+                    placeholder="Billedtekst"
+                    aria-label="Billedtekst"
+                  />
+                  <button type="button" className="photo-del" aria-label="Fjern foto" onClick={() => removeNewPhoto(p.id)}>
+                    ×
+                  </button>
+                  <span className="photo-new">Gemmes med skaden</span>
+                </li>
+              ))}
+            </ul>
+          </section>
 
           {!isNew && !locked && (
             <button type="button" className="btn danger" onClick={() => void onDelete()}>
@@ -497,6 +705,25 @@ function DamageEdit() {
           )}
         </div>
       </div>
+
+      {camera && (
+        <CameraDialog
+          start={alleSlags.includes('oversigt') ? 'naer' : 'oversigt'}
+          onCapture={(blob, slags) => void addBlobs([blob], slags, false).then((a) => shots.current.push(...a))}
+          onClose={closeCamera}
+        />
+      )}
+      {marking && (
+        <MarkDialog
+          url={marking.url}
+          markering={marking.markering}
+          onCancel={() => setMarking(null)}
+          onSave={(m) => {
+            setPhotoMeta(marking.id, { markering: m })
+            setMarking(null)
+          }}
+        />
+      )}
     </form>
   )
 }
@@ -504,12 +731,15 @@ function DamageEdit() {
 function Library({
   kategori,
   placering,
+  kategoriValg,
   own,
   hidden,
   onPick,
 }: {
   kategori: string
-  placering: Damage['placering']
+  placering: Placering | null
+  /** Indvendigt kan kategorien vælges, hvis rummets navn ikke siger nok (fx en gang med fugt). */
+  kategoriValg: { value: string; gaettet: string; onChange: (k: string) => void } | null
   own: LibraryText[]
   hidden: HiddenStandardText[]
   onPick: (t: LibraryText) => void
@@ -519,29 +749,48 @@ function Library({
   useEffect(() => {
     void loadSeed().then((s) => setStandard(standardTexts(s)))
   }, [])
-  const hits = useMemo(() => suggest(visibleLibrary(standard, own, hidden), kategori, placering, q), [own, standard, hidden, kategori, placering, q])
+  const { here, other } = useMemo(() => suggest(visibleLibrary(standard, own, hidden), kategori, placering, q), [own, standard, hidden, kategori, placering, q])
+  const item = (t: LibraryText, andet = false) => (
+    <li key={t.id}>
+      <button type="button" onClick={() => onPick(t)}>
+        <span className={`v-dot v-${t.vurdering}`} title={VURDERING_LABEL[t.vurdering]} />
+        <span className="library-text">{t.skade}</span>
+        {andet && <span className="library-kat">{t.kategori}</span>}
+        {t.kilde !== 'standard' && <span className="library-src">{t.kilde === 'mine' ? 'Min' : 'Firma'}</span>}
+      </button>
+    </li>
+  )
 
   return (
     <div className="library">
       <div className="library-head">
-        <strong>Skadestekster</strong>
-        <span className="muted small">
-          {q ? 'Søger i alle kategorier' : kategori} · <Link to="/skadestekster">Ret biblioteket</Link>
-        </span>
+        <strong>Skadestekster{kategori && !kategoriValg ? ` · ${kategori}` : ''}</strong>
+        {kategoriValg && (
+          <select className="library-kat-select" value={kategoriValg.value} onChange={(e) => kategoriValg.onChange(e.target.value)} aria-label="Vis skadestekster for">
+            {KATEGORIER.indvendig.map((k) => (
+              <option key={k} value={k}>
+                {k}
+                {k === kategoriValg.gaettet ? ' (ud fra rummet)' : ''}
+              </option>
+            ))}
+          </select>
+        )}
+        <span className="spacer" />
+        <Link to="/skadestekster" className="muted small">
+          Ret biblioteket
+        </Link>
       </div>
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Søg, fx revner, fliser, undertag" aria-label="Søg i skadestekster" />
-      <ul className="library-list">
-        {hits.length === 0 && <li className="muted small">Ingen tekster fundet.</li>}
-        {hits.map((t) => (
-          <li key={t.id}>
-            <button type="button" onClick={() => onPick(t)}>
-              <span className={`v-dot v-${t.vurdering}`} title={VURDERING_LABEL[t.vurdering]} />
-              <span className="library-text">{t.skade}</span>
-              {t.kilde !== 'standard' && <span className="library-src">{t.kilde === 'mine' ? 'Min' : 'Firma'}</span>}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={kategori ? `Søg i ${kategori.toLowerCase()}, fx revner` : 'Søg i alle skadestekster'} aria-label="Søg i skadestekster" />
+      {!kategori && !q ? (
+        <p className="muted small library-hint">Vælg først, hvor skaden er, så vises de skadestekster, der passer til stedet.</p>
+      ) : (
+        <ul className="library-list">
+          {here.length === 0 && <li className="muted small">{kategori ? `Ingen tekster for ${kategori.toLowerCase()}${q ? ' med den søgning' : ''}.` : 'Ingen tekster fundet.'}</li>}
+          {here.map((t) => item(t))}
+          {other.length > 0 && <li className="library-divider">Fra andre steder</li>}
+          {other.map((t) => item(t, true))}
+        </ul>
+      )}
     </div>
   )
 }
