@@ -4,7 +4,7 @@ import { db } from '../lib/db'
 import { status as saelgerStatus } from '../lib/saelger'
 import { manglerIndhold } from '../lib/rapport'
 
-export type Step = 'sag' | 'saelger' | 'skader' | 'indhold' | 'rapport'
+export type Step = 'sag' | 'saelger' | 'skader' | 'indhold' | 'rapport' | 'visuel'
 
 /**
  * Trinlinje øverst på alle sagens sider: ét tryk til hvert trin, og et flueben når trinnet er udfyldt.
@@ -39,6 +39,7 @@ export function CaseSteps({ caseId, current, beforeNavigate }: { caseId: string;
     { key: 'skader', label: 'Skader', path: '/skader', done: damages > 0, info: damages ? `${damages} registreret` : 'Ingen endnu' },
     { key: 'indhold', label: 'Bemærkninger', path: '/indhold', done: mangler.length === 0, info: mangler.length ? `${mangler.length} mangler` : 'Udfyldt' },
     { key: 'rapport', label: 'Rapport', path: '/rapport', done: false, info: c.status === 'indberettet' ? 'Indberettet' : 'Se og gem PDF' },
+    { key: 'visuel', label: 'Visuel', path: '/visuel', done: false, info: 'Link til køber' },
   ]
 
   async function go(path: string) {

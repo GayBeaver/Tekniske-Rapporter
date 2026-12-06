@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import QRCode from 'qrcode'
 import { useAuth } from '../auth/AuthProvider'
+import { CaseSteps } from '../components/CaseSteps'
 import { db } from '../lib/db'
 import { damageNumbers, sortedBuildings, sortedRooms } from '../lib/damages'
 import { formatDate } from '../lib/format'
@@ -160,6 +161,7 @@ export function VisuelPage() {
 
   return (
     <div className="visuel-page">
+      <CaseSteps caseId={c.id} current="visuel" />
       <div className="page-head">
         <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}`)}>
           Tilbage til sagen

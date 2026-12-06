@@ -89,6 +89,9 @@ export function ReportPage() {
         <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}`)}>
           Tilbage til sagen
         </button>
+        <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}/visuel`)}>
+          Visuel rapport (link)
+        </button>
         <span className="spacer" />
         {loading && <span className="muted small">Henter fotos…</span>}
         <button type="button" className="btn primary big" onClick={() => window.print()} disabled={loading}>
