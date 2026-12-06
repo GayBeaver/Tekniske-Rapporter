@@ -9,7 +9,7 @@
 
 // Versionen vises i appen, så man kan se om den nyeste udgave er lagt op i Supabase.
 // Husk at opdatere BBR_FUNKTION_VERSION i src/lib/address.ts samtidig.
-const VERSION = '5'
+const VERSION = '6'
 
 const BBR_URL = 'https://graphql.datafordeler.dk/BBR/v3'
 const DAR_URL = 'https://graphql.datafordeler.dk/DAR/v3'
@@ -77,6 +77,18 @@ const BYGNING_FELTER = `
   byg041BebyggetAreal
 `
 
+// Ekstra oplysninger (etager, varme, vand og afløb). Hentes for sig, så en fejl her aldrig
+// forhindrer de vigtigste data (areal, opførelsesår, tag og ydervægge) i at komme frem.
+const EKSTRA_FELTER = `
+  id_lokalId
+  byg054AntalEtager
+  byg056Varmeinstallation
+  byg057Opvarmningsmiddel
+  byg058SupplerendeVarme
+  byg030Vandforsyning
+  byg031Afloebsforhold
+`
+
 // BBR-status for bygninger, der ikke findes mere (nedrevet / bortfaldet).
 const UDGAAET = new Set(['4', '10', '11'])
 
@@ -84,6 +96,12 @@ const UDGAAET = new Set(['4', '10', '11'])
 const BYGNING_QUERY = `query Byg($id: String!, $t: DafDateTime!) {
   BBR_Bygning(first: 100, virkningstid: $t, registreringstid: $t, where: { husnummer: { eq: $id } }) {
     nodes { ${BYGNING_FELTER} }
+  }
+}`
+
+const EKSTRA_QUERY = `query BygEkstra($id: String!, $t: DafDateTime!) {
+  BBR_Bygning(first: 100, virkningstid: $t, registreringstid: $t, where: { husnummer: { eq: $id } }) {
+    nodes { ${EKSTRA_FELTER} }
   }
 }`
 
@@ -96,11 +114,18 @@ const GRUND_QUERY = `query Grund($id: String!, $t: DafDateTime!) {
 async function hentBbr(husnummerId: string) {
   const t = new Date().toISOString()
   const advarsel: string | null = null
-  const [bygData, grundData] = await Promise.all([
+  const [bygData, grundData, ekstraData] = await Promise.all([
     gql(BYGNING_QUERY, { id: husnummerId, t }),
     gql(GRUND_QUERY, { id: husnummerId, t }),
+    gql(EKSTRA_QUERY, { id: husnummerId, t }).catch((e) => {
+      console.warn('Ekstra BBR-felter kunne ikke hentes:', e instanceof Error ? e.message : e)
+      return {} as Record<string, { nodes: Record<string, unknown>[] }>
+    }),
   ])
-  const bygninger = (bygData.BBR_Bygning?.nodes ?? []).filter((b) => !UDGAAET.has(String(b.status ?? '')))
+  const ekstra = new Map((ekstraData.BBR_Bygning?.nodes ?? []).map((n) => [String(n.id_lokalId), n]))
+  const bygninger = (bygData.BBR_Bygning?.nodes ?? [])
+    .filter((b) => !UDGAAET.has(String(b.status ?? '')))
+    .map((b) => ({ ...(ekstra.get(String(b.id_lokalId)) ?? {}), ...b }))
   const grunde = grundData.BBR_Grund?.nodes ?? []
 
   // BFE-nummer: grund -> bestemt fast ejendom (BBR_Ejendomsrelation) -> bfeNummer

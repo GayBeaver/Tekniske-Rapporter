@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
 type Mode = 'login' | 'signup' | 'reset'
 
 export function LoginPage() {
+  const navigate = useNavigate()
   const [mode, setMode] = useState<Mode>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -21,6 +23,8 @@ export function LoginPage() {
       if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
+        // Efter login starter man altid på sagslisten, uanset hvilken side man var på, da man loggede ud.
+        navigate('/', { replace: true })
       } else if (mode === 'signup') {
         const { error } = await supabase.auth.signUp({
           email,

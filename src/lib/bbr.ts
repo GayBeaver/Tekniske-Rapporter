@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 import { functionError, GAMMEL_FUNKTION, isOldFunction } from './address'
-import type { BbrBygning, BbrData } from './types'
+import { RET_FELTER, type BbrBygning, type BbrData, type RetFelt } from './types'
 
 export async function fetchBbr(husnummerId: string): Promise<BbrData> {
   const { data, error } = await supabase.functions.invoke('bbr', { body: { husnummerId } })
@@ -11,11 +11,61 @@ export async function fetchBbr(husnummerId: string): Promise<BbrData> {
   return bbr
 }
 
+/** Arealet fra BBR, også hvis fagpersonen har rettet det, så litra ikke skifter, når arealet rettes. */
+function sorteringsAreal(b: BbrBygning) {
+  if (b.egen) return -1 // egne bygninger kommer sidst
+  const fra = b.fra_bbr && 'byg038SamletBygningsareal' in b.fra_bbr ? b.fra_bbr.byg038SamletBygningsareal : b.byg038SamletBygningsareal
+  return fra ?? 0
+}
+
 /** Bygningerne sorteret med den største først og litra A, B, C … som i tilstandsrapporten. */
 export function withLitra(bygninger: BbrBygning[]) {
   return [...bygninger]
-    .sort((a, b) => (b.byg038SamletBygningsareal ?? 0) - (a.byg038SamletBygningsareal ?? 0))
+    .sort((a, b) => sorteringsAreal(b) - sorteringsAreal(a))
     .map((b, i) => ({ ...b, litra: String.fromCharCode(65 + (i % 26)) }))
+}
+
+/** Navnet på bygningen: anvendelsen fra BBR, eller det navn fagpersonen har givet en egen bygning. */
+export function bygningsnavn(b: BbrBygning) {
+  return b.egen ? b.navn || 'Bygning' : anvendelse(b.byg021BygningensAnvendelse) || 'Bygning'
+}
+
+/** Ret et felt (fx areal eller opførelsesår). BBR's værdi gemmes, så den kan vises og hentes tilbage. */
+export function retBygning(b: BbrBygning, felt: RetFelt, v: number | null): BbrBygning {
+  const fra = { ...(b.fra_bbr ?? {}) }
+  if (!b.egen && !(felt in fra)) fra[felt] = b[felt] ?? null
+  if (felt in fra && (fra[felt] ?? null) === v) delete fra[felt]
+  return { ...b, [felt]: v, fra_bbr: Object.keys(fra).length ? fra : undefined }
+}
+
+/** Er feltet rettet i forhold til BBR? */
+export function erRettet(b: BbrBygning, felt: RetFelt) {
+  return Boolean(b.fra_bbr && felt in b.fra_bbr)
+}
+
+/** En bygning, der mangler i BBR (fx en carport), så den kan få areal og opførelsesår. */
+export function nyEgenBygning(navn: string): BbrBygning {
+  return { id_lokalId: `egen-${crypto.randomUUID()}`, egen: true, navn }
+}
+
+/**
+ * Nye BBR-data, hvor fagpersonens rettelser og egne bygninger fra de gamle data beholdes.
+ * Rettede felter beholder den rettede værdi, mens BBR's nye værdi gemmes som "fra BBR".
+ */
+export function fletBbr(ny: BbrData, gammel: BbrData | null | undefined): BbrData {
+  if (!gammel) return ny
+  const gamle = new Map(gammel.bygninger.map((b) => [b.id_lokalId, b]))
+  const bygninger = ny.bygninger.map((nb) => {
+    const ob = gamle.get(nb.id_lokalId)
+    if (!ob?.fra_bbr) return nb
+    let out: BbrBygning = { ...nb }
+    for (const felt of RET_FELTER) {
+      if (felt in ob.fra_bbr) out = retBygning({ ...out, fra_bbr: out.fra_bbr }, felt, ob[felt] ?? null)
+    }
+    return out
+  })
+  const egne = gammel.bygninger.filter((b) => b.egen)
+  return { ...ny, bygninger: [...bygninger, ...egne] }
 }
 
 // Kodelister fra BBR (de mest almindelige). Ukendte koder vises som "kode 123".
@@ -88,9 +138,51 @@ const YDERVAEG: Record<string, string> = {
   '90': 'Andet materiale',
 }
 
+const VARME: Record<string, string> = {
+  '1': 'Fjernvarme/blokvarme',
+  '2': 'Centralvarme med én fyringsenhed',
+  '3': 'Ovn til fast og flydende brændsel',
+  '5': 'Varmepumpe',
+  '6': 'Centralvarme med to fyringsenheder',
+  '7': 'Elvarme',
+  '8': 'Gasradiator',
+  '9': 'Ingen varmeinstallation',
+  '99': 'Blandet',
+}
+
+const OPVARMNINGSMIDDEL: Record<string, string> = {
+  '1': 'Elektricitet',
+  '2': 'Gasværksgas',
+  '3': 'Flydende brændsel (olie)',
+  '4': 'Fast brændsel',
+  '6': 'Halm',
+  '7': 'Naturgas',
+  '9': 'Andet',
+}
+
+const VAND: Record<string, string> = {
+  '1': 'Alment vandforsyningsanlæg',
+  '2': 'Privat, alment vandforsyningsanlæg',
+  '3': 'Enkeltindvindingsanlæg (egen boring)',
+  '4': 'Brønd',
+  '6': 'Ikke alment vandforsyningsanlæg',
+  '7': 'Blandet vandforsyning',
+  '9': 'Ingen vandforsyning',
+}
+
+const AFLOEB: Record<string, string> = {
+  '1': 'Afløb til kloaksystem',
+  '2': 'Afløb til samletank',
+  '9': 'Ingen afløbsforhold',
+}
+
 const label = (list: Record<string, string>, code: unknown) =>
   code == null || code === '' ? '' : (list[String(code)] ?? `kode ${code}`)
 
 export const anvendelse = (c: unknown) => label(ANVENDELSE, c)
 export const tag = (c: unknown) => label(TAG, c)
 export const ydervaeg = (c: unknown) => label(YDERVAEG, c)
+export const varme = (c: unknown) => label(VARME, c)
+export const opvarmningsmiddel = (c: unknown) => label(OPVARMNINGSMIDDEL, c)
+export const vandforsyning = (c: unknown) => label(VAND, c)
+export const afloeb = (c: unknown) => label(AFLOEB, c)
