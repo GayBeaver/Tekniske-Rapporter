@@ -160,8 +160,9 @@ export function VisuelPage() {
   }
 
   return (
-    <div className="visuel-page">
+    <>
       <CaseSteps caseId={c.id} current="visuel" />
+    <div className="visuel-page">
       <div className="page-head">
         <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}`)}>
           Tilbage til sagen
@@ -292,6 +293,7 @@ export function VisuelPage() {
         ))}
       </section>
     </div>
+    </>
   )
 }
 

@@ -58,8 +58,9 @@ export function DamagesPage() {
   const newDamageUrl = (b: CaseBuilding, q: string) => `/sager/${c.id}/skader/ny?bygning=${b.id}&${q}`
 
   return (
-    <div className="damages">
+    <>
       <CaseSteps caseId={c.id} current="skader" />
+    <div className="damages">
       <datalist id="bygning-forslag">
         {BYGNING_FORSLAG.map((n) => (
           <option key={n} value={n} />
@@ -135,6 +136,7 @@ export function DamagesPage() {
         </>
       )}
     </div>
+    </>
   )
 }
 

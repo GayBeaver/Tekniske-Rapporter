@@ -143,8 +143,9 @@ export function CaseEditPage() {
   }
 
   return (
-    <form onSubmit={(e) => e.preventDefault()} className="case-form wide">
+    <>
       {id && <CaseSteps caseId={c.id} current="sag" beforeNavigate={auto.flush} />}
+    <form onSubmit={(e) => e.preventDefault()} className="case-form wide">
       <div className="page-head">
         <h1>{id ? c.address_text || 'Sag' : 'Ny sag'}</h1>
         {!locked && <SaveStatus state={auto.state} />}
@@ -321,6 +322,7 @@ export function CaseEditPage() {
         </button>
       )}
     </form>
+    </>
   )
 }
 

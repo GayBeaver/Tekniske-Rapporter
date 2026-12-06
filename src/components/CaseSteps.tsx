@@ -56,6 +56,7 @@ export function CaseSteps({ caseId, current, beforeNavigate }: { caseId: string;
               type="button"
               className={`step ${s.key === current ? 'current' : ''} ${s.done ? 'done' : ''}`}
               aria-current={s.key === current ? 'step' : undefined}
+              title={`${s.label} · ${s.info}`}
               onClick={() => s.key !== current && void go(s.path)}
             >
               <span className="step-mark" aria-hidden="true">
