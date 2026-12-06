@@ -52,6 +52,7 @@ create policy public_reports_delete on public.public_reports for delete to authe
   using (public.case_member(case_id, company_id));
 
 grant select, insert, update, delete on public.public_reports to authenticated;
+grant select, update on public.public_reports to service_role;
 revoke all on public.public_reports from anon;
 
 -- Fotos i web-størrelse til den visuelle rapport -------------------------------
