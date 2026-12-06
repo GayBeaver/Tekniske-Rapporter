@@ -10,7 +10,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
-const VERSION = '1'
+const VERSION = '2'
 const LINK_TIMER = 6 // signerede foto-links virker i 6 timer
 const KODE = /^[A-Za-z0-9_-]{20,64}$/
 
@@ -54,7 +54,12 @@ Deno.serve(async (req) => {
     .select('id, case_id, company_id, status, snapshot, udloeber')
     .eq('kode', kode)
     .maybeSingle()
-  if (error) return json({ error: 'Serverfejl' }, 500)
+  if (error) {
+    // Detaljen vises kun i Supabase under Edge Functions → visuel → Logs, ikke for køberen.
+    console.error('public_reports:', error.code, error.message)
+    const hint = /permission denied/i.test(error.message) ? ' Kør supabase/migrations/0009_visuel_service_role.sql.' : ''
+    return json({ error: `Serverfejl (${error.code ?? 'ukendt'}).${hint}` }, 500)
+  }
   if (!r || r.status !== 'aktiv' || (r.udloeber && new Date(r.udloeber) < new Date())) return ikkeFundet()
 
   const snap = r.snapshot as Snapshot
@@ -66,7 +71,8 @@ Deno.serve(async (req) => {
 
   const fotos: Record<string, { stor: string; lille: string }> = {}
   if (paths.length) {
-    const { data: signed } = await db.storage.from('visuel').createSignedUrls(paths, LINK_TIMER * 3600)
+    const { data: signed, error: signErr } = await db.storage.from('visuel').createSignedUrls(paths, LINK_TIMER * 3600)
+    if (signErr) console.error('fotos:', signErr.message)
     const url = new Map((signed ?? []).filter((s) => s.signedUrl).map((s) => [s.path, s.signedUrl]))
     for (const id of ids) {
       const stor = url.get(`${base}/w/${id}.jpg`)

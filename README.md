@@ -144,7 +144,7 @@ Ejerens navn og sælgeroplysningerne kommer ikke med, og enkelte fotos kan frav�
 
 ### Opsætning (én gang, og igen når funktionen er ændret)
 
-1. Kør `supabase/migrations/0008_visuel.sql` i Supabase under **SQL Editor**. Den laver tabellen `public_reports`,
+1. Kør `supabase/migrations/0008_visuel.sql` og `0009_visuel_service_role.sql` i Supabase under **SQL Editor**. Den laver tabellen `public_reports`,
    den private bucket `visuel` og felterne til oversigts-/nærfoto på `damage_photos`.
 2. Læg serverfunktionen `visuel` op:
 

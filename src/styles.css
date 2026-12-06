@@ -481,7 +481,7 @@ input:disabled, select:disabled { background: var(--panel); color: var(--muted);
 
 /* Trinlinje på sagen: ét tryk til hvert trin */
 .case-steps { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.25rem; }
-.case-steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
+.case-steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; }
 .step {
   all: unset; box-sizing: border-box; width: 100%; height: 100%; cursor: pointer;
   display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.65rem; min-height: 58px;
