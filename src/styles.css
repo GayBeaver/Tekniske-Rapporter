@@ -120,6 +120,11 @@ input:disabled, select:disabled { background: var(--panel); color: var(--muted);
 }
 .sync-pill.warn { background: #f6e3c2; color: #74480f; }
 .sync-pill.err { background: #f5d5cb; color: #85281a; }
+.case-topbar { flex-wrap: nowrap; }
+.back-btn { min-height: 48px; padding: 0 1.1rem; font-size: 1.05rem; font-weight: 600; gap: 0.4rem; }
+.back-btn span { font-size: 1.5rem; line-height: 1; margin-top: -2px; }
+.case-topbar-title { font-family: var(--serif); font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.case-topbar .sync-pill { display: inline-flex; align-items: center; cursor: default; white-space: nowrap; }
 .banner { background: var(--panel); padding: 0.5rem 1rem; display: flex; gap: 0.75rem; align-items: center; }
 .main { max-width: 1280px; margin: 0 auto; padding: 1rem; }
 
@@ -680,3 +685,43 @@ a.sync-pill { display: inline-flex; align-items: center; text-decoration: none; 
 /* Oversigtsfoto med markering i PDF: ingen beskæring, så ringen sidder rigtigt */
 .r-photos .r-mk { display: block; width: 100%; background: var(--panel); border: 1px solid var(--line); }
 .r-photos .r-mk > img { width: 100%; height: auto; aspect-ratio: auto; border: 0; }
+
+/* Hustypebeskrivelse på sagen */
+.hustype-box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem; margin-top: 0.4rem; font-weight: 400; }
+.hustype-box p { margin: 0.35rem 0; line-height: 1.45; }
+.hustype-head { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+
+/* Bygninger fra BBR med areal og årstal, der kan rettes */
+.bbr-byg { border-top: 1px solid var(--line); padding: 0.6rem 0 0.4rem; }
+.bbr-byg:first-of-type { border-top: 0; }
+.bbr-byg-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+.bbr-byg-head .litra { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: var(--primary-ink); font-weight: 700; }
+.bbr-felter { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.4rem 0.5rem; }
+.bbr-felter label { display: flex; flex-direction: column; gap: 0.15rem; font-weight: 500; }
+.bbr-felter input { width: 100%; min-width: 0; min-height: 44px; font-size: 1.05rem; }
+.bbr-felter .link { padding: 0.15rem 0; text-align: left; }
+.bbr-felter label.rettet input { border-color: var(--line-strong); background: #fff7ec; }
+.bbr-info { margin: 0.35rem 0 0; }
+
+/* Link til sælger */
+.saelger-link .link-row input { width: 100%; margin-bottom: 0.5rem; font-size: 0.9rem; }
+.saelger-link .row-gap { flex-wrap: wrap; }
+.saelger-link a.btn { text-decoration: none; }
+.qr-box { margin-top: 0.75rem; }
+.qr-box img { width: 220px; height: 220px; border: 1px solid var(--line); border-radius: 8px; }
+
+/* Sælgers egen side */
+.public-saelger { max-width: 820px; }
+.ps-head { margin: 0.5rem 0 1rem; }
+.ps-head h1 { margin: 0.1rem 0 0.25rem; }
+.ps-send { position: sticky; bottom: 0; display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 0.75rem 0; background: var(--bg, #faf6ef); border-top: 1px solid var(--line); }
+@media (max-width: 560px) {
+  .public-saelger .card { padding: 0.9rem; }
+  .public-saelger .sp-q { min-width: 0; }
+  .public-saelger .sp-q span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .public-saelger .sp-a { margin-left: 0; min-width: 0; }
+  .public-saelger .sp-a select { max-width: 100%; width: 100%; }
+  .public-saelger .sp-uddyb { margin-left: 0; }
+  .public-saelger .grid2 { grid-template-columns: 1fr; }
+  .public-saelger .grid2 > * { grid-column: 1; }
+}

@@ -159,6 +159,17 @@ Ejerens navn og sælgeroplysningerne kommer ikke med, og enkelte fotos kan frav�
 3. Hostingen skal sende alle adresser til `index.html` (også `/r/...`). På Render: **Redirects/Rewrites** med
    kilde `/*`, destination `/index.html`, handling **Rewrite**.
 
+## Link til sælger (sælgeroplysninger)
+
+På siden **Sælger** trykker fagpersonen **Lav link til sælger** og sender linket med sms, mail eller QR-kode.
+Sælger åbner `/s/<kode>` uden at logge ind, svarene gemmes undervejs, og sælger trykker **Send svarene** til sidst.
+Når fagpersonen åbner siden **Sælger** igen, hentes indsendte svar ind af sig selv (ellers **Hent sælgers svar**).
+Det sælger har svaret, lægges oven på det, der allerede står på sagen. Linket kan lukkes, og det virker ikke,
+når sagen er indberettet.
+
+Opsætning (én gang): kør `supabase/migrations/0010_saelger_link.sql` i Supabase under **SQL Editor**.
+Der er ingen serverfunktion at lægge op. Hostingen skal sende `/s/...` til `index.html` (samme regel som `/r/...`).
+
 ## Mappestruktur
 
 ```
@@ -169,6 +180,7 @@ src/
   lib/cases.ts            gem og slet sager lokalt
   pages/                  skærmene
   visuel/                 køberens side af den visuelle rapport (indlæses for sig, uden login)
+  saelger/                sælgers side til sælgeroplysninger (/s/<kode>, uden login)
 supabase/functions/       serverfunktioner (bbr, visuel)
 supabase/migrations/      databaseskema og sikkerhedsregler
 ```

@@ -4,15 +4,17 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
 import { db } from '../lib/db'
 import { deleteDraft, newCaseId, saveCase } from '../lib/cases'
+import { udfyldFraBbr } from '../lib/bbrUdfyld'
+import { HustypeBeskrivelse } from '../components/HustypeBeskrivelse'
 import { useCompanyMembers } from '../lib/members'
 import { getAddressDetails, type AddressHit } from '../lib/address'
-import { fetchBbr, withLitra } from '../lib/bbr'
+import { fetchBbr, fletBbr, nyEgenBygning, withLitra } from '../lib/bbr'
 import { AddressSearch } from '../components/AddressSearch'
 import { BbrCard } from '../components/BbrCard'
 import { status as saelgerStatus } from '../lib/saelger'
 import { findHustype, foreslaaHustype, HOUSE_TYPE_NAMES } from '../lib/hustyper'
 import { manglerIndhold } from '../lib/rapport'
-import { sortedBuildings } from '../lib/damages'
+import { newId, nextSort, saveBuilding, sortedBuildings } from '../lib/damages'
 import { CaseSteps } from '../components/CaseSteps'
 import { SaveStatus } from '../components/SaveStatus'
 import { useAutosave } from '../hooks/useAutosave'
@@ -27,6 +29,7 @@ export function CaseEditPage() {
   const [notFound, setNotFound] = useState(false)
   const [bbrLoading, setBbrLoading] = useState(false)
   const [bbrError, setBbrError] = useState<string | null>(null)
+  const [bbrUdfyldt, setBbrUdfyldt] = useState<string[]>([])
   const damageCount = useLiveQuery(() => (id ? db.damages.where('case_id').equals(id).count() : Promise.resolve(0)), [id])
   const buildings = useLiveQuery(async () => (id ? sortedBuildings(await db.case_buildings.where('case_id').equals(id).toArray()) : []), [id])
 
@@ -93,16 +96,27 @@ export function CaseEditPage() {
     }
     setBbrLoading(true)
     setBbrError(null)
+    setBbrUdfyldt([])
     try {
-      const bbr = await fetchBbr(husnummerId)
+      const hentet = await fetchBbr(husnummerId)
+      const cur = cRef.current
+      if (!cur) return
+      // Rettelser og egne bygninger fra sidst beholdes, når BBR hentes igen.
+      const bbr = fletBbr(hentet, cur.bbr)
+      const med = { ...cur, bbr, bfe_nr: bbr.bfe_nr ?? cur.bfe_nr, kommunekode: bbr.kommunekode ?? cur.kommunekode }
+      // Sagen skal ligge lokalt, før dens bygninger oprettes (serveren skal have sagen før bygningerne).
+      if (!(await db.cases.get(med.id))) await saveCase(med)
+      const { patch, udfyldt } = await udfyldFraBbr(med, bbr)
       setC((prev) =>
         prev && {
           ...prev,
+          ...patch,
           bbr,
           bfe_nr: bbr.bfe_nr ?? prev.bfe_nr,
           kommunekode: bbr.kommunekode ?? prev.kommunekode,
         },
       )
+      setBbrUdfyldt(udfyldt)
     } catch (e) {
       setBbrError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -126,6 +140,33 @@ export function CaseEditPage() {
       },
     )
     void loadBbr(d.husnummerId)
+  }
+
+  /** En bygning, der mangler i BBR: får sin egen række med areal og årstal og oprettes på sagen. */
+  async function addEgenBygning(navn: string) {
+    const cur = cRef.current
+    if (!cur) return
+    const egen = nyEgenBygning(navn)
+    const bbr = cur.bbr ?? { hentet: new Date().toISOString(), kommunekode: cur.kommunekode, bfe_nr: cur.bfe_nr, bygninger: [] }
+    const next = { ...cur, bbr: { ...bbr, bygninger: [...bbr.bygninger, egen] } }
+    setC(next)
+    if (!(await db.cases.get(next.id))) await saveCase(next)
+    const eksisterende = await db.case_buildings.where('case_id').equals(next.id).toArray()
+    const brugt = new Set(eksisterende.map((b) => b.litra))
+    let litra = 'A'
+    while (brugt.has(litra)) litra = String.fromCharCode(litra.charCodeAt(0) + 1)
+    const now = new Date().toISOString()
+    await saveBuilding({
+      id: newId(),
+      case_id: next.id,
+      company_id: next.company_id,
+      litra,
+      navn,
+      bbr_bygning_id: egen.id_lokalId,
+      sort: nextSort(eksisterende),
+      created_at: now,
+      updated_at: now,
+    })
   }
 
   /** Gem det sidste og gå til et andet trin på sagen. */
@@ -216,6 +257,9 @@ export function CaseEditPage() {
               </select>
               <HustypeHint c={c} locked={locked} onPick={(h) => set('house_type', h)} />
             </label>
+            <div className="span2">
+              <HustypeBeskrivelse houseType={c.house_type} />
+            </div>
           </section>
 
           <section className="card grid2">
@@ -269,6 +313,11 @@ export function CaseEditPage() {
             error={bbrError}
             canFetch={Boolean(c.dar_adresse_id) && !locked}
             onFetch={() => c.dar_adresse_id && void loadBbr(c.dar_adresse_id)}
+            udfyldt={bbrUdfyldt}
+            buildings={buildings ?? []}
+            locked={locked}
+            onChange={(bbr) => setC((prev) => prev && { ...prev, bbr })}
+            onAddEgen={(navn) => void addEgenBygning(navn)}
           />
 
           <SaelgerCard c={c} onOpen={() => void go('/saelger')} />

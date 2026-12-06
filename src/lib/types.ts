@@ -65,7 +65,29 @@ export interface BbrBygning {
   byg038SamletBygningsareal?: number | null
   byg039BygningensSamledeBoligAreal?: number | null
   byg041BebyggetAreal?: number | null
+  byg054AntalEtager?: number | null
+  byg056Varmeinstallation?: string | null
+  byg057Opvarmningsmiddel?: string | null
+  byg058SupplerendeVarme?: string | null
+  byg030Vandforsyning?: string | null
+  byg031Afloebsforhold?: string | null
+  /** Bygning som fagpersonen selv har tilføjet, fordi den mangler i BBR. id_lokalId begynder med "egen-". */
+  egen?: boolean
+  /** Navn på en egen bygning, fx "Carport" (BBR-bygninger har anvendelsen i stedet). */
+  navn?: string | null
+  /** BBR's oprindelige værdier for de felter, fagpersonen har rettet (fx areal og opførelsesår). */
+  fra_bbr?: Partial<Record<RetFelt, number | null>>
 }
+
+/** Felter fra BBR, som fagpersonen kan rette på sagen. */
+export const RET_FELTER = [
+  'byg026Opfoerelsesaar',
+  'byg027OmTilbygningsaar',
+  'byg041BebyggetAreal',
+  'byg038SamletBygningsareal',
+  'byg039BygningensSamledeBoligAreal',
+] as const
+export type RetFelt = (typeof RET_FELTER)[number]
 
 /** BBR-data som de var, da de blev hentet. Gemmes på sagen, så de kan bruges offline. */
 export interface BbrData {
