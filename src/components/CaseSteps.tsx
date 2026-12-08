@@ -1,8 +1,10 @@
+import type { CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
 import { status as saelgerStatus } from '../lib/saelger'
 import { manglerIndhold } from '../lib/rapport'
+import { REPORT_LABEL } from '../lib/types'
 
 export type Step = 'sag' | 'saelger' | 'skader' | 'indhold' | 'rapport' | 'visuel'
 
@@ -27,10 +29,11 @@ export function CaseSteps({ caseId, current, beforeNavigate }: { caseId: string;
   const mangler = manglerIndhold(c.rapport, buildings, c.house_type)
   const sagMangler = [!c.address_text && 'adresse', !c.inspection_date && 'dato', !c.house_type && 'hustype'].filter(Boolean)
 
-  const steps: { key: Step; label: string; path: string; done: boolean; info: string }[] = [
+  type StepRow = { key: Step; label: string; path: string; done: boolean; info: string }
+  const steps = ([
     { key: 'sag', label: 'Sag', path: '', done: sagMangler.length === 0, info: sagMangler.length ? `Mangler ${sagMangler.join(', ')}` : 'Udfyldt' },
-    {
-      key: 'saelger',
+    c.report_type === 'tilstandsrapport' && {
+      key: 'saelger' as const,
       label: 'Sælger',
       path: '/saelger',
       done: st.besvaret === st.ialt && st.underskrevet,
@@ -40,7 +43,7 @@ export function CaseSteps({ caseId, current, beforeNavigate }: { caseId: string;
     { key: 'indhold', label: 'Bemærkninger', path: '/indhold', done: mangler.length === 0, info: mangler.length ? `${mangler.length} mangler` : 'Udfyldt' },
     { key: 'rapport', label: 'Rapport', path: '/rapport', done: false, info: c.status === 'indberettet' ? 'Indberettet' : 'Se og gem PDF' },
     { key: 'visuel', label: 'Visuel', path: '/visuel', done: false, info: 'Link til køber' },
-  ]
+  ] as (StepRow | false)[]).filter((s): s is StepRow => Boolean(s))
 
   async function go(path: string) {
     if (beforeNavigate) await beforeNavigate()
@@ -48,8 +51,11 @@ export function CaseSteps({ caseId, current, beforeNavigate }: { caseId: string;
   }
 
   return (
-    <nav className="case-steps" aria-label="Sagens trin">
-      <ol>
+    <nav className={`case-steps type-${c.report_type}`} aria-label="Sagens trin">
+      <div className="case-steps-type">
+        <span className={`type-tag type-${c.report_type}`}>{REPORT_LABEL[c.report_type]}</span>
+      </div>
+      <ol style={{ '--steps': steps.length } as CSSProperties}>
         {steps.map((s, i) => (
           <li key={s.key}>
             <button

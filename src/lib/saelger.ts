@@ -391,8 +391,11 @@ export const SAELGER_AFSNIT: Afsnit[] = [
   },
 ]
 
-export const SAELGER_INTRO =
-  'Sælgeren skal give oplysninger om alle bygninger på grunden ud fra sit kendskab til ejendommen. Sælger har ikke altid et dækkende kendskab, fx til forhold fra før sælger overtog ejendommen. Oplysningerne er grundlaget for den bygningssagkyndiges gennemgang. Sælgers besvarelse har ikke garantivirkning.'
+export const SAELGER_INTRO_AFSNIT = [
+  'Sælgeren af en ejendom skal give oplysninger om alle bygninger på grunden ud fra sit kendskab til ejendommen. Du skal i den forbindelse være opmærksom på, at sælger ikke i alle tilfælde har et dækkende kendskab til forholdene ved ejendommen. Det kan f.eks. være tilfældet, hvor forholdene ligger før sælgers overtagelse af ejendommen eller adskillige år tilbage. Oplysningerne er grundlag for den bygningssagkyndiges gennemgang af ejendommen, når der skal udarbejdes en tilstandsrapport.',
+  'Du skal være opmærksom på, at sælgers besvarelse ikke har garantivirkning.',
+]
+export const SAELGER_INTRO = SAELGER_INTRO_AFSNIT.join(' ')
 
 export function tomSaelger(): SaelgerData {
   return { svar: {}, uddyb: {} }

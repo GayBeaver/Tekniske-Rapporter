@@ -418,7 +418,7 @@ function Materialer({
   return (
     <>
       <p className="notice">
-        Materialerne kommer med i rapporten under "Oplysninger til ejerskifteforsikring". Tryk på de formuleringer, der passer, og skriv
+        Materialerne kommer med i rapporten under "Oplysninger til ejerskifteforsikring" (byggeteknisk rapport: "Oplysninger til materialer"). Tryk på de formuleringer, der passer, og skriv
         resten i fritekst. Markér "Findes ikke", hvis bygningen ikke har bygningsdelen (vises som "-").
       </p>
       <div className="segmented building-tabs">
