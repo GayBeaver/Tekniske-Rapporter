@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "deploy:bbr": "npx supabase functions deploy bbr",
-    "deploy:visuel": "npx supabase functions deploy visuel --no-verify-jwt"
+    "deploy:visuel": "npx supabase functions deploy visuel --no-verify-jwt",
+    "deploy:inviter": "npx supabase functions deploy inviter"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

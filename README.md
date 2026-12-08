@@ -34,6 +34,7 @@ Supabase i EU som server (database, log ind, senere fillager).
 - Kun kladder kan slettes, og indberettede sager kan ikke rettes
 - Revisionslog over hvem der har oprettet, ændret og slettet sager (kun administratorer kan se den)
 - Log ud sletter alle sager fra enheden
+- Kun inviterede kan få en konto, og kun platform-administratorer kan oprette firmaer (se "Adgang" nedenfor)
 - Appen bruger kun Supabase "anon"-nøglen. **Service role-nøglen må aldrig komme i appen eller i git.**
 
 ## Kom i gang (første gang)
@@ -169,6 +170,29 @@ når sagen er indberettet.
 
 Opsætning (én gang): kør `supabase/migrations/0010_saelger_link.sql` i Supabase under **SQL Editor**.
 Der er ingen serverfunktion at lægge op. Hostingen skal sende `/s/...` til `index.html` (samme regel som `/r/...`).
+
+## Adgang: kun inviterede
+
+Ingen kan oprette sig selv. Sådan kommer man ind:
+
+- **Ny kollega:** firmaets administrator skriver e-mailen under **Indstillinger → Brugere i firmaet** og trykker
+  **Inviter**. Personen får en mail, klikker på linket, skriver navn og vælger adgangskode og er straks i firmaet.
+- **Nyt kundefirma:** kun platform-administratorer (jer, der driver appen) ser **Indstillinger → Kundefirmaer**.
+  Skriv firmanavn, CVR og e-mail på firmaets administrator, og tryk **Opret firma og send invitation**.
+
+Opsætning (én gang):
+
+1. Kør `supabase/migrations/0011_adgang.sql` i **SQL Editor**. Administratorerne af de firmaer, der findes i
+   forvejen, bliver platform-administratorer. Flere tilføjes med
+   `insert into public.platform_admins (user_id) select id from auth.users where lower(email) = lower('navn@firma.dk');`
+2. Læg mailfunktionen op: `npm run deploy:inviter` (`npm.cmd run deploy:inviter` i PowerShell).
+3. **Authentication → Sign In / Providers**: slå **Allow new users to sign up** fra. Invitationer virker stadig.
+4. **Authentication → Auth Hooks → Add hook → Before User Created**: vælg **Postgres**, schema `public`, funktion
+   `hook_before_user_created`. Så afviser Supabase alle nye konti uden en åben invitation, også hvis punkt 3
+   en dag bliver slået til igen.
+5. **Authentication → URL Configuration**: appens adresse skal stå under **Site URL** eller **Redirect URLs**,
+   ellers går linket i invitationsmailen til en forkert side.
+6. Valgfrit: **Authentication → Emails → Invite user** kan oversættes til dansk.
 
 ## Mappestruktur
 
