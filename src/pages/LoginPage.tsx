@@ -53,7 +53,7 @@ export function LoginPage() {
     <div className="auth-wrap">
       <form className="card auth-card" onSubmit={submit}>
         <div className="auth-logo">
-          <img src="/icon.svg" alt="" />
+          <img src="/logo.png" alt="" />
           Tekniske Rapporter
         </div>
         <h1>{mode === 'login' ? 'Log ind' : mode === 'signup' ? 'Opret konto' : 'Glemt adgangskode'}</h1>

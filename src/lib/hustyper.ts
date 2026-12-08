@@ -1,4 +1,4 @@
-import type { BbrBygning, RapportData } from './types'
+import type { BbrBygning, RapportData, ReportType } from './types'
 
 /**
  * Hustypebeskrivelser og opmærksomhedspunkter.
@@ -265,8 +265,18 @@ export function opmaerksomhedspunkter(r: RapportData, aar: number | null): Punkt
   return PUNKTER.filter((p) => p.naar(alle, aar)).map(({ titel, tekst }) => ({ titel, tekst }))
 }
 
-export const HUSTYPE_INTRO =
-  'Hustypebeskrivelsen giver generel information om kendetegn og byggeteknik for huse af denne type. Det er en standardbeskrivelse, som ikke er skrevet af den bygningssagkyndige for netop dette hus. Den bygningssagkyndige kan derfor ikke stå til ansvar for indholdet, og beskrivelsen har ingen betydning for ejerskifteforsikringen.'
+export const HUSTYPE_INTRO_AFSNIT = [
+  'Hustypebeskrivelsen giver dig generel information om kendetegn og byggeteknik ved huse af den pågældende type. Du skal være opmærksom på, at der er tale om standardiserede beskrivelser, der ikke er udarbejdet af den bygningssagkyndige.',
+  'Informationen om hustypen er generel, og den bygningssagkyndige kan derfor ikke gøres ansvarlig for indholdet i hustypebeskrivelsen. Den har heller ikke indflydelse på ejerskifteforsikringen.',
+]
+export const HUSTYPE_INTRO = HUSTYPE_INTRO_AFSNIT.join(' ')
 
-export const OPMAERKSOMHED_INTRO =
-  'Opmærksomhedspunkterne er standardtekster, der er dannet ud fra materialerne i bygningerne og husets alder. De er ikke en konkret vurdering af huset og har ingen betydning for ejerskifteforsikringen.'
+/** "Om opmærksomhedspunkter" som i styrelsens skema. */
+export function opmaerksomhedIntro(type: ReportType): string[] {
+  const t = type === 'tilstandsrapport'
+  return [
+    `Hustypebeskrivelsen indeholder en række konkrete opmærksomhedspunkter, der relaterer sig til beliggenheden og materialerne i huset i denne ${t ? 'tilstandsrapport' : 'byggetekniske rapport'}.`,
+    'Opmærksomhedspunkterne tager højde for eventuelle ændringer som følge af til- eller ombygninger.',
+    `Du skal være opmærksom på, at det er standardiserede beskrivelser, der er dannet ud fra materialeoversigten sidst i ${t ? 'tilstandsrapporten' : 'den byggetekniske rapport'}. Den bygningssagkyndige kan derfor ikke gøres ansvarlig for indholdet, og opmærksomhedspunkterne har heller ikke indflydelse på ejerskifteforsikringen.`,
+  ]
+}

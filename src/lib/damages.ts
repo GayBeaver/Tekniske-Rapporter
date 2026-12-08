@@ -143,7 +143,7 @@ export async function dropCaseChildren(caseId: string) {
 
 // ---- Rækkefølge og nummerering ----
 
-export const BYGNINGSDELE: Bygningsdel[] = ['tag', 'ydervaegge', 'fundament_sokkel', 'doere_vinduer_porte']
+export const BYGNINGSDELE: Bygningsdel[] = ['tag', 'ydervaegge', 'doere_vinduer_porte', 'fundament_sokkel']
 
 const bySort = <T extends { sort: number; created_at: string }>(a: T, b: T) =>
   a.sort - b.sort || a.created_at.localeCompare(b.created_at)

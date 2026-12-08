@@ -3,7 +3,7 @@ export function SetupPage() {
     <div className="auth-wrap">
       <div className="card auth-card">
         <div className="auth-logo">
-          <img src="/icon.svg" alt="" />
+          <img src="/logo.png" alt="" />
           Tekniske Rapporter
         </div>
         <h1>Opsætning mangler</h1>

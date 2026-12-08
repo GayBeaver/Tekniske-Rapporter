@@ -153,7 +153,7 @@ export function CaseListPage() {
                   <td>{c.owner_name}</td>
                   <td>
                     {c.address_text}
-                    <div className="muted small">{REPORT_LABEL[c.report_type]}</div>
+                    <div><span className={`type-tag type-${c.report_type}`}>{REPORT_LABEL[c.report_type]}</span></div>
                   </td>
                   <td>
                     {c.postnr} {c.city}

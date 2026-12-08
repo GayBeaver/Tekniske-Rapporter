@@ -31,7 +31,7 @@ export function MfaChallengePage() {
     <div className="auth-wrap">
       <form className="card auth-card" onSubmit={submit}>
         <div className="auth-logo">
-          <img src="/icon.svg" alt="" />
+          <img src="/logo.png" alt="" />
           Tekniske Rapporter
         </div>
         <h1>To-faktor</h1>

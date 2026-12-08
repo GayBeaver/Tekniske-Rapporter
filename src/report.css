@@ -1,0 +1,171 @@
+/*
+ * Rapporten (/sager/:id/rapport) i samme opbygning og udtryk som styrelsens skema:
+ * store overskrifter med gul streg, grå og gule bokse, mørke bånd over skadetabellerne.
+ * Skærm: A4-ark. Print: rent A4 med sidetal "x/y" (se @page i ReportPage og styles.css).
+ */
+.report-wrap { max-width: 210mm; margin: 0 auto; }
+.report-toolbar { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.report-tip { font-size: 0.9rem; }
+.report-photos-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; min-height: 44px; }
+
+.report {
+  --r-yellow: #e9b31b;
+  --r-teal: #a6d2c6;
+  --r-grey: #e8e8e8;
+  --r-band: #3b3b3b;
+  --r-sub: #6a6a6a;
+  --r-colhead: #bcbcbc;
+  --r-text: #262626;
+  --r-muted: #5c5c5c;
+  background: #fff; color: var(--r-text); font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: 9pt; line-height: 1.5; font-weight: 400;
+  padding: 14mm 13mm; box-shadow: 0 2px 18px rgba(60, 40, 20, 0.12); border: 1px solid var(--line);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.report p { margin: 0 0 0.7em; }
+.report h1, .report h2, .report h3 { font-family: inherit; color: var(--r-text); }
+.r-strong { font-weight: 700; }
+.r-italic { font-style: italic; }
+.r-mt { margin-top: 3mm; }
+.r-small { font-size: 8pt; color: var(--r-muted); }
+
+/* Overskrifter */
+.r-h { font-size: 16pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; margin: 0 0 6mm; line-height: 1.15; }
+.r-h::after { content: ''; display: block; width: 7mm; height: 2.5px; background: var(--r-yellow); margin-top: 2.5mm; }
+.r-h-info { font-size: 12pt; }
+.r-h3 { font-size: 9pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; margin: 0 0 1.5mm; }
+.r-h4 { font-size: 9pt; font-weight: 700; margin: 3mm 0 1mm; }
+.r-section { margin-top: 10mm; }
+
+/* Bokse */
+.r-box-y, .r-box-g, .r-box-t { padding: 5mm 6mm; margin: 0 0 6mm; break-inside: avoid; }
+.r-box-y { border: 2px solid var(--r-yellow); }
+.r-box-g { background: var(--r-grey); }
+.r-box-t { background: var(--r-teal); }
+.r-box-white { background: #fff; }
+.r-box-y > :last-child, .r-box-g > :last-child, .r-box-t > :last-child { margin-bottom: 0; }
+.r-grey { background: var(--r-grey); padding: 7mm 7mm 4mm; }
+
+/* Forside */
+.r-cover { display: flex; flex-direction: column; min-height: 255mm; }
+.r-cover-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 12mm; margin-bottom: 4mm; }
+.r-company { font-size: 11pt; font-weight: 700; }
+.r-draft { font-weight: 700; color: #b3261e; border: 2px solid #b3261e; padding: 0.2em 0.7em; text-transform: uppercase; font-size: 8pt; letter-spacing: 0.08em; }
+.r-cover-panel { position: relative; background: var(--r-grey); height: 112mm; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.r-cover-art { width: 62%; max-height: 80mm; margin: auto 0 0; }
+.r-cover-title { background: #fff; align-self: stretch; margin: 0 8mm; padding: 6mm 9mm 0; transform: translateY(14mm); }
+.r-title { font-size: 26pt; font-weight: 800; margin: 0; text-transform: uppercase; letter-spacing: 0.005em; line-height: 1.1; }
+.r-rule { width: 4mm; height: 2.5px; background: var(--r-yellow); margin-top: 2mm; }
+.r-cover-info { margin: 22mm 0 0 17mm; font-size: 8.5pt; }
+.r-cover-info strong { font-weight: 800; }
+.r-address { font-size: 13pt; margin: 0 0 2mm !important; }
+.r-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: auto; padding-top: 14mm; }
+.r-box { background: var(--r-grey); padding: 5mm; }
+.r-box h2 { font-size: 8.5pt; font-weight: 800; text-transform: uppercase; margin: 0 0 3mm; }
+.r-field { margin-bottom: 1.5mm; }
+.r-field span { font-weight: 700; }
+
+/* Det skal du vide om … */
+.r-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin: 0 0 7mm; }
+.r-cols > div { text-align: left; }
+.r-cols p { margin: 0; font-size: 7.5pt; line-height: 1.45; }
+.r-icon { display: grid; place-items: center; width: 15mm; height: 15mm; border-radius: 50%; background: var(--r-yellow); margin: 0 auto 4mm; }
+.r-icon svg { width: 8mm; height: 8mm; }
+.r-icon.small { width: 8mm; height: 8mm; margin: 0.5mm 0 0; flex: none; }
+
+/* Hustype og opmærksomhedspunkter */
+.r-hustype-navn { color: var(--r-muted); }
+.r-punkter { display: flex; flex-direction: column; gap: 4mm; }
+.r-punkt { display: flex; gap: 4mm; break-inside: avoid; }
+.r-punkt strong { display: block; }
+.r-punkt p { margin: 0; }
+
+/* Tagets restlevetid */
+.r-tag { margin: 0 0 6mm; padding: 5mm 6mm; border: 2px solid var(--r-teal); break-inside: avoid; }
+.r-tag-title { font-weight: 700; margin-bottom: 3mm; }
+.r-tag-bar { position: relative; height: 5mm; background: #d9ece7; }
+.r-tag-fill { position: absolute; inset: 0 auto 0 0; background: var(--r-teal); }
+.r-tag-fill.over { background: #e6a39a; }
+.r-tag-nu { position: absolute; top: -1.5mm; bottom: -1.5mm; width: 2px; background: var(--r-yellow); }
+.r-tag-scale { display: flex; justify-content: space-between; font-size: 7.5pt; margin-top: 1.5mm; }
+
+/* Tabeller */
+.r-table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; font-size: 8pt; }
+.r-table th, .r-table td { text-align: left; vertical-align: top; padding: 2mm 1.8mm; }
+.r-table td { border: 1px solid #cfcfcf; }
+.r-table tr.r-sub th { background: var(--r-sub); color: #fff; font-weight: 700; font-size: 8pt; text-transform: uppercase; }
+.r-sub-room { text-transform: none; font-weight: 400; }
+.r-table tr.r-colhead th { background: var(--r-colhead); font-weight: 700; border: 1px solid #cfcfcf; }
+
+.r-byg thead th { background: var(--r-yellow); font-weight: 700; vertical-align: middle; border: 1px solid #fff; }
+.r-byg thead tr.r-byg-sub th { background: #fff; font-weight: 400; border: 0; border-bottom: 1px solid #cfcfcf; color: var(--r-muted); }
+.r-byg td { border: 0; border-bottom: 1px solid #e3e3e3; }
+.r-byg td:first-child { text-align: center; }
+
+.r-band { background: var(--r-band); color: #fff !important; font-size: 11pt; font-weight: 800; text-transform: uppercase; margin: 0; padding: 3mm 3mm; }
+.r-damages .r-dmg { margin-bottom: 4mm; }
+.r-dmg { table-layout: fixed; }
+.r-dmg-row { break-inside: avoid; }
+.r-dmg .c-nr { text-align: center; }
+.r-dmg .c-v { text-align: center; }
+.r-photos-row td { padding-top: 0; }
+.r-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.r-photos figure { margin: 0; break-inside: avoid; }
+.r-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid #ddd; display: block; }
+.r-photos figcaption { font-size: 7.5pt; color: var(--r-muted); margin-top: 1mm; }
+.r-photo-missing { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--r-grey); color: var(--r-muted); font-size: 7.5pt; }
+.r-photos .r-mk { display: block; width: 100%; background: var(--r-grey); border: 1px solid #ddd; }
+.r-photos .r-mk > img { width: 100%; height: auto; aspect-ratio: auto; border: 0; }
+
+/* Vurderingsikon */
+.r-vi { position: relative; display: inline-block; width: 7mm; height: 6mm; vertical-align: top; }
+.r-vi svg { width: 100%; height: 100%; display: block; }
+.r-vi > span { position: absolute; left: 0; right: 0; bottom: 0.6mm; text-align: center; font-size: 4.2pt; font-weight: 800; color: #fff; letter-spacing: 0.02em; }
+.r-vi.stor { width: 11mm; height: 9.5mm; flex: none; }
+.r-vi.stor > span { font-size: 6pt; bottom: 1mm; }
+.r-vi-kritisk path { fill: #d63a2f; }
+.r-vi-alvorlig path { fill: var(--r-yellow); }
+.r-vi-mindre_alvorlig path { fill: #8a8a8a; }
+.r-vi-mulig path { fill: #232323; }
+.r-vi-mulig > span { font-size: 6pt; }
+.r-vi-mulig.stor > span { font-size: 9pt; }
+.r-legend { display: flex; flex-direction: column; gap: 4mm; margin: 4mm 0 4mm 4mm; }
+.r-legend-row { display: flex; gap: 5mm; align-items: flex-start; break-inside: avoid; }
+
+/* Bemærkninger, sælger, materialer, ordningen */
+.r-bem { margin-bottom: 5mm; }
+.r-sp td:first-child { color: var(--r-muted); }
+.r-sp tbody tr { break-inside: avoid; }
+.r-sp-uddyb { margin-top: 1mm; white-space: pre-wrap; }
+.r-sign { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 6mm; margin-top: 6mm; break-inside: avoid; }
+.r-sign-img { display: block; max-height: 22mm; max-width: 70mm; border-bottom: 1px solid #262626; }
+.r-sign-line { height: 16mm; border-bottom: 1px solid #262626; }
+.r-info-block { break-inside: avoid; }
+.r-info ul { margin: 0 0 0.7em; padding-left: 5mm; }
+.r-signoff { break-inside: avoid; }
+.r-mat { table-layout: fixed; break-inside: auto; }
+.r-mat tr { break-inside: avoid; }
+.r-mat td { border: 0; border-bottom: 1px solid #cfcfcf; }
+.r-missing { border: 1px dashed #b3261e; padding: 4mm 5mm; background: #fdf4f1; }
+.r-missing .r-h { color: #b3261e; }
+.r-missing ul { margin: 0; padding-left: 5mm; }
+.r-missing li { margin-bottom: 1.5mm; }
+
+@media screen {
+  .r-page-start { margin-top: 14mm; padding-top: 10mm; border-top: 1px dashed #d5d5d5; }
+  .r-grey.r-page-start { border-top: 0; }
+}
+@media screen and (max-width: 820px) {
+  .report { padding: 6mm 4mm; }
+  .r-boxes, .r-cols { grid-template-columns: 1fr 1fr; }
+  .r-photos { grid-template-columns: 1fr 1fr; }
+  .r-table { font-size: 7.5pt; }
+}
+@media print {
+  .report-wrap { max-width: none; }
+  .report { box-shadow: none; border: 0; padding: 0; }
+  .r-cover { min-height: 0; height: 262mm; break-after: page; }
+  .r-page-start { break-before: page; }
+  .r-section.r-page-start { margin-top: 0; }
+  .r-h, .r-band, .r-sub, .r-h3 { break-after: avoid; }
+}

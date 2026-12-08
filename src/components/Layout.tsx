@@ -61,7 +61,7 @@ export function Layout({ children }: { children: ReactNode }) {
       ) : (
       <header className="topbar">
         <NavLink to="/" className="brand">
-          <img src="/icon.svg" alt="" />
+          <img src="/logo.png" alt="" />
           Tekniske Rapporter
         </NavLink>
         {companies.length > 1 ? (

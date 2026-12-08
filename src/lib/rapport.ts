@@ -278,31 +278,33 @@ export const IKKE_BESIGTIGET_FORSLAG = [
 export const DEL_FORSLAG = ['Tag', 'Ydervægge', 'Sokkel', 'Tagrum', 'Skunke', 'Krybekælder', 'Kælder', 'Loftsrum', 'Hanebåndsloft']
 
 export const BEMAERKNING_TEKSTER = {
-  intro:
-    'Her står de bygninger og bygningsdele, som af forskellige årsager ikke er besigtiget. Dækningen i ejerskifteforsikringen er forskellig for de forskellige undtagelser. Læs mere i forsikringsbetingelserne.',
+  intro: [
+    'Nedenfor kan du læse om bygninger og bygningsdele, som af forskellige årsager ikke er besigtiget.',
+    'Du skal være opmærksom på, at der er forskel på, hvordan du er dækket i ejerskifteforsikringen i forhold til disse undtagelser. Du kan læse mere i forsikringsbetingelserne.',
+  ],
   undtaget: {
     titel: 'Bygninger, som den bygningssagkyndige har undtaget',
-    tekst: 'Alle bygninger er som udgangspunkt med i eftersynet. Den bygningssagkyndige kan undtage bygninger med ringe byggeteknisk eller brugsmæssig værdi.',
-    ingen: 'Der er ingen bygninger, der er undtaget fra dette eftersyn.',
+    tekst: 'Alle bygninger er som udgangspunkt en del af eftersynet. Men den bygningssagkyndige kan undtage konkrete bygninger på grund af ringe byggeteknisk eller brugsmæssig værdi.',
+    ingen: 'Der er ingen bygninger der er undtaget fra dette eftersyn',
   },
   ikke_besigtiget: {
     titel: 'Bygningsdele, som den bygningssagkyndige ikke kunne besigtige',
-    tekst: 'Bygningsdele eller rum, der normalt er tilgængelige, men som ikke kunne besigtiges ved denne gennemgang, er ikke omfattet af eftersynet.',
-    ingen: 'Alle normalt tilgængelige bygningsdele og rum blev besigtiget.',
+    tekst: 'Hvis der er bygningsdele eller rum, der normalt er tilgængelige, men som den bygningssagkyndige i denne gennemgang ikke har kunnet besigtige, er de ikke omfattet af eftersynet.',
+    ingen: 'Alle rum og bygningsdele var tilgængelige',
   },
   utilgaengelig: {
     titel: 'Bygningsdele, der var gjort utilgængelige under bygningseftersynet',
-    tekst: 'Bygningsdele eller rum, der er gjort utilgængelige, kan ikke besigtiges. De er derfor ikke omfattet af eftersynet og er normalt ikke dækket af ejerskifteforsikringen.',
-    ingen: 'Ingen rum eller bygningsdele var gjort utilgængelige.',
+    tekst: 'Hvis bygningsdele eller rum er gjort utilgængelige under eftersynet, kan den bygningssagkyndige ikke besigtige dem. Af denne årsag er de ikke omfattet af eftersynet og er normalvis ikke dækket af ejerskifteforsikringen.',
+    ingen: 'Ingen rum eller bygningsdele, var gjort utilgængelige',
   },
   termoruder: {
     titel: 'Bemærkninger vedrørende termoruder',
-    tekst: 'Der kan være punkterede termoruder, som ikke kunne ses ved besigtigelsen. Synligt punkterede ruder står i skadesoversigten.',
+    tekst: 'Der kan forekomme punkterede termoruder, som ikke kunne konstateres visuelt på besigtigelsestidspunktet. Synligt punkterede ruder vil fremgå af skadesoversigten.',
   },
   bbr: {
     titel: 'Afvigelser fra Bygnings- og Boligregistret (BBR)',
-    tekst: 'Den bygningssagkyndige markerer åbenlyse afvigelser fra BBR. Oplysningerne bygger ikke på en opmåling. Ejer har pligt til at sørge for, at BBR er korrekt.',
-    ingen: 'Der er ingen afvigelser fra BBR.',
+    tekst: 'Afvigelserne er den bygningssagkyndiges markering af de åbenlyse afvigelser i forhold til BBR. Oplysningerne er ikke baseret på en faktisk opmåling. Ejer har pligt til at sikre, at oplysningerne i BBR er korrekte.',
+    ingen: 'Der er ingen afvigelser fra BBR',
   },
 }
 
@@ -373,9 +375,11 @@ export function tagFraBbr(code: unknown): string | null {
 }
 
 export const RESTLEVETID_TEKST = [
-  'Oplysningerne om tagets restlevetid bygger på et tabelopslag og er ikke en konkret vurdering af tilstanden på beboelsesbygningens tag.',
-  'Levetiderne kommer fra Statens Byggeforskningsinstituts levetidstabeller og tager højde for tagets alder og materialer. Et tags reelle levetid kan variere meget efter vind, vejr og vedligeholdelse.',
-  'Er der fundet en skade på taget, står den i skadesoversigten. De vigtigste dele af taget, som beskytter bygningen mod vejret, er tagbelægningen og eventuelt undertag og inddækninger.',
+  'Oplysningerne om tagets restlevetid er baseret på et tabelopslag. Det er altså ikke en konkret vurdering af tilstanden på beboelsesbygningens tag.',
+  'Levetidstabellerne fra Statens Byggeforskningsinstitut lægger til grund for den illustrerede restlevetid, og tager højde for tagets alder og materialer.',
+  'Du skal være opmærksom på, at et tags reelle levetid kan variere meget, alt efter vind, vejr og vedligeholdelse.',
+  'Hvis der er konstateret en skade på det konkrete tag, vil det fremgå af skadesoversigten.',
+  'De væsentligste bygningsdele i tagkonstruktionen, som sikrer bygningen mod klimaet, er tagbelægningen samt eventuelt undertag og inddækninger.',
 ]
 
 // ---------------------------------------------------------------- Tomme data og status
@@ -409,7 +413,7 @@ export function manglerIndhold(r: RapportData | null | undefined, buildings: Cas
   const manglende = buildings.filter((b) => bygningUdfyldt(d, b) < MATERIAL_KATEGORIER.length)
   if (manglende.length)
     out.push({
-      titel: 'Oplysninger til ejerskifteforsikring',
+      titel: 'Materialer pr. bygning',
       tekst: `Materialer er ikke udfyldt for alle bygningsdele i: ${manglende.map((b) => [b.litra, b.navn].filter(Boolean).join(' ')).join(', ')}.`,
     })
   if (!d.bbr_meddelelse && !d.andre_bygningsoplysninger)

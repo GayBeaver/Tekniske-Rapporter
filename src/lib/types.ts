@@ -112,6 +112,14 @@ export const REPORT_LABEL: Record<ReportType, string> = {
   byggeteknisk: 'Byggeteknisk rapport',
 }
 
+/** Kort forklaring, så man kan se forskel, når rapporttypen vælges. */
+export const REPORT_BESKRIVELSE: Record<ReportType, string> = {
+  tilstandsrapport:
+    'Huseftersynsordningen. Indberettes til Erhvervsstyrelsen, gyldig i 6 måneder, med sælgeroplysninger og oplysninger til ejerskifteforsikring.',
+  byggeteknisk:
+    'Byggeteknisk gennemgang uden for huseftersynsordningen, fx for en køber. Ingen gyldighedsperiode og ingen sælgeroplysninger.',
+}
+
 // Hustyperne står i src/lib/hustyper.ts.
 
 // ---- Skaderegistrering (se docs/datamodel-skader.md) ----

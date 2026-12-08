@@ -18,7 +18,7 @@ import { newId, nextSort, saveBuilding, sortedBuildings } from '../lib/damages'
 import { CaseSteps } from '../components/CaseSteps'
 import { SaveStatus } from '../components/SaveStatus'
 import { useAutosave } from '../hooks/useAutosave'
-import { REPORT_LABEL, STATUS_LABEL, type Case, type CaseStatus, type ReportType } from '../lib/types'
+import { REPORT_BESKRIVELSE, REPORT_LABEL, STATUS_LABEL, type Case, type CaseStatus, type ReportType } from '../lib/types'
 
 export function CaseEditPage() {
   const { id } = useParams()
@@ -198,18 +198,19 @@ export function CaseEditPage() {
         <div className="col">
           <section className="card">
             <h2>Rapporttype</h2>
-            <div className="segmented" role="radiogroup">
+            <div className="type-choice" role="radiogroup" aria-label="Rapporttype">
               {(Object.keys(REPORT_LABEL) as ReportType[]).map((t) => (
                 <button
                   type="button"
                   key={t}
                   role="radio"
                   aria-checked={c.report_type === t}
-                  className={c.report_type === t ? 'on' : ''}
+                  className={`type-option type-${t} ${c.report_type === t ? 'on' : ''}`}
                   onClick={() => set('report_type', t)}
                   disabled={locked}
                 >
-                  {REPORT_LABEL[t]}
+                  <span className="type-option-title">{REPORT_LABEL[t]}</span>
+                  <span className="type-option-text">{REPORT_BESKRIVELSE[t]}</span>
                 </button>
               ))}
             </div>
@@ -265,7 +266,7 @@ export function CaseEditPage() {
           <section className="card grid2">
             <h2 className="span2">Sag</h2>
             <label>
-              Tilsynsdato
+              Besigtigelsesdato
               <input type="date" {...text('inspection_date')} />
             </label>
             <label>
@@ -320,7 +321,7 @@ export function CaseEditPage() {
             onAddEgen={(navn) => void addEgenBygning(navn)}
           />
 
-          <SaelgerCard c={c} onOpen={() => void go('/saelger')} />
+          {c.report_type === 'tilstandsrapport' && <SaelgerCard c={c} onOpen={() => void go('/saelger')} />}
 
           <section className="card">
             <div className="card-head">
