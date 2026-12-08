@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { useNavigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { clearPasswordReason, passwordReason, supabase } from '../lib/supabase'
 import { db, getMeta, setMeta, wipeLocalData } from '../lib/db'
 import { setSyncCompany } from '../lib/sync'
 import type { Company, Membership, Profile, Role } from '../lib/types'
@@ -18,6 +18,11 @@ interface AuthState {
   companies: Company[]
   activeCompany: Company | null
   role: Role | null
+  /** Driver appen og må oprette nye firmaer (tabellen platform_admins) */
+  isPlatformAdmin: boolean
+  /** Kom fra et invitations- eller nulstillingslink og skal vælge adgangskode */
+  needsPassword: 'invite' | 'recovery' | null
+  passwordChosen: () => void
   setActiveCompany: (id: string) => Promise<void>
   reload: () => Promise<void>
   signOut: () => Promise<void>
@@ -41,6 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [companies, setCompanies] = useState<Company[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false)
+  const [needsPassword, setNeedsPassword] = useState(passwordReason)
 
   const loadUserData = useCallback(async (s: Session) => {
     const uid = s.user.id
@@ -48,10 +55,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const inv = await supabase.rpc('accept_invitations')
         if (inv.error) throw new Error(`Invitationer: ${inv.error.message}`)
-        const [p, m] = await Promise.all([
+        const [p, m, pa] = await Promise.all([
           supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
           supabase.from('memberships').select('*').eq('user_id', uid),
+          // Findes tabellen ikke endnu (0011 ikke kørt), er man bare ikke platform-administrator.
+          supabase.from('platform_admins').select('user_id').eq('user_id', uid).maybeSingle(),
         ])
+        const admin = !pa.error && Boolean(pa.data)
+        await setMeta('platformAdmin', admin)
         if (p.error) throw new Error(`Profil: ${p.error.message}`)
         if (m.error) throw new Error(`Firmaer: ${m.error.message}`)
         const ms = (m.data ?? []) as Membership[]
@@ -77,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const ms = await db.memberships.where('user_id').equals(uid).toArray()
     const cs = await db.companies.bulkGet(ms.map((x) => x.company_id))
     setProfile((await db.profiles.get(uid)) ?? null)
+    setIsPlatformAdmin(Boolean(await getMeta<boolean>('platformAdmin')))
     setMemberships(ms)
     setCompanies(cs.filter((x): x is Company => Boolean(x)))
 
@@ -106,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setCompanies([])
         setActiveId(null)
         setSyncCompany(null)
+        setIsPlatformAdmin(false)
       }
       if (!cancelled) setLoading(false)
     }
@@ -137,6 +150,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       companies,
       activeCompany,
       role,
+      isPlatformAdmin,
+      needsPassword,
+      passwordChosen: () => {
+        clearPasswordReason()
+        setNeedsPassword(null)
+      },
       setActiveCompany: async (id) => {
         await setMeta('activeCompany', id)
         setActiveId(id)
@@ -159,12 +178,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return
         }
         await supabase.auth.signOut({ scope: 'local' })
+        clearPasswordReason()
+        setNeedsPassword(null)
         await wipeLocalData()
         // Næste login starter på sagslisten.
         navigate('/', { replace: true })
       },
     }
-  }, [loading, session, needsMfa, loadError, profile, memberships, companies, activeId, checkMfa, loadUserData, navigate])
+  }, [loading, session, needsMfa, loadError, profile, memberships, companies, activeId, isPlatformAdmin, needsPassword, checkMfa, loadUserData, navigate])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

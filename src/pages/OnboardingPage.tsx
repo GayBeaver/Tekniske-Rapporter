@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
 
 export function OnboardingPage() {
-  const { reload, signOut, session, loadError } = useAuth()
+  const { reload, signOut, session, loadError, isPlatformAdmin } = useAuth()
   const [name, setName] = useState('')
   const [cvr, setCvr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -65,15 +65,15 @@ export function OnboardingPage() {
         )}
 
         <p className="muted">
-          Skal du ind i et eksisterende firma, så bed firmaets administrator invitere din e-mail og tryk derefter
-          "Tjek invitationer".
+          Bed firmaets administrator invitere din e-mail, og tryk derefter "Tjek invitationer".
         </p>
         <button type="button" className="btn" disabled={busy} onClick={() => void retry()}>
           {created ? 'Prøv igen' : 'Tjek invitationer'}
         </button>
         {info && !shownError && <p className="muted small">{info}</p>}
 
-        {!created && (
+        {/* Kun platform-administratorer (os, der driver appen) kan oprette firmaer. */}
+        {isPlatformAdmin && !created && (
           <>
             <hr />
             <h2>Opret nyt firma</h2>
@@ -106,6 +106,7 @@ export function OnboardingPage() {
 
 /** Oversæt de typiske databasefejl til noget, man kan handle på. */
 function explain(msg: string): string {
+  if (/kun platform-administratorer/i.test(msg)) return 'Kun platform-administratorer kan oprette firmaer.'
   if (/permission denied/i.test(msg)) {
     return `Databasen giver ikke appen adgang (${msg}). Kør filen supabase/migrations/0002_grants.sql i Supabase under SQL Editor, og tryk så "Prøv igen".`
   }

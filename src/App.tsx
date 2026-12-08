@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import { LoginPage } from './pages/LoginPage'
 import { MfaChallengePage } from './pages/MfaChallengePage'
 import { OnboardingPage } from './pages/OnboardingPage'
+import { SetPasswordPage } from './pages/SetPasswordPage'
 import { CaseListPage } from './pages/CaseListPage'
 import { CaseEditPage } from './pages/CaseEditPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -17,11 +18,12 @@ import { SyncPage } from './pages/SyncPage'
 import { VisuelPage } from './pages/VisuelPage'
 
 export function App() {
-  const { loading, session, needsMfa, companies } = useAuth()
+  const { loading, session, needsMfa, needsPassword, companies } = useAuth()
 
   if (loading) return <div className="center muted">Indlæser…</div>
   if (!session) return <LoginPage />
   if (needsMfa) return <MfaChallengePage />
+  if (needsPassword) return <SetPasswordPage />
   if (companies.length === 0) return <OnboardingPage />
 
   return (

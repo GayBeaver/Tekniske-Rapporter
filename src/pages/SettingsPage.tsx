@@ -2,10 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { refreshMembers, useCompanyMembers } from '../lib/members'
+import { sendInvitation } from '../lib/invitations'
 import type { Company, Profile, Role } from '../lib/types'
 
 export function SettingsPage() {
-  const { role } = useAuth()
+  const { role, isPlatformAdmin } = useAuth()
   return (
     <div className="settings">
       <h1>Indstillinger</h1>
@@ -13,6 +14,7 @@ export function SettingsPage() {
       <ProfileSection />
       <CompanySection />
       {role === 'admin' && <MembersSection />}
+      {isPlatformAdmin && <PlatformSection />}
       <SecuritySection />
     </div>
   )
@@ -147,6 +149,7 @@ function MembersSection() {
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<Role>('fagperson')
   const saved = useSaved()
+  const [sending, setSending] = useState<string | null>(null)
   const cid = activeCompany!.id
 
   async function loadInvites() {
@@ -164,13 +167,27 @@ function MembersSection() {
 
   async function invite(e: FormEvent) {
     e.preventDefault()
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('invitations')
       .insert({ company_id: cid, email: email.trim().toLowerCase(), role, created_by: session!.user.id })
-    saved.show(!error, error ? error.message : 'Invitation oprettet')
-    if (!error) {
-      setEmail('')
-      await loadInvites()
+      .select('id')
+      .single()
+    if (error) {
+      return saved.show(false, /invitations_open_uniq|duplicate/i.test(error.message) ? 'Den e-mail er allerede inviteret.' : error.message)
+    }
+    setEmail('')
+    await loadInvites()
+    await resend(data.id)
+  }
+
+  async function resend(id: string) {
+    setSending(id)
+    try {
+      saved.show(true, await sendInvitation(id))
+    } catch (err) {
+      saved.show(false, `Invitationen er gemt, men mailen blev ikke sendt: ${err instanceof Error ? err.message : err}`)
+    } finally {
+      setSending(null)
     }
   }
 
@@ -234,7 +251,10 @@ function MembersSection() {
                 <div className="muted small">Inviteret, har ikke logget ind endnu</div>
               </td>
               <td>{i.role === 'admin' ? 'Administrator' : 'Fagperson'}</td>
-              <td>
+              <td className="row-gap">
+                <button className="btn small" disabled={sending === i.id} onClick={() => void resend(i.id)}>
+                  {sending === i.id ? 'Sender…' : 'Send igen'}
+                </button>
                 <button className="btn small" onClick={() => void cancelInvite(i.id)}>
                   Annuller
                 </button>
@@ -257,12 +277,117 @@ function MembersSection() {
           <option value="fagperson">Fagperson</option>
           <option value="admin">Administrator</option>
         </select>
-        <button className="btn primary">Inviter</button>
+        <button className="btn primary" disabled={sending !== null}>Inviter</button>
       </form>
       <p className="muted small">
-        Den inviterede opretter selv en konto med samme e-mail og kommer automatisk ind i firmaet.
+        Den inviterede får en mail med et link, vælger selv adgangskode og kommer direkte ind i firmaet. Kun
+        inviterede kan få en konto.
       </p>
       {saved.msg && <p className={saved.msg.ok ? 'ok-text' : 'err-text'}>{saved.msg.text}</p>}
+    </section>
+  )
+}
+
+interface PlatformCompany {
+  id: string
+  name: string
+  cvr: string | null
+  created_at: string
+}
+
+/** Kun for os, der driver appen: opret et nyt kundefirma og inviter dets første administrator. */
+function PlatformSection() {
+  const { reload } = useAuth()
+  const [list, setList] = useState<PlatformCompany[]>([])
+  const [name, setName] = useState('')
+  const [cvr, setCvr] = useState('')
+  const [adminEmail, setAdminEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const saved = useSaved()
+
+  async function load() {
+    const { data } = await supabase.from('companies').select('id,name,cvr,created_at').order('created_at', { ascending: false })
+    setList((data ?? []) as PlatformCompany[])
+  }
+  useEffect(() => {
+    void load()
+  }, [])
+
+  async function create(e: FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      const { data, error } = await supabase.rpc('create_company', {
+        p_name: name.trim(),
+        p_cvr: cvr.trim() || null,
+        p_admin_email: adminEmail.trim().toLowerCase(),
+      })
+      if (error) throw new Error(error.message)
+      const res = data as { company_id: string; invitation_id: string | null }
+      setName('')
+      setCvr('')
+      setAdminEmail('')
+      await load()
+      if (res.invitation_id) {
+        try {
+          saved.show(true, `Firmaet er oprettet. ${await sendInvitation(res.invitation_id)}`)
+        } catch (err) {
+          saved.show(false, `Firmaet er oprettet, men mailen blev ikke sendt: ${err instanceof Error ? err.message : err}`)
+        }
+      } else {
+        await reload()
+        saved.show(true, 'Firmaet er oprettet, og du er administrator. Skift firma i menuen øverst.')
+      }
+    } catch (err) {
+      saved.show(false, err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Kundefirmaer</h2>
+      <p className="muted small">Kun platform-administratorer ser dette. Nye firmaer kan kun oprettes her.</p>
+      <table className="simple-table">
+        <tbody>
+          {list.map((c) => (
+            <tr key={c.id}>
+              <td>
+                {c.name}
+                {c.cvr && <div className="muted small">CVR {c.cvr}</div>}
+              </td>
+              <td className="muted small">Oprettet {new Date(c.created_at).toLocaleDateString('da-DK')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <form className="grid2" onSubmit={create}>
+        <label>
+          Firmanavn
+          <input value={name} onChange={(e) => setName(e.target.value)} required />
+        </label>
+        <label>
+          CVR-nummer
+          <input
+            value={cvr}
+            onChange={(e) => setCvr(e.target.value.replace(/\s/g, ''))}
+            inputMode="numeric"
+            pattern="[0-9]{8}"
+            title="8 cifre"
+          />
+        </label>
+        <label className="span2">
+          E-mail på firmaets administrator
+          <input type="email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} required />
+        </label>
+        <div className="span2 row-gap">
+          <button className="btn primary" disabled={busy}>
+            {busy ? 'Opretter…' : 'Opret firma og send invitation'}
+          </button>
+          {saved.msg && <span className={saved.msg.ok ? 'ok-text' : 'err-text'}>{saved.msg.text}</span>}
+        </div>
+      </form>
     </section>
   )
 }
