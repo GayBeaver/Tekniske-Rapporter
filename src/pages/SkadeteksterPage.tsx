@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { SuggestInput } from '../components/SuggestInput'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
 import { db } from '../lib/db'
@@ -564,12 +565,7 @@ function TextEditor({
           </label>
           <label>
             Kategori
-            <input list={`kat-${t.placering}`} value={t.kategori} onChange={(e) => set('kategori', e.target.value)} />
-            <datalist id={`kat-${t.placering}`}>
-              {kategorier.map((k) => (
-                <option key={k} value={k} />
-              ))}
-            </datalist>
+            <SuggestInput suggestions={kategorier} value={t.kategori} onChange={(e) => set('kategori', e.target.value)} />
           </label>
         </div>
 

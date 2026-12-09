@@ -85,7 +85,7 @@
 .vr-chip[class*='v-'] { border-color: var(--v); color: var(--v); }
 .vr-chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .vr-chip[class*='v-'].on { background: var(--v); border-color: var(--v); color: #fff; }
-.vr-chips select { min-height: 38px; border-radius: 999px; border: 1px solid var(--line); padding: 0 0.8rem; font: inherit; font-size: 0.9rem; background: var(--card); }
+.vr-chips select { min-height: 38px; border-radius: 999px; border: 1px solid var(--line); padding: 0 2rem 0 0.8rem; font: inherit; font-size: 0.9rem; background-color: var(--card); }
 
 .vr-facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin: 0 0 0.5rem; }
 @media (min-width: 640px) { .vr-facts { grid-template-columns: repeat(3, 1fr); } }
