@@ -6,6 +6,7 @@ import type { VisuelSkade, VisuelSnapshot, VisuelSvar } from './types'
 import { MarkedImage } from './Marker'
 import { ZoomViewer, type ZoomItem } from './ZoomViewer'
 import './visuel.css'
+import { VurderingIkon } from '../components/VurderingIkon'
 
 /**
  * Køberens side: /r/<kode>. Kræver ikke login og bruger hverken den lokale database eller synk.
@@ -329,7 +330,10 @@ function SkadeKort({ d, fotos, bygning, onClick }: { d: VisuelSkade; fotos: Foto
       <div className="vr-thumb">{f ? <img src={fotos[f.id].lille} alt="" loading="lazy" /> : <span>Intet foto</span>}</div>
       <div className="vr-card-body">
         <div className="vr-card-top">
-          <span className="vr-badge">{VURDERING_LABEL[d.vurdering]}</span>
+          <span className="vr-badge">
+            <VurderingIkon v={d.vurdering} title={false} />
+            {VURDERING_LABEL[d.vurdering]}
+          </span>
           <span className="vr-muted vr-small">Nr. {d.nr}</span>
         </div>
         <div className="vr-where">{[bygning, d.sted].filter(Boolean).join(' · ')}</div>
@@ -427,7 +431,10 @@ function SkadeDetalje({
 
         <div className="vr-detail">
           <div className={`vr-detail-head v-${d.vurdering}`}>
-            <span className="vr-badge">{VURDERING_LABEL[d.vurdering]}</span>
+            <span className="vr-badge">
+            <VurderingIkon v={d.vurdering} title={false} />
+            {VURDERING_LABEL[d.vurdering]}
+          </span>
             <span className="vr-where">{[bygning, d.placering === 'udvendig' ? 'Udvendigt' : 'Indvendigt', d.sted].filter(Boolean).join(' · ')}</span>
           </div>
           <h3>Skaden</h3>

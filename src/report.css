@@ -6,7 +6,8 @@
 .report-wrap { max-width: 210mm; margin: 0 auto; }
 .report-toolbar { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; }
 .report-tip { font-size: 0.9rem; }
-.report-photos-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; min-height: 44px; }
+.report-photos-toggle { display: inline-flex; min-height: 52px; padding: 0 1.1rem; font-weight: 600; background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; user-select: none; }
+.report-photos-toggle:has(input:checked) { background: var(--panel); border-color: var(--primary); color: var(--primary-dark); }
 
 .report {
   --r-yellow: #e9b31b;
@@ -118,17 +119,8 @@
 .r-photos .r-mk > img { width: 100%; height: auto; aspect-ratio: auto; border: 0; }
 
 /* Vurderingsikon */
-.r-vi { position: relative; display: inline-block; width: 7mm; height: 6mm; vertical-align: top; }
-.r-vi svg { width: 100%; height: 100%; display: block; }
-.r-vi > span { position: absolute; left: 0; right: 0; bottom: 0.6mm; text-align: center; font-size: 4.2pt; font-weight: 800; color: #fff; letter-spacing: 0.02em; }
-.r-vi.stor { width: 11mm; height: 9.5mm; flex: none; }
-.r-vi.stor > span { font-size: 6pt; bottom: 1mm; }
-.r-vi-kritisk path { fill: #d63a2f; }
-.r-vi-alvorlig path { fill: var(--r-yellow); }
-.r-vi-mindre_alvorlig path { fill: #8a8a8a; }
-.r-vi-mulig path { fill: #232323; }
-.r-vi-mulig > span { font-size: 6pt; }
-.r-vi-mulig.stor > span { font-size: 9pt; }
+.r-vi.vi { width: 7mm; height: 6mm; vertical-align: top; }
+.r-vi.vi.stor { width: 11mm; height: 9.5mm; }
 .r-legend { display: flex; flex-direction: column; gap: 4mm; margin: 4mm 0 4mm 4mm; }
 .r-legend-row { display: flex; gap: 5mm; align-items: flex-start; break-inside: avoid; }
 

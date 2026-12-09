@@ -37,6 +37,7 @@ import {
   type Placering,
   type Vurdering,
 } from '../lib/types'
+import { VurderingIkon } from '../components/VurderingIkon'
 
 interface NewPhoto {
   id: string
@@ -486,221 +487,218 @@ function DamageEdit() {
       )}
 
       <div className="damage-cols">
-        <div className="damage-main">
-          <section className={`card sted ${hasSted ? '' : 'sted-missing'}`}>
-            <div className="sted-head">
-              <h2>Hvor er skaden?</h2>
-              {ctx.buildings.length > 1 && (
-                <div className="segmented sted-buildings" role="radiogroup" aria-label="Bygning">
-                  {ctx.buildings.map((b) => (
-                    <button type="button" key={b.id} role="radio" aria-checked={b.id === d.building_id} className={b.id === d.building_id ? 'on' : ''} disabled={locked} onClick={() => chooseBuilding(b.id)}>
-                      {b.litra ? `${b.litra}. ` : ''}
-                      {b.navn || 'Bygning'}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="sted-row">
-              <span className="sted-label">Udvendigt</span>
-              <div className="chips" role="radiogroup" aria-label="Bygningsdel udvendigt">
-                {BYGNINGSDELE.map((del) => {
-                  const on = d.placering === 'udvendig' && d.bygningsdel === del
-                  return (
-                    <button type="button" key={del} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={locked} onClick={() => chooseDel(del)}>
-                      {BYGNINGSDEL_LABEL[del]}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-            <div className="sted-row">
-              <span className="sted-label">Indvendigt</span>
-              <div className="chips" role="radiogroup" aria-label="Rum">
-                {buildingRooms.map((r) => {
-                  const on = d.room_id === r.id
-                  return (
-                    <button type="button" key={r.id} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={locked} onClick={() => chooseRoom(r.id)}>
-                      {[r.etage, r.navn].filter(Boolean).join(' – ')}
-                    </button>
-                  )
-                })}
-                {!locked && (
-                  <button type="button" className={`chip add ${nytRum && d.room_id === nytRum.id ? 'on' : ''}`} onClick={() => (nytRum && d.room_id === nytRum.id ? undefined : startNytRum())}>
-                    + Nyt rum
+        {/* Sted og fotos øverst, så Risiko står ud for Vurdering */}
+        <section className={`card sted da-sted ${hasSted ? '' : 'sted-missing'}`}>
+          <div className="sted-head">
+            <h2>Hvor er skaden?</h2>
+            {ctx.buildings.length > 1 && (
+              <div className="segmented sted-buildings" role="radiogroup" aria-label="Bygning">
+                {ctx.buildings.map((b) => (
+                  <button type="button" key={b.id} role="radio" aria-checked={b.id === d.building_id} className={b.id === d.building_id ? 'on' : ''} disabled={locked} onClick={() => chooseBuilding(b.id)}>
+                    {b.litra ? `${b.litra}. ` : ''}
+                    {b.navn || 'Bygning'}
                   </button>
-                )}
-              </div>
-            </div>
-            {nytRum && d.room_id === nytRum.id && (
-              <div className="nyt-rum">
-                <div className="row-gap">
-                  <select value={nytRum.etage} onChange={(e) => editNytRum({ etage: e.target.value })} aria-label="Etage">
-                    {ETAGER.map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
-                  </select>
-                  <SuggestInput autoFocus value={nytRum.navn} onChange={(e) => editNytRum({ navn: e.target.value })} suggestions={RUM_FORSLAG} placeholder="Rummets navn, fx Badeværelse mod nord" aria-label="Rummets navn" />
-                </div>
-                <div className="chips small">
-                  {RUM_HURTIG.map((n) => (
-                    <button type="button" key={n} className={`chip ${nytRum.navn === n ? 'on' : ''}`} onClick={() => editNytRum({ navn: n })}>
-                      {n}
-                    </button>
-                  ))}
-                </div>
-                <p className="muted small" style={{ margin: 0 }}>
-                  Rummet oprettes, når skaden gemmes.
-                </p>
+                ))}
               </div>
             )}
-          </section>
+          </div>
+          <div className="sted-row">
+            <span className="sted-label">Udvendigt</span>
+            <div className="chips" role="radiogroup" aria-label="Bygningsdel udvendigt">
+              {BYGNINGSDELE.map((del) => {
+                const on = d.placering === 'udvendig' && d.bygningsdel === del
+                return (
+                  <button type="button" key={del} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={locked} onClick={() => chooseDel(del)}>
+                    {BYGNINGSDEL_LABEL[del]}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <div className="sted-row">
+            <span className="sted-label">Indvendigt</span>
+            <div className="chips" role="radiogroup" aria-label="Rum">
+              {buildingRooms.map((r) => {
+                const on = d.room_id === r.id
+                return (
+                  <button type="button" key={r.id} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={locked} onClick={() => chooseRoom(r.id)}>
+                    {[r.etage, r.navn].filter(Boolean).join(' – ')}
+                  </button>
+                )
+              })}
+              {!locked && (
+                <button type="button" className={`chip add ${nytRum && d.room_id === nytRum.id ? 'on' : ''}`} onClick={() => (nytRum && d.room_id === nytRum.id ? undefined : startNytRum())}>
+                  + Nyt rum
+                </button>
+              )}
+            </div>
+          </div>
+          {nytRum && d.room_id === nytRum.id && (
+            <div className="nyt-rum">
+              <div className="row-gap">
+                <select value={nytRum.etage} onChange={(e) => editNytRum({ etage: e.target.value })} aria-label="Etage">
+                  {ETAGER.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+                <SuggestInput autoFocus value={nytRum.navn} onChange={(e) => editNytRum({ navn: e.target.value })} suggestions={RUM_FORSLAG} placeholder="Rummets navn, fx Badeværelse mod nord" aria-label="Rummets navn" />
+              </div>
+              <div className="chips small">
+                {RUM_HURTIG.map((n) => (
+                  <button type="button" key={n} className={`chip ${nytRum.navn === n ? 'on' : ''}`} onClick={() => editNytRum({ navn: n })}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <p className="muted small" style={{ margin: 0 }}>
+                Rummet oprettes, når skaden gemmes.
+              </p>
+            </div>
+          )}
+        </section>
 
-          <section className="card damage-texts">
-            <div>
-              <span className="field-label">Vurdering</span>
-              <div className="v-picker" role="radiogroup" aria-label="Vurdering">
-                {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
+        <section className="card damage-photos da-fotos">
+          <div className="card-head">
+            <h2>Fotos</h2>
+            {!locked && (
+              <div className="row-gap">
+                {kameraMuligt() ? (
+                  <button type="button" className="btn big primary" onClick={openCamera}>
+                    📷 Tag fotos
+                  </button>
+                ) : (
+                  <label className="btn big primary file-btn">
+                    📷 Tag foto
+                    <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, alleSlags.includes('oversigt') ? 'naer' : 'oversigt').then(() => (e.target.value = ''))} />
+                  </label>
+                )}
+                <label className="btn big file-btn">
+                  Vælg billeder
+                  <input type="file" accept="image/*" multiple onChange={(e) => void addFiles(e.target.files, null).then(() => (e.target.value = ''))} />
+                </label>
+              </div>
+            )}
+          </div>
+          {!locked && (!alleSlags.includes('oversigt') || !alleSlags.includes('naer')) && (
+            <p className="muted small">
+              Tag et <strong>oversigtsfoto</strong> langt fra og markér skaden på det, og et <strong>nærfoto</strong> af selve skaden. Så kan køberen se, hvor skaden sidder, og zoome ind.
+            </p>
+          )}
+          {(photos?.length ?? 0) + newPhotos.length === 0 && <p className="muted" style={{ margin: 0 }}>Ingen fotos endnu.</p>}
+          <ul className="photo-grid">
+            {(photos ?? []).map((p) => (
+              <li key={p.id}>
+                <StoredPhoto photo={p} markering={slagsOf(p) === 'oversigt' ? markOf(p) : null} onMark={!locked && slagsOf(p) === 'oversigt' ? (url) => setMarking({ id: p.id, url, markering: markOf(p) ?? null }) : undefined} />
+                <SlagsPicker value={slagsOf(p)} disabled={locked} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
+                <input
+                  value={captions[p.id] ?? p.tekst ?? ''}
+                  onChange={(e) => {
+                    setCaptions({ ...captions, [p.id]: e.target.value })
+                    setDirty(true)
+                  }}
+                  placeholder="Billedtekst"
+                  disabled={locked}
+                  aria-label="Billedtekst"
+                />
+                {!locked && (
+                  <button type="button" className="photo-del" aria-label="Slet foto" onClick={() => window.confirm('Slet fotoet?') && void deletePhoto(p)}>
+                    ×
+                  </button>
+                )}
+              </li>
+            ))}
+            {newPhotos.map((p) => (
+              <li key={p.id}>
+                <button type="button" className="photo-markbtn" disabled={p.slags !== 'oversigt'} onClick={() => setMarking({ id: p.id, url: p.url, markering: p.markering })}>
+                  <MarkedImage src={p.url} markering={p.slags === 'oversigt' ? p.markering : null} />
+                  {p.slags === 'oversigt' && <span className="photo-markhint">{p.markering ? 'Flyt markering' : 'Markér skaden'}</span>}
+                </button>
+                <SlagsPicker value={p.slags} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
+                <input
+                  value={p.tekst}
+                  onChange={(e) => {
+                    setNewPhotos((all) => all.map((x) => (x.id === p.id ? { ...x, tekst: e.target.value } : x)))
+                    setDirty(true)
+                  }}
+                  placeholder="Billedtekst"
+                  aria-label="Billedtekst"
+                />
+                <button type="button" className="photo-del" aria-label="Fjern foto" onClick={() => removeNewPhoto(p.id)}>
+                  ×
+                </button>
+                <span className="photo-new">Gemmes med skaden</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="card damage-texts da-tekst">
+          <div>
+            <span className="field-label">Vurdering</span>
+            <div className="v-picker" role="radiogroup" aria-label="Vurdering">
+              {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
+                <button
+                  type="button"
+                  key={v}
+                  role="radio"
+                  aria-checked={d.vurdering === v}
+                  className={`v-option v-${v} ${d.vurdering === v ? 'on' : ''}`}
+                  onClick={() => set('vurdering', v)}
+                  disabled={locked}
+                >
+                  <VurderingIkon v={v} title={false} />
+                  {VURDERING_LABEL[v]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label>
+            Skade
+            <textarea rows={3} value={d.skade} onChange={(e) => set('skade', e.target.value)} disabled={locked} placeholder="Beskriv skaden, eller vælg en tekst nedenfor" />
+          </label>
+          {!locked && (
+            <Library
+              kategori={hasSted ? kategori : ''}
+              placering={hasSted ? d.placering : null}
+              kategoriValg={d.placering === 'indvendig' && hasSted ? { value: kategori, gaettet, onChange: (k) => (setKat(k === gaettet ? null : k), setDirty(true)) } : null}
+              own={ownTexts(ctx.texts, userId)}
+              hidden={ctx.hidden}
+              onPick={pick}
+            />
+          )}
+        </section>
+        <section className="card damage-texts da-risiko">
+          <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risiko" own={ctx.phrases} kategori={kategori} disabled={locked} />
+          <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkning" own={ctx.phrases} kategori={kategori} disabled={locked} />
+          {!locked && (
+            <div className="gem-tekst">
+              <span className="field-label">Gem teksten i biblioteket</span>
+              <div className="segmented small" role="radiogroup" aria-label="Gem teksten i biblioteket">
+                {gemValg.map(([v, l]) => (
                   <button
                     type="button"
                     key={v}
                     role="radio"
-                    aria-checked={d.vurdering === v}
-                    className={`v-option v-${v} ${d.vurdering === v ? 'on' : ''}`}
-                    onClick={() => set('vurdering', v)}
-                    disabled={locked}
+                    aria-checked={gemTekst === v}
+                    className={gemTekst === v ? 'on' : ''}
+                    onClick={() => {
+                      setGemTekst(v)
+                      setDirty(true)
+                    }}
                   >
-                    {VURDERING_LABEL[v]}
+                    {l}
                   </button>
                 ))}
               </div>
             </div>
-            <label>
-              Skade
-              <textarea rows={3} value={d.skade} onChange={(e) => set('skade', e.target.value)} disabled={locked} placeholder="Beskriv skaden, eller vælg en tekst nedenfor" />
-            </label>
-            {!locked && (
-              <Library
-                kategori={hasSted ? kategori : ''}
-                placering={hasSted ? d.placering : null}
-                kategoriValg={d.placering === 'indvendig' && hasSted ? { value: kategori, gaettet, onChange: (k) => (setKat(k === gaettet ? null : k), setDirty(true)) } : null}
-                own={ownTexts(ctx.texts, userId)}
-                hidden={ctx.hidden}
-                onPick={pick}
-              />
-            )}
-          </section>
-        </div>
-
-        <div className="damage-side">
-          <section className="card damage-texts">
-            <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risiko" own={ctx.phrases} kategori={kategori} disabled={locked} />
-            <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkning" own={ctx.phrases} kategori={kategori} disabled={locked} />
-            {!locked && (
-              <div className="gem-tekst">
-                <span className="field-label">Gem teksten i biblioteket</span>
-                <div className="segmented small" role="radiogroup" aria-label="Gem teksten i biblioteket">
-                  {gemValg.map(([v, l]) => (
-                    <button
-                      type="button"
-                      key={v}
-                      role="radio"
-                      aria-checked={gemTekst === v}
-                      className={gemTekst === v ? 'on' : ''}
-                      onClick={() => {
-                        setGemTekst(v)
-                        setDirty(true)
-                      }}
-                    >
-                      {l}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
-
-          <section className="card damage-photos">
-            <div className="card-head">
-              <h2>Fotos</h2>
-              {!locked && (
-                <div className="row-gap">
-                  {kameraMuligt() ? (
-                    <button type="button" className="btn big primary" onClick={openCamera}>
-                      📷 Tag fotos
-                    </button>
-                  ) : (
-                    <label className="btn big primary file-btn">
-                      📷 Tag foto
-                      <input type="file" accept="image/*" capture="environment" onChange={(e) => void addFiles(e.target.files, alleSlags.includes('oversigt') ? 'naer' : 'oversigt').then(() => (e.target.value = ''))} />
-                    </label>
-                  )}
-                  <label className="btn big file-btn">
-                    Vælg billeder
-                    <input type="file" accept="image/*" multiple onChange={(e) => void addFiles(e.target.files, null).then(() => (e.target.value = ''))} />
-                  </label>
-                </div>
-              )}
-            </div>
-            {!locked && (!alleSlags.includes('oversigt') || !alleSlags.includes('naer')) && (
-              <p className="muted small">
-                Tag et <strong>oversigtsfoto</strong> langt fra og markér skaden på det, og et <strong>nærfoto</strong> af selve skaden. Så kan køberen se, hvor skaden sidder, og zoome ind.
-              </p>
-            )}
-            {(photos?.length ?? 0) + newPhotos.length === 0 && <p className="muted" style={{ margin: 0 }}>Ingen fotos endnu.</p>}
-            <ul className="photo-grid">
-              {(photos ?? []).map((p) => (
-                <li key={p.id}>
-                  <StoredPhoto photo={p} markering={slagsOf(p) === 'oversigt' ? markOf(p) : null} onMark={!locked && slagsOf(p) === 'oversigt' ? (url) => setMarking({ id: p.id, url, markering: markOf(p) ?? null }) : undefined} />
-                  <SlagsPicker value={slagsOf(p)} disabled={locked} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
-                  <input
-                    value={captions[p.id] ?? p.tekst ?? ''}
-                    onChange={(e) => {
-                      setCaptions({ ...captions, [p.id]: e.target.value })
-                      setDirty(true)
-                    }}
-                    placeholder="Billedtekst"
-                    disabled={locked}
-                    aria-label="Billedtekst"
-                  />
-                  {!locked && (
-                    <button type="button" className="photo-del" aria-label="Slet foto" onClick={() => window.confirm('Slet fotoet?') && void deletePhoto(p)}>
-                      ×
-                    </button>
-                  )}
-                </li>
-              ))}
-              {newPhotos.map((p) => (
-                <li key={p.id}>
-                  <button type="button" className="photo-markbtn" disabled={p.slags !== 'oversigt'} onClick={() => setMarking({ id: p.id, url: p.url, markering: p.markering })}>
-                    <MarkedImage src={p.url} markering={p.slags === 'oversigt' ? p.markering : null} />
-                    {p.slags === 'oversigt' && <span className="photo-markhint">{p.markering ? 'Flyt markering' : 'Markér skaden'}</span>}
-                  </button>
-                  <SlagsPicker value={p.slags} onChange={(v) => setPhotoMeta(p.id, { slags: v })} />
-                  <input
-                    value={p.tekst}
-                    onChange={(e) => {
-                      setNewPhotos((all) => all.map((x) => (x.id === p.id ? { ...x, tekst: e.target.value } : x)))
-                      setDirty(true)
-                    }}
-                    placeholder="Billedtekst"
-                    aria-label="Billedtekst"
-                  />
-                  <button type="button" className="photo-del" aria-label="Fjern foto" onClick={() => removeNewPhoto(p.id)}>
-                    ×
-                  </button>
-                  <span className="photo-new">Gemmes med skaden</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {!isNew && !locked && (
-            <button type="button" className="btn danger" onClick={() => void onDelete()}>
-              Slet skade
-            </button>
           )}
-        </div>
+        </section>
+
+        {!isNew && !locked && (
+          <button type="button" className="btn danger da-slet" onClick={() => void onDelete()}>
+            Slet skade
+          </button>
+        )}
       </div>
 
       {camera && (
@@ -755,7 +753,7 @@ function Library({
   const item = (t: LibraryText, andet = false) => (
     <li key={t.id}>
       <button type="button" onClick={() => onPick(t)}>
-        <span className={`v-dot v-${t.vurdering}`} title={VURDERING_LABEL[t.vurdering]} />
+        <VurderingIkon v={t.vurdering} className="lib-vi" />
         <span className="library-text">{t.skade}</span>
         {andet && <span className="library-kat">{t.kategori}</span>}
         {t.kilde !== 'standard' && <span className="library-src">{t.kilde === 'mine' ? 'Min' : 'Firma'}</span>}
