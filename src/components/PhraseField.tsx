@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { KildeFilter, matchKilde, useTekstKilde } from './KildeFilter'
 import { loadSeed, phraseOptions, type Seed } from '../lib/skadestekster'
 import type { PhraseKind, PhraseText } from '../lib/types'
 
@@ -29,6 +30,7 @@ export function PhraseField({
   const [seed, setSeed] = useState<Seed | null>(null)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
+  const [kilde, setKilde] = useTekstKilde()
   useEffect(() => {
     void loadSeed().then(setSeed)
   }, [])
@@ -42,10 +44,10 @@ export function PhraseField({
     const all = [...opts.own.map((t) => ({ t, own: true })), ...opts.standard.map((t) => ({ t, own: false }))]
     return all
       .map((x, i) => ({ ...x, here: here.has(x.t), i }))
-      .filter((x) => words.every((w) => norm(x.t).includes(w)))
+      .filter((x) => matchKilde(kilde, x.own) && words.every((w) => norm(x.t).includes(w)))
       .sort((a, b) => Number(b.own) - Number(a.own) || Number(b.here) - Number(a.here) || a.i - b.i)
       .slice(0, 30)
-  }, [seed, own, kind, kategori, q])
+  }, [seed, own, kind, kategori, q, kilde])
 
   return (
     <div className="phrase-field">
@@ -69,8 +71,12 @@ export function PhraseField({
             aria-label={`Søg i tekster til ${label.toLowerCase()}`}
           />
           {open && (
-            <ul className="library-list phrase-hits">
-              {hits.length === 0 && <li className="muted small">Ingen tekster fundet.</li>}
+            <div className="phrase-hits">
+            <KildeFilter value={kilde} onChange={setKilde} keepFocus />
+            <ul className="library-list">
+              {hits.length === 0 && (
+                <li className="muted small">Ingen tekster fundet{kilde === 'egne' ? ' blandt egne tekster' : kilde === 'bibliotek' ? ' i biblioteket' : ''}.</li>
+              )}
               {hits.map((h) => (
                 <li key={h.t}>
                   <button
@@ -87,6 +93,7 @@ export function PhraseField({
                 </li>
               ))}
             </ul>
+            </div>
           )}
         </div>
       )}

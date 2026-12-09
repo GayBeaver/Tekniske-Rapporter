@@ -279,7 +279,8 @@ input:disabled, select:disabled { background: var(--panel); color: var(--muted);
 .phrase-field { display: flex; flex-direction: column; gap: 0.35rem; }
 .phrase-search { position: relative; }
 .phrase-search input { width: 100%; min-height: 40px; font-size: 0.9rem; }
-.phrase-hits { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.35rem; box-shadow: 0 8px 24px rgba(42, 37, 33, 0.15); max-height: 280px; }
+.phrase-hits { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.35rem; box-shadow: 0 8px 24px rgba(42, 37, 33, 0.15); display: flex; flex-direction: column; gap: 0.35rem; }
+.phrase-hits .library-list { max-height: 240px; }
 
 /* Skadestekstbibliotek */
 .texts-page { display: flex; flex-direction: column; gap: 0.75rem; max-width: 1000px; }
@@ -638,3 +639,11 @@ a.sync-pill { display: inline-flex; align-items: center; text-decoration: none; 
 .type-option.type-byggeteknisk.on .type-option-title { color: var(--type-bygtek); }
 .type-option[disabled] { cursor: default; opacity: 0.7; }
 @media (max-width: 640px) { .type-choice { grid-template-columns: 1fr; } }
+
+/* Alle · Egne · Biblioteket: vælg hvilke tekster der vises */
+.kilde-filter { display: inline-flex; gap: 0.3rem; flex-wrap: wrap; }
+.kilde-filter button { font: inherit; font-size: 0.88rem; font-weight: 600; min-height: 38px; padding: 0 0.85rem; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; }
+.kilde-filter button:hover { background: #fcf8f2; }
+.kilde-filter button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.kilde-count { font-size: 0.75rem; font-weight: 700; opacity: 0.75; }
+.phrase-filter { margin-bottom: 0.8rem; }
