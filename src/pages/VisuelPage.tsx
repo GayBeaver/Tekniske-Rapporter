@@ -13,6 +13,7 @@ import { usePhotoUrls } from '../lib/usePhotoUrls'
 import { fetchPublicReport, GYLDIG_MAANEDER, newLink, publish, publicUrl, setStatus, uploadForside, type PublicReport, type PublishProgress } from '../lib/visuel'
 import { VURDERING_LABEL, type Damage } from '../lib/types'
 import { forsidePath, VISUEL_BUCKET, type VisuelIndstillinger } from '../visuel/types'
+import { VurderingIkon } from '../components/VurderingIkon'
 
 /**
  * Publicering af den visuelle rapport: vælg forsidefoto og hvilke fotos køberen ser,
@@ -316,7 +317,10 @@ function FotoGruppe({
   return (
     <div className="visuel-group">
       <div className="visuel-group-head">
-        <span className={`v-badge v-${d.vurdering}`}>{VURDERING_LABEL[d.vurdering]}</span>
+        <span className={`v-badge v-${d.vurdering}`}>
+          <VurderingIkon v={d.vurdering} title={false} />
+          {VURDERING_LABEL[d.vurdering]}
+        </span>
         <strong>Nr. {nr}</strong>
         <span className="muted small visuel-ellipsis">{d.skade}</span>
       </div>

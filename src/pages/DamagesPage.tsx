@@ -29,6 +29,7 @@ import {
   type Damage,
   type Vurdering,
 } from '../lib/types'
+import { VurderingIkon } from '../components/VurderingIkon'
 
 /** Overblik over sagens bygninger, bygningsdele, rum og skader. */
 export function DamagesPage() {
@@ -74,6 +75,7 @@ export function DamagesPage() {
           <div className="v-summary">
             {(Object.keys(VURDERING_LABEL) as Vurdering[]).map((v) => (
               <span key={v} className={`v-badge v-${v}`}>
+                <VurderingIkon v={v} title={false} />
                 {VURDERING_LABEL[v]}: {count(v)}
               </span>
             ))}
@@ -359,7 +361,10 @@ function Group({
             <li key={d.id}>
               <Link to={`/sager/${caseId}/skader/${d.id}`} className="dmg-row">
                 <span className="dmg-nr">{numbers.get(d.id)}</span>
-                <span className={`v-badge v-${d.vurdering}`}>{VURDERING_LABEL[d.vurdering]}</span>
+                <span className={`v-badge v-${d.vurdering}`}>
+                  <VurderingIkon v={d.vurdering} title={false} />
+                  {VURDERING_LABEL[d.vurdering]}
+                </span>
                 <span className="dmg-text">{d.skade || <em className="muted">Uden tekst</em>}</span>
                 {(photoCount.get(d.id) ?? 0) > 0 && <span className="dmg-photos">📷 {photoCount.get(d.id)}</span>}
               </Link>

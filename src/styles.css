@@ -182,7 +182,8 @@ select[multiple] { background-image: none; padding-right: 0.75rem; }
 .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .filters input[type='search'] { flex: 1 1 320px; }
 .toggle { flex-direction: row; align-items: center; gap: 0.5rem; padding: 0 0.5rem; }
-.toggle input { min-height: auto; width: 22px; height: 22px; }
+.toggle input { min-height: auto; width: 22px; height: 22px; margin: 0; padding: 0; flex: none; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); cursor: pointer; }
 .empty { text-align: center; padding: 2rem; }
 
 .case-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
@@ -255,11 +256,13 @@ select[multiple] { background-image: none; padding-right: 0.75rem; }
 .addr-hint { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
 
 /* Skaderegistrering */
-.v-kritisk { --v: #a3361f; --v-bg: #f8e1da; }
-.v-alvorlig { --v: #b45f12; --v-bg: #f8e7cf; }
-.v-mindre_alvorlig { --v: #7a6a12; --v-bg: #f3eecd; }
-.v-mulig { --v: #4a5d73; --v-bg: #e2e8ef; }
-.v-badge { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; background: var(--v-bg); color: var(--v); }
+/* --v: tekstfarve (mørk nok til at kunne læses), --vi: husets farve, --v-bg: lys baggrund */
+.v-kritisk { --v: #b8322a; --vi: #d63a2f; --v-bg: #fbe4e1; }
+.v-alvorlig { --v: #8a6500; --vi: #e9b31b; --v-bg: #fcf1d2; }
+.v-mindre_alvorlig { --v: #616161; --vi: #8a8a8a; --v-bg: #ededed; }
+.v-mulig { --v: #232323; --vi: #2b2b2b; --v-bg: #e3e3e3; }
+.v-badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.1rem 0.55rem 0.1rem 0.35rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; background: var(--v-bg); color: var(--v); }
+.v-badge .vi { font-size: 0.95rem; vertical-align: 0; }
 .v-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--v); margin-top: 0.4rem; }
 .v-summary { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
 .page-head .v-summary { margin: 0; }
@@ -272,10 +275,12 @@ select[multiple] { background-image: none; padding-right: 0.75rem; }
 .dmg-group.empty .dmg-group-head h3 { color: var(--muted); }
 .v-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
 .v-option {
-  font: inherit; font-weight: 700; min-height: 56px; padding: 0 0.5rem; cursor: pointer;
+  font: inherit; font-weight: 700; min-height: 56px; padding: 0.3rem 0.5rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 0.45rem; text-align: left; line-height: 1.2;
   border: 2px solid var(--v-bg); border-radius: var(--radius); background: #fff; color: var(--v);
 }
-.v-option.on { background: var(--v); border-color: var(--v); color: #fff; }
+.v-option .vi { font-size: 1.15rem; }
+.v-option.on { background: var(--v-bg); border-color: var(--vi); color: var(--v); box-shadow: inset 0 0 0 1px var(--vi); }
 .v-option:disabled { cursor: default; }
 
 .damages { display: flex; flex-direction: column; gap: 1rem; max-width: 900px; }
@@ -499,16 +504,25 @@ select[multiple] { background-image: none; padding-right: 0.75rem; }
 
 /* Brug hele bredden på tablet i dock (1100 px og op): to kolonner */
 .cols, .damage-cols, .dmg-cols { display: flex; flex-direction: column; gap: 1rem; }
-.col, .damage-main { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.damage-cols > * { min-width: 0; }
+.da-fotos .card-head { flex-wrap: wrap; }
 @media (min-width: 1100px) {
   .case-form.wide, .damages { max-width: none; }
   .cols, .dmg-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .damage-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
-  .damage-side .photo-grid { grid-template-columns: 1fr 1fr; }
+  /* Sted | Fotos øverst, derefter Vurdering og skade | Risiko og bemærkning på samme linje */
+  .damage-cols {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start;
+    grid-template-areas: 'sted fotos' 'tekst risiko' 'tekst slet'; grid-template-rows: auto auto 1fr;
+  }
+  .da-sted { grid-area: sted; }
+  .da-fotos { grid-area: fotos; }
+  .da-tekst { grid-area: tekst; }
+  .da-risiko { grid-area: risiko; }
+  .da-slet { grid-area: slet; }
+  .da-fotos .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dmg-toolbar, .damage-head { position: sticky; top: 61px; z-index: 6; }
 }
-.damage-side { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.damage-side .card-head { flex-wrap: wrap; }
 .damage-head { background: var(--bg); margin: -0.5rem -1rem 0.75rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--line); }
 .damage-form .card h2 { font-size: 1.15rem; }
 
@@ -718,3 +732,4 @@ a.sync-pill { display: inline-flex; align-items: center; text-decoration: none; 
 .kilde-filter button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .kilde-count { font-size: 0.75rem; font-weight: 700; opacity: 0.75; }
 .phrase-filter { margin-bottom: 0.8rem; }
+.library-list .lib-vi { font-size: 0.95rem; margin-top: 0.1rem; }

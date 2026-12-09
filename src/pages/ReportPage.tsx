@@ -20,13 +20,13 @@ import {
   RAPPORTEN,
   skadesoversigtIntro,
   VURDERING_FORKLARING,
-  VURDERING_IKON,
   VURDERING_TITEL,
   vurderingIntro,
 } from '../lib/reportTexts'
 import { findHustype, HUSTYPE_INTRO_AFSNIT, opmaerksomhedIntro, opmaerksomhedspunkter } from '../lib/hustyper'
 import { BEMAERKNING_TEKSTER, manglerIndhold, MATERIAL_KATEGORIER, materialTekst, medStandard, RESTLEVETID_TEKST } from '../lib/rapport'
 import { CaseSteps } from '../components/CaseSteps'
+import { VurderingIkon } from '../components/VurderingIkon'
 import {
   REPORT_LABEL,
   type Afgraensning,
@@ -127,7 +127,7 @@ export function ReportPage() {
           <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}/visuel`)}>
             Visuel rapport (link)
           </button>
-          <label className="check report-photos-toggle">
+          <label className="toggle report-photos-toggle">
             <input type="checkbox" checked={visFotos} onChange={(e) => setVisFotos(e.target.checked)} />
             Vis fotos ved skaderne
           </label>
@@ -209,7 +209,7 @@ export function ReportPage() {
               <div className="r-legend">
                 {(Object.keys(VURDERING_TITEL) as Vurdering[]).map((v) => (
                   <div key={v} className="r-legend-row">
-                    <VurderingIkon v={v} stor />
+                    <VurderingIkon v={v} className="r-vi stor" />
                     <div>
                       <strong>{VURDERING_TITEL[v]}</strong>
                       <div>{VURDERING_FORKLARING[v]}</div>
@@ -388,16 +388,6 @@ const IKONER: ReactNode[] = [
 ]
 
 /** Vurderingen som lille hus med RØD/GUL/GRÅ/?, som i styrelsens skema. */
-function VurderingIkon({ v, stor = false }: { v: Vurdering; stor?: boolean }) {
-  return (
-    <span className={`r-vi r-vi-${v} ${stor ? 'stor' : ''}`} title={VURDERING_TITEL[v]}>
-      <svg viewBox="0 0 40 34" aria-hidden="true">
-        <path d="M20 2 38 16H33V32H7V16H2z" />
-      </svg>
-      <span>{VURDERING_IKON[v]}</span>
-    </span>
-  )
-}
 
 // ---------------------------------------------------------------- Bygninger
 
@@ -549,7 +539,7 @@ function DamageTable({
             <tr>
               <td className="c-nr">{numbers.get(d.id)}</td>
               <td className="c-v">
-                <VurderingIkon v={d.vurdering} />
+                <VurderingIkon v={d.vurdering} className="r-vi" />
               </td>
               <td>{d.skade}</td>
               <td>{d.risiko || '-'}</td>

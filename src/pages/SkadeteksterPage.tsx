@@ -19,6 +19,7 @@ import {
 import { PhraseField } from '../components/PhraseField'
 import { KildeFilter, useTekstKilde, type TekstKilde } from '../components/KildeFilter'
 import { VURDERING_LABEL, type DamageText, type PhraseKind, type PhraseText, type Placering, type Vurdering } from '../lib/types'
+import { VurderingIkon } from '../components/VurderingIkon'
 
 type Kilde = 'alle' | 'egne' | 'mine' | 'firma' | 'standard' | 'skjulte'
 type Sortering = 'brugt' | 'alfabet' | 'nyeste'
@@ -426,7 +427,10 @@ function TextRow({
   return (
     <li className={`text-item ${isStd ? 'std' : 'own'}`}>
       <div className="text-main">
-        <span className={`v-badge v-${t.vurdering}`}>{VURDERING_LABEL[t.vurdering]}</span>
+        <span className={`v-badge v-${t.vurdering}`}>
+          <VurderingIkon v={t.vurdering} title={false} />
+          {VURDERING_LABEL[t.vurdering]}
+        </span>
         <p className="text-skade">{t.skade}</p>
         {t.risiko && (
           <p className="text-sub">
@@ -581,6 +585,7 @@ function TextEditor({
                 className={`v-option v-${v} ${t.vurdering === v ? 'on' : ''}`}
                 onClick={() => set('vurdering', v)}
               >
+                <VurderingIkon v={v} title={false} />
                 {VURDERING_LABEL[v]}
               </button>
             ))}
@@ -717,7 +722,10 @@ function ImportDialog({
               <ul className="import-preview">
                 {fresh.slice(0, 5).map((t, i) => (
                   <li key={i}>
-                    <span className={`v-badge v-${t.vurdering}`}>{VURDERING_LABEL[t.vurdering]}</span> <span className="muted small">{t.kategori}</span>
+                    <span className={`v-badge v-${t.vurdering}`}>
+          <VurderingIkon v={t.vurdering} title={false} />
+          {VURDERING_LABEL[t.vurdering]}
+        </span> <span className="muted small">{t.kategori}</span>
                     <div>{t.skade}</div>
                   </li>
                 ))}
