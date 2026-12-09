@@ -16,6 +16,7 @@ import {
   type Seed,
 } from '../lib/skadestekster'
 import { PhraseField } from '../components/PhraseField'
+import { KildeFilter, useTekstKilde, type TekstKilde } from '../components/KildeFilter'
 import { VURDERING_LABEL, type DamageText, type PhraseKind, type PhraseText, type Placering, type Vurdering } from '../lib/types'
 
 type Kilde = 'alle' | 'egne' | 'mine' | 'firma' | 'standard' | 'skjulte'
@@ -281,7 +282,7 @@ export function SkadeteksterPage() {
                 ['egne', 'Egne', counts.mine + counts.firma],
                 ['mine', 'Mine', counts.mine],
                 ['firma', 'Firmaets', counts.firma],
-                ['standard', 'Standard', counts.standard],
+                ['standard', 'Biblioteket', counts.standard],
                 ['skjulte', 'Skjulte', counts.skjulte],
               ] as [Kilde, string, number | null][]
             ).map(([k, label, n]) => (
@@ -437,7 +438,7 @@ function TextRow({
           </p>
         )}
         <p className="text-meta">
-          <span className={`src-badge src-${t.kilde}`}>{t.kilde === 'mine' ? 'Min' : t.kilde === 'firma' ? 'Firmaets' : 'Standard'}</span>
+          <span className={`src-badge src-${t.kilde}`}>{t.kilde === 'mine' ? 'Min' : t.kilde === 'firma' ? 'Firmaets' : 'Biblioteket'}</span>
           {t.row?.standard_id && <span>Erstatter en standardtekst</span>}
           {replacedBy && <span>Erstattet af en egen tekst</span>}
           {t.hidden && <span>Skjult af firmaet</span>}
@@ -760,7 +761,14 @@ function PhraseSection({
   isAdmin: boolean
 }) {
   const { role } = useAuth()
+  const [kilde, setKilde] = useTekstKilde()
+  const egne = phrases.length
+  const bibliotek = seed.risikotekster.length + seed.bemaerkningstekster.length
   return (
+    <>
+    <div className="phrase-filter">
+      <KildeFilter value={kilde} onChange={setKilde} counts={{ egne, bibliotek }} />
+    </div>
     <div className="phrase-cols">
       {(['risiko', 'bemaerkning'] as PhraseKind[]).map((kind) => (
         <PhraseColumn
@@ -772,9 +780,11 @@ function PhraseSection({
           companyId={companyId}
           isAdmin={isAdmin}
           canEdit={(p) => canEditOwn(p, userId, role)}
+          kilde={kilde}
         />
       ))}
     </div>
+    </>
   )
 }
 
@@ -786,7 +796,9 @@ function PhraseColumn({
   companyId,
   isAdmin,
   canEdit,
+  kilde,
 }: {
+  kilde: TekstKilde
   kind: PhraseKind
   own: PhraseText[]
   standard: { tekst: string; brugt: number }[]
@@ -821,6 +833,8 @@ function PhraseColumn({
   return (
     <section className="card">
       <h2>{title}</h2>
+      {kilde !== 'bibliotek' && (
+      <>
       <form onSubmit={(e) => void add(e)} className="phrase-add">
         <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="Skriv en ny tekst" aria-label={`Ny ${title.toLowerCase()}`} />
         <div className="row-gap">
@@ -871,10 +885,14 @@ function PhraseColumn({
           ),
         )}
       </ul>
-      <button type="button" className="link" onClick={() => setShowStd(!showStd)}>
-        {showStd ? 'Skjul standardtekster' : `Vis ${standard.length} standardtekster`}
-      </button>
-      {showStd && (
+      </>
+      )}
+      {kilde === 'alle' && (
+        <button type="button" className="link" onClick={() => setShowStd(!showStd)}>
+          {showStd ? 'Skjul bibliotekets tekster' : `Vis bibliotekets ${standard.length} tekster`}
+        </button>
+      )}
+      {((kilde === 'alle' && showStd) || kilde === 'bibliotek') && (
         <ul className="phrase-list std">
           {standard.map((s) => (
             <li key={s.tekst}>

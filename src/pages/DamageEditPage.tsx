@@ -19,6 +19,7 @@ import {
 } from '../lib/damages'
 import { loadPhoto, photoPath, shrinkPhoto } from '../lib/photos'
 import { clearDraft, loadDraft, saveDraft } from '../lib/draft'
+import { KildeFilter, matchKilde, useTekstKilde } from '../components/KildeFilter'
 import { canEditOwn, KATEGORIER, kategoriFor, loadSeed, ownTexts, standardTexts, suggest, visibleLibrary, type LibraryText } from '../lib/skadestekster'
 import { PhraseField } from '../components/PhraseField'
 import { CameraDialog, kameraMuligt } from '../components/CameraDialog'
@@ -749,7 +750,12 @@ function Library({
   useEffect(() => {
     void loadSeed().then((s) => setStandard(standardTexts(s)))
   }, [])
-  const { here, other } = useMemo(() => suggest(visibleLibrary(standard, own, hidden), kategori, placering, q), [own, standard, hidden, kategori, placering, q])
+  const [kilde, setKilde] = useTekstKilde()
+  const { here, other } = useMemo(
+    () => suggest(visibleLibrary(standard, own, hidden).filter((t) => matchKilde(kilde, t.kilde !== 'standard')), kategori, placering, q),
+    [own, standard, hidden, kategori, placering, q, kilde],
+  )
+  const fra = kilde === 'egne' ? ' blandt egne tekster' : kilde === 'bibliotek' ? ' i biblioteket' : ''
   const item = (t: LibraryText, andet = false) => (
     <li key={t.id}>
       <button type="button" onClick={() => onPick(t)}>
@@ -777,15 +783,16 @@ function Library({
         )}
         <span className="spacer" />
         <Link to="/skadestekster" className="muted small">
-          Ret biblioteket
+          Ret skadestekster
         </Link>
       </div>
+      <KildeFilter value={kilde} onChange={setKilde} />
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={kategori ? `Søg i ${kategori.toLowerCase()}, fx revner` : 'Søg i alle skadestekster'} aria-label="Søg i skadestekster" />
       {!kategori && !q ? (
         <p className="muted small library-hint">Vælg først, hvor skaden er, så vises de skadestekster, der passer til stedet.</p>
       ) : (
         <ul className="library-list">
-          {here.length === 0 && <li className="muted small">{kategori ? `Ingen tekster for ${kategori.toLowerCase()}${q ? ' med den søgning' : ''}.` : 'Ingen tekster fundet.'}</li>}
+          {here.length === 0 && <li className="muted small">{kategori ? `Ingen tekster for ${kategori.toLowerCase()}${fra}${q ? ' med den søgning' : ''}.` : `Ingen tekster fundet${fra}.`}</li>}
           {here.map((t) => item(t))}
           {other.length > 0 && <li className="library-divider">Fra andre steder</li>}
           {other.map((t) => item(t, true))}
