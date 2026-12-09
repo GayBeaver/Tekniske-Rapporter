@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SuggestInput } from '../components/SuggestInput'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
@@ -92,19 +93,8 @@ export function IndholdPage() {
         ))}
       </div>
 
-      <datalist id="del-forslag">
-        {delForslag.map((x) => (
-          <option key={x} value={x} />
-        ))}
-      </datalist>
-      <datalist id="ikke-besigtiget-forslag">
-        {IKKE_BESIGTIGET_FORSLAG.map((x) => (
-          <option key={x} value={x} />
-        ))}
-      </datalist>
-
       <fieldset disabled={locked} className="saelger-fields">
-        {fane === 'bemaerkninger' && <Bemaerkninger r={r} update={update} buildings={buildings} />}
+        {fane === 'bemaerkninger' && <Bemaerkninger r={r} update={update} buildings={buildings} delForslag={delForslag} />}
         {fane === 'materialer' &&
           (buildings.length === 0 ? (
             <p className="notice">
@@ -133,7 +123,7 @@ const bygNavn = (b: CaseBuilding) => [b.litra, b.navn].filter(Boolean).join(' �
 
 // ---------------------------------------------------------------- Bemærkninger
 
-function Bemaerkninger({ r, update, buildings }: { r: RapportData; update: (p: Partial<RapportData>) => void; buildings: CaseBuilding[] }) {
+function Bemaerkninger({ r, update, buildings, delForslag }: { r: RapportData; update: (p: Partial<RapportData>) => void; buildings: CaseBuilding[]; delForslag: string[] }) {
   const T = BEMAERKNING_TEKSTER
   const first = buildings[0]?.id ?? null
   return (
@@ -141,30 +131,20 @@ function Bemaerkninger({ r, update, buildings }: { r: RapportData; update: (p: P
       <section className="card">
         <h2>{T.undtaget.titel}</h2>
         <p className="muted small">{T.undtaget.tekst}</p>
-        <datalist id="bygning-forslag">
-          {BYGNING_FORSLAG.map((x) => (
-            <option key={x} value={x} />
-          ))}
-        </datalist>
-        <datalist id="undtaget-forslag">
-          {UNDTAGET_FORSLAG.map((x) => (
-            <option key={x} value={x} />
-          ))}
-        </datalist>
         {r.undtaget.length === 0 && <p className="muted">{T.undtaget.ingen}</p>}
         {r.undtaget.map((u, i) => (
           <div key={u.id} className="afg-row">
-            <input
+            <SuggestInput
+              suggestions={BYGNING_FORSLAG}
               aria-label="Bygning"
               placeholder="Bygning, fx Drivhus"
-              list="bygning-forslag"
               value={u.navn}
               onChange={(e) => update({ undtaget: r.undtaget.map((x, j) => (j === i ? { ...x, navn: e.target.value } : x)) })}
             />
-            <input
+            <SuggestInput
+              suggestions={UNDTAGET_FORSLAG}
               aria-label="Begrundelse"
               placeholder="Begrundelse"
-              list="undtaget-forslag"
               value={u.tekst}
               onChange={(e) => update({ undtaget: r.undtaget.map((x, j) => (j === i ? { ...x, tekst: e.target.value } : x)) })}
             />
@@ -189,7 +169,8 @@ function Bemaerkninger({ r, update, buildings }: { r: RapportData; update: (p: P
         rows={r.ikke_besigtiget}
         buildings={buildings}
         withDel
-        tekstList="ikke-besigtiget-forslag"
+        tekstList={IKKE_BESIGTIGET_FORSLAG}
+        delForslag={delForslag}
         onChange={(rows) => update({ ikke_besigtiget: rows })}
         addLabel="+ Tilføj bygningsdel"
         first={first}
@@ -334,6 +315,7 @@ function AfgList({
   buildings,
   withDel,
   tekstList,
+  delForslag = [],
   onChange,
   addLabel,
   first,
@@ -344,7 +326,8 @@ function AfgList({
   rows: Afgraensning[]
   buildings: CaseBuilding[]
   withDel?: boolean
-  tekstList?: string
+  tekstList?: readonly string[]
+  delForslag?: readonly string[]
   onChange: (rows: Afgraensning[]) => void
   addLabel: string
   first: string | null
@@ -365,8 +348,8 @@ function AfgList({
               </option>
             ))}
           </select>
-          {withDel && <input aria-label="Bygningsdel eller rum" placeholder="Bygningsdel eller rum" list="del-forslag" value={a.del} onChange={(e) => set(i, { del: e.target.value })} />}
-          <input aria-label="Beskrivelse" placeholder="Beskrivelse" list={tekstList} value={a.tekst} onChange={(e) => set(i, { tekst: e.target.value })} />
+          {withDel && <SuggestInput aria-label="Bygningsdel eller rum" placeholder="Bygningsdel eller rum" suggestions={delForslag} value={a.del} onChange={(e) => set(i, { del: e.target.value })} />}
+          <SuggestInput aria-label="Beskrivelse" placeholder="Beskrivelse" suggestions={tekstList ?? []} value={a.tekst} onChange={(e) => set(i, { tekst: e.target.value })} />
           <button type="button" className="btn" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
             Fjern
           </button>

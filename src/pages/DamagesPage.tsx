@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SuggestInput } from '../components/SuggestInput'
 import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
@@ -62,16 +63,6 @@ export function DamagesPage() {
     <>
       <CaseSteps caseId={c.id} current="skader" />
     <div className="damages">
-      <datalist id="bygning-forslag">
-        {BYGNING_FORSLAG.map((n) => (
-          <option key={n} value={n} />
-        ))}
-      </datalist>
-      <datalist id="rum-forslag">
-        {RUM_FORSLAG.map((n) => (
-          <option key={n} value={n} />
-        ))}
-      </datalist>
       <div className="page-head">
         <div>
           <h1>Skader</h1>
@@ -256,9 +247,9 @@ function BuildingBar({
                 void addManual()
               }}
             >
-              <input
+              <SuggestInput
+                suggestions={BYGNING_FORSLAG}
                 autoFocus
-                list="bygning-forslag"
                 value={navn}
                 onChange={(e) => setNavn(e.target.value)}
                 placeholder="Fx Garage"
@@ -316,7 +307,7 @@ function BuildingHeader({ b, locked, damageCount }: { b: CaseBuilding; locked: b
       }}
     >
       <input value={litra} onChange={(e) => setLitra(e.target.value)} aria-label="Litra" style={{ width: '4.5rem' }} maxLength={3} />
-      <input value={navn} onChange={(e) => setNavn(e.target.value)} aria-label="Navn" list="bygning-forslag" />
+      <SuggestInput value={navn} onChange={(e) => setNavn(e.target.value)} aria-label="Navn" suggestions={BYGNING_FORSLAG} />
       <button className="btn primary small">Gem</button>
       <button type="button" className="btn small" onClick={() => setEdit(false)}>
         Annuller
@@ -402,7 +393,7 @@ function RoomMenu({ room, damageCount }: { room: CaseRoom; damageCount: number }
             <option key={x}>{x}</option>
           ))}
         </select>
-        <input value={navn} onChange={(e) => setNavn(e.target.value)} list="rum-forslag" aria-label="Rum" />
+        <SuggestInput value={navn} onChange={(e) => setNavn(e.target.value)} suggestions={RUM_FORSLAG} aria-label="Rum" />
         <button className="btn small primary">Gem</button>
         <button type="button" className="btn small" onClick={() => setEdit(false)}>
           Annuller
@@ -457,7 +448,7 @@ function AddRoom({ c, building, rooms, onDone }: { c: Case; building: CaseBuildi
           <option key={x}>{x}</option>
         ))}
       </select>
-      <input autoFocus value={navn} onChange={(e) => setNavn(e.target.value)} list="rum-forslag" placeholder="Rum, fx Badeværelse mod nord" aria-label="Rum" />
+      <SuggestInput autoFocus value={navn} onChange={(e) => setNavn(e.target.value)} suggestions={RUM_FORSLAG} placeholder="Rum, fx Badeværelse mod nord" aria-label="Rum" />
       <button className="btn primary" disabled={!navn.trim()}>
         Opret rum
       </button>

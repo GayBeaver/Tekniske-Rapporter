@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { SuggestInput } from '../components/SuggestInput'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth } from '../auth/AuthProvider'
@@ -538,12 +539,7 @@ function DamageEdit() {
                       <option key={x}>{x}</option>
                     ))}
                   </select>
-                  <input autoFocus value={nytRum.navn} onChange={(e) => editNytRum({ navn: e.target.value })} list="rum-forslag-skade" placeholder="Rummets navn, fx Badeværelse mod nord" aria-label="Rummets navn" />
-                  <datalist id="rum-forslag-skade">
-                    {RUM_FORSLAG.map((n) => (
-                      <option key={n} value={n} />
-                    ))}
-                  </datalist>
+                  <SuggestInput autoFocus value={nytRum.navn} onChange={(e) => editNytRum({ navn: e.target.value })} suggestions={RUM_FORSLAG} placeholder="Rummets navn, fx Badeværelse mod nord" aria-label="Rummets navn" />
                 </div>
                 <div className="chips small">
                   {RUM_HURTIG.map((n) => (

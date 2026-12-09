@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { afloeb, bygningsnavn, erRettet, opvarmningsmiddel, retBygning, tag, vandforsyning, varme, withLitra, ydervaeg } from '../lib/bbr'
 import { formatDate } from '../lib/format'
+import { SuggestInput } from './SuggestInput'
 import { BYGNING_FORSLAG, type BbrBygning, type BbrData, type CaseBuilding, type RetFelt } from '../lib/types'
 
 interface Props {
@@ -142,12 +143,7 @@ export function BbrCard({ bbr, loading, error, canFetch, onFetch, udfyldt, build
               add()
             }}
           >
-            <input list="bbr-bygning-forslag" value={navn} onChange={(e) => setNavn(e.target.value)} placeholder="Fx Carport" autoFocus aria-label="Navn på bygningen" />
-            <datalist id="bbr-bygning-forslag">
-              {BYGNING_FORSLAG.map((x) => (
-                <option key={x} value={x} />
-              ))}
-            </datalist>
+            <SuggestInput suggestions={BYGNING_FORSLAG} value={navn} onChange={(e) => setNavn(e.target.value)} placeholder="Fx Carport" autoFocus aria-label="Navn på bygningen" />
             <button type="submit" className="btn primary small" disabled={!navn.trim()}>
               Tilføj
             </button>
