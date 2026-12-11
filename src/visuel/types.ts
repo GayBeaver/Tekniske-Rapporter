@@ -32,6 +32,8 @@ export interface VisuelSnapshot {
   opmaerksomhed: { titel: string; tekst: string }[]
   tag_levetid: { del: string; type: string; etableret: number | null; levetid: number | null }[]
   bemaerkninger: { titel: string; linjer: string[] }[]
+  /** 'pdf' = lavet ud fra en færdig rapport, som er indlæst i appen. Nøgletallene kommer så fra rapporten, ikke fra BBR. */
+  kilde?: 'pdf'
 }
 
 export interface VisuelBygning {

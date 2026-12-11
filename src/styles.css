@@ -733,3 +733,28 @@ a.sync-pill { display: inline-flex; align-items: center; text-decoration: none; 
 .kilde-count { font-size: 0.75rem; font-weight: 700; opacity: 0.75; }
 .phrase-filter { margin-bottom: 0.8rem; }
 .library-list .lib-vi { font-size: 0.95rem; margin-top: 0.1rem; }
+
+/* ---- Visuel rapport fra PDF (ImportPage) ---- */
+.type-tag.pdf-tag { color: var(--primary-dark); background: var(--panel); border: 1px solid var(--line-strong); margin-left: 0.35rem; }
+.case-steps-type .pdf-tag { margin-left: 0.35rem; }
+.import-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 260px; text-align: center; cursor: pointer;
+  border: 2px dashed var(--line-strong); background: #fffdf9; transition: background 0.15s, border-color 0.15s;
+}
+.import-drop:hover, .import-drop.over { background: var(--panel); border-color: var(--primary); }
+.import-drop.busy { cursor: progress; opacity: 0.8; }
+.import-drop-icon { font-size: 2.6rem; line-height: 1; }
+.import-drop .btn { pointer-events: none; }
+.import-preview h2 { font-size: 1.35rem; }
+.import-actions { align-items: center; margin: 0 0 1rem; }
+.import-skader { list-style: none; padding: 0; margin: 0; }
+.import-skader li { display: grid; grid-template-columns: 2rem auto 1fr; gap: 0.6rem; align-items: start; padding: 0.55rem 0; border-top: 1px solid var(--line); }
+.import-skader li:first-child { border-top: 0; }
+.import-skader .v-badge { white-space: nowrap; }
+.import-fotos { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+.import-fotos > div:first-child { flex: 1 1 22rem; }
+@media (max-width: 640px) {
+  .import-skader li { grid-template-columns: 2rem 1fr; }
+  .import-skader li > span:last-child { grid-column: 1 / -1; }
+}
