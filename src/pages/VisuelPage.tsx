@@ -14,6 +14,7 @@ import { fetchPublicReport, GYLDIG_MAANEDER, newLink, publish, publicUrl, setSta
 import { VURDERING_LABEL, type Damage } from '../lib/types'
 import { forsidePath, VISUEL_BUCKET, type VisuelIndstillinger } from '../visuel/types'
 import { VurderingIkon } from '../components/VurderingIkon'
+import { erImporteret } from '../lib/pdfImport'
 
 /**
  * Publicering af den visuelle rapport: vælg forsidefoto og hvilke fotos køberen ser,
@@ -83,7 +84,9 @@ export function VisuelPage() {
   if (data === undefined) return <p className="muted">Indlæser…</p>
   if (!data || !activeCompany) return <p>Sagen findes ikke.</p>
   const { c, buildings, damages, photos } = data
-  const mangler = manglerIndhold(c.rapport, buildings, c.house_type)
+  const imp = erImporteret(c)
+  // En sag fra en færdig rapport (PDF) har sit indhold fra PDF'en, så der mangler ikke noget.
+  const mangler = imp ? [] : manglerIndhold(c.rapport, buildings, c.house_type)
   const skjulte = new Set(ind.skjulte ?? [])
   const synlige = photos.filter((p) => !skjulte.has(p.id))
   const aktiv = report?.status === 'aktiv' && (!report.udloeber || new Date(report.udloeber) > new Date())
@@ -165,8 +168,8 @@ export function VisuelPage() {
       <CaseSteps caseId={c.id} current="visuel" />
     <div className="visuel-page">
       <div className="page-head">
-        <button type="button" className="btn big" onClick={() => navigate(`/sager/${c.id}`)}>
-          Tilbage til sagen
+        <button type="button" className="btn big" onClick={() => navigate(imp ? `/sager/${c.id}/skader` : `/sager/${c.id}`)}>
+          {imp ? 'Tilbage til fotos' : 'Tilbage til sagen'}
         </button>
         <div>
           <h1>Visuel rapport</h1>
@@ -238,7 +241,7 @@ export function VisuelPage() {
         {dirty && report && aktiv && <p className="notice warn small" style={{ marginTop: '0.75rem' }}>Du har ændret valg. Køberen ser først ændringerne, når du trykker "Opdatér visuel rapport".</p>}
         <p className="muted small" style={{ marginTop: '0.75rem', marginBottom: 0 }}>
           Køberen ser rapporten, som den var, da du sidst publicerede. Retter du i sagen bagefter, så tryk "Opdatér". Linket virker i {GYLDIG_MAANEDER} måneder fra seneste publicering.
-          {c.status !== 'indberettet' && ' Indtil sagen er indberettet, står der "Udkast" på siden.'}
+          {c.status !== 'indberettet' && !imp && ' Indtil sagen er indberettet, står der "Udkast" på siden.'}
         </p>
         {mangler.length > 0 && (
           <p className="notice warn small" style={{ marginTop: '0.75rem', marginBottom: 0 }}>

@@ -6,6 +6,7 @@ import { findHustype, opmaerksomhedspunkter } from './hustyper'
 import { loadPhoto, resizeImage } from './photos'
 import { BEMAERKNING_TEKSTER, MATERIAL_KATEGORIER, materialTekst, medStandard } from './rapport'
 import { gyldigTil } from './reportTexts'
+import type { ImportInfo } from './pdfImport'
 import { BYGNINGSDEL_LABEL, type Afgraensning, type BbrBygning, type Case, type CaseBuilding, type CaseRoom, type Company, type Damage, type DamagePhoto, type Profile } from './types'
 import { sortBySlags } from '../visuel/Marker'
 import { forsidePath, VISUEL_BUCKET, webPath, type VisuelIndstillinger, type VisuelSkade, type VisuelSnapshot } from '../visuel/types'
@@ -137,7 +138,7 @@ export function buildSnapshot(d: CaseData, company: Company, ind: VisuelIndstill
   const forside = ind.forside && (ind.forside === 'upload' || photos.some((p) => p.id === ind.forside && !skjulte.has(p.id))) ? ind.forside : null
   const firmaAdresse = [company.address, [company.postnr, company.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || null
 
-  return {
+  const snap: VisuelSnapshot = {
     v: 1,
     lavet: new Date().toISOString(),
     rapport: {
@@ -183,6 +184,41 @@ export function buildSnapshot(d: CaseData, company: Company, ind: VisuelIndstill
     opmaerksomhed: opmaerksomhedspunkter(r, main?.byg026Opfoerelsesaar ?? null),
     tag_levetid: r.tag_levetid.filter((t) => t.type).map((t) => ({ del: t.del, type: t.type, etableret: t.etableret, levetid: t.levetid })),
     bemaerkninger,
+  }
+  return r.importeret ? medImport(snap, r.importeret, buildings) : snap
+}
+
+/**
+ * Sagen er lavet ud fra en færdig rapport (PDF). Det, der ikke ligger i sagens egne felter
+ * (nøgletal, materialer, bemærkninger, hustype osv.), tages fra det, der blev læst i PDF'en.
+ */
+function medImport(snap: VisuelSnapshot, imp: ImportInfo, buildings: CaseBuilding[]): VisuelSnapshot {
+  const ej = (re: RegExp) => imp.ejendom.find((e) => re.test(e.label))?.vaerdi ?? null
+  const forste = buildings[0] ? imp.bygninger[buildings[0].id] : undefined
+  const fra = (label: string) => forste?.data.find((d) => d.label === label)?.vaerdi ?? null
+  const fp = imp.fagperson
+  return {
+    ...snap,
+    kilde: 'pdf',
+    rapport: {
+      ...snap.rapport,
+      indberettet: true,
+      gyldig_til: snap.rapport.type === 'tilstandsrapport' ? imp.gyldig_til : null,
+      hustype: ej(/^Ejendomstype/),
+    },
+    firma: fp.firma ? { navn: fp.firma, cvr: snap.firma.navn === fp.firma ? snap.firma.cvr : null, adresse: fp.adresse, telefon: fp.telefon, email: fp.email } : snap.firma,
+    fagperson: fp.navn ? { navn: fp.navn, telefon: fp.telefon, email: fp.email } : snap.fagperson,
+    noegletal: pairs([
+      ['Opført', ej(/^Byggeår/)],
+      ['Bebygget areal', fra('Bebygget areal')],
+      ['Boligareal', fra('Boligareal')],
+      ['Kælder', fra('Kælder')],
+    ]),
+    bygninger: snap.bygninger.map((b) => ({ ...b, data: imp.bygninger[b.id]?.data ?? [], materialer: imp.bygninger[b.id]?.materialer ?? [] })),
+    hustype: imp.hustype,
+    opmaerksomhed: imp.opmaerksomhed,
+    tag_levetid: imp.tag_levetid,
+    bemaerkninger: imp.bemaerkninger,
   }
 }
 

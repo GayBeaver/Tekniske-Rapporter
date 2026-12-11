@@ -215,3 +215,18 @@ supabase/migrations/      databaseskema og sikkerhedsregler
 2. Side til at rette og slette egne skadestekster i biblioteket. Et startbibliotek med 435 skadestekster fra tidligere rapporter
    ligger i `supabase/seed/skadestekster.json`, og forslaget til datamodellen står i `docs/datamodel-skader.md`
 3. Indberetning til Erhvervsstyrelsen, når adgangen til deres backend er på plads
+
+## Visuel rapport fra PDF
+
+På sagslisten: **📄 Visuel rapport fra PDF**. Upload en færdig tilstandsrapport eller byggeteknisk rapport
+(Erhvervsstyrelsens skema, version 10.0, fx fra Husweb). PDF'en læses i browseren med pdf.js
+(`src/lib/pdfImport`), og der oprettes en sag med bygninger, rum og skader (vurderingen aflæses ud fra
+ikonets farve). Teksterne står fast; man tager fotos til skaderne og publicerer den visuelle rapport som
+normalt. Indhold uden egne felter (materialer, bemærkninger, hustype m.m.) gemmes i `cases.rapport.importeret`.
+Ingen ny migration.
+
+Test indlæsningen på rigtige rapporter (læg dem ikke i git):
+
+```
+node --experimental-strip-types scripts/pdfimport/test.mjs sti/til/*.pdf
+```

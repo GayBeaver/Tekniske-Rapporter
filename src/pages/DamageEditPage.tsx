@@ -24,6 +24,7 @@ import { KildeFilter, matchKilde, useTekstKilde } from '../components/KildeFilte
 import { canEditOwn, KATEGORIER, kategoriFor, loadSeed, ownTexts, standardTexts, suggest, visibleLibrary, type LibraryText } from '../lib/skadestekster'
 import { PhraseField } from '../components/PhraseField'
 import { CameraDialog, kameraMuligt } from '../components/CameraDialog'
+import { erImporteret } from '../lib/pdfImport'
 import { MarkedImage, SLAGS_LABEL, type FotoSlags, type Markering } from '../visuel/Marker'
 import {
   BYGNINGSDEL_LABEL,
@@ -220,6 +221,9 @@ function DamageEdit() {
 
   const c = ctx.c
   const locked = c.status === 'indberettet'
+  // Lavet ud fra en færdig rapport (PDF): teksten står fast, men der kan tages fotos.
+  const imp = erImporteret(c)
+  const tekstLaast = locked || imp
   const building = ctx.buildings.find((b) => b.id === d.building_id)
   const room = ctx.rooms.find((r) => r.id === d.room_id) ?? (nytRum && nytRum.id === d.room_id ? nytRum : undefined)
   const hasSted = d.placering === 'udvendig' ? Boolean(d.bygningsdel) : Boolean(room && (room !== nytRum || nytRum.navn.trim()))
@@ -231,7 +235,9 @@ function DamageEdit() {
     .join(' · ')
   const gaettet = d.placering === 'udvendig' ? (d.bygningsdel ? kategoriFor('udvendig', d.bygningsdel) : '') : room ? kategoriFor('indvendig', null, room.etage, room.navn) : ''
   const kategori = d.placering === 'indvendig' && room && kat ? kat : gaettet
-  const nr = isNew ? null : damageNumbers(ctx.buildings, ctx.rooms, ctx.damages).get(d.id)
+  const numre = damageNumbers(ctx.buildings, ctx.rooms, ctx.damages)
+  const nr = isNew ? null : numre.get(d.id)
+  const naeste = nr ? [...numre.entries()].find(([, n]) => n === nr + 1)?.[0] ?? null : null
   const set = <K extends keyof Damage>(k: K, v: Damage[K]) => {
     setD({ ...d, [k]: v })
     setDirty(true)
@@ -340,7 +346,7 @@ function DamageEdit() {
   }
   const alleSlags = [...(photos ?? []).map(slagsOf), ...newPhotos.map((p) => p.slags)]
 
-  async function submit(e: FormEvent, next = false) {
+  async function submit(e: FormEvent, next: false | 'ny' | 'naeste' = false) {
     e.preventDefault()
     if (!d) return
     if (!hasSted) {
@@ -430,7 +436,8 @@ function DamageEdit() {
       setDirty(false)
       await clearDraft(draftKey)
       const sameSpot = `/sager/${c.id}/skader/ny?bygning=${saved.building_id}&${saved.room_id ? `rum=${saved.room_id}` : `del=${saved.bygningsdel}`}`
-      if (next) navigate(sameSpot, { state: { saved: true } })
+      if (next === 'ny') navigate(sameSpot, { state: { saved: true } })
+      else if (next === 'naeste' && naeste) navigate(`/sager/${c.id}/skader/${naeste}`)
       else back()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -457,7 +464,7 @@ function DamageEdit() {
     <form onSubmit={(e) => void submit(e)} className="case-form wide damage-form">
       <div className="page-head damage-head">
         <div>
-          <h1>{isNew ? 'Ny skade' : `Skade nr. ${nr ?? ''}`}</h1>
+          <h1>{isNew ? 'Ny skade' : `Skade nr. ${nr ?? ''}${imp ? ` af ${numre.size}` : ''}`}</h1>
           <p className="muted small" style={{ margin: 0 }}>
             {where || 'Vælg hvor skaden er'}
           </p>
@@ -466,9 +473,14 @@ function DamageEdit() {
           <button type="button" className="btn big" onClick={() => (locked ? back() : void cancel())}>
             {locked ? 'Tilbage' : 'Annuller'}
           </button>
-          {!locked && (
-            <button type="button" className="btn big" disabled={busy} onClick={(e) => void submit(e, true)} title="Gem og registrér den næste skade samme sted">
+          {!locked && !imp && (
+            <button type="button" className="btn big" disabled={busy} onClick={(e) => void submit(e, 'ny')} title="Gem og registrér den næste skade samme sted">
               Gem og ny skade
+            </button>
+          )}
+          {imp && naeste && (
+            <button type="button" className="btn big" disabled={busy} onClick={(e) => void submit(e, 'naeste')} title="Gem og gå til den næste skade">
+              Gem og næste
             </button>
           )}
           {!locked && (
@@ -479,6 +491,11 @@ function DamageEdit() {
         </div>
       </div>
       {error && <p className="notice err">{error}</p>}
+      {imp && (
+        <p className="notice small">
+          Teksten kommer fra den færdige rapport og kan ikke rettes her. Tag et <strong>oversigtsfoto</strong> og markér skaden, og tag et <strong>nærfoto</strong>.
+        </p>
+      )}
       {justSaved && !dirty && <p className="notice ok">Skaden er gemt. Du kan registrere den næste samme sted.</p>}
       {restored && (
         <p className="notice warn">
@@ -494,7 +511,7 @@ function DamageEdit() {
             {ctx.buildings.length > 1 && (
               <div className="segmented sted-buildings" role="radiogroup" aria-label="Bygning">
                 {ctx.buildings.map((b) => (
-                  <button type="button" key={b.id} role="radio" aria-checked={b.id === d.building_id} className={b.id === d.building_id ? 'on' : ''} disabled={locked} onClick={() => chooseBuilding(b.id)}>
+                  <button type="button" key={b.id} role="radio" aria-checked={b.id === d.building_id} className={b.id === d.building_id ? 'on' : ''} disabled={tekstLaast} onClick={() => chooseBuilding(b.id)}>
                     {b.litra ? `${b.litra}. ` : ''}
                     {b.navn || 'Bygning'}
                   </button>
@@ -508,7 +525,7 @@ function DamageEdit() {
               {BYGNINGSDELE.map((del) => {
                 const on = d.placering === 'udvendig' && d.bygningsdel === del
                 return (
-                  <button type="button" key={del} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={locked} onClick={() => chooseDel(del)}>
+                  <button type="button" key={del} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={tekstLaast} onClick={() => chooseDel(del)}>
                     {BYGNINGSDEL_LABEL[del]}
                   </button>
                 )
@@ -521,12 +538,12 @@ function DamageEdit() {
               {buildingRooms.map((r) => {
                 const on = d.room_id === r.id
                 return (
-                  <button type="button" key={r.id} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={locked} onClick={() => chooseRoom(r.id)}>
+                  <button type="button" key={r.id} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} disabled={tekstLaast} onClick={() => chooseRoom(r.id)}>
                     {[r.etage, r.navn].filter(Boolean).join(' – ')}
                   </button>
                 )
               })}
-              {!locked && (
+              {!tekstLaast && (
                 <button type="button" className={`chip add ${nytRum && d.room_id === nytRum.id ? 'on' : ''}`} onClick={() => (nytRum && d.room_id === nytRum.id ? undefined : startNytRum())}>
                   + Nyt rum
                 </button>
@@ -644,7 +661,7 @@ function DamageEdit() {
                   aria-checked={d.vurdering === v}
                   className={`v-option v-${v} ${d.vurdering === v ? 'on' : ''}`}
                   onClick={() => set('vurdering', v)}
-                  disabled={locked}
+                  disabled={tekstLaast}
                 >
                   <VurderingIkon v={v} title={false} />
                   {VURDERING_LABEL[v]}
@@ -654,9 +671,9 @@ function DamageEdit() {
           </div>
           <label>
             Skade
-            <textarea rows={3} value={d.skade} onChange={(e) => set('skade', e.target.value)} disabled={locked} placeholder="Beskriv skaden, eller vælg en tekst nedenfor" />
+            <textarea rows={3} value={d.skade} onChange={(e) => set('skade', e.target.value)} disabled={tekstLaast} placeholder="Beskriv skaden, eller vælg en tekst nedenfor" />
           </label>
-          {!locked && (
+          {!tekstLaast && (
             <Library
               kategori={hasSted ? kategori : ''}
               placering={hasSted ? d.placering : null}
@@ -668,9 +685,9 @@ function DamageEdit() {
           )}
         </section>
         <section className="card damage-texts da-risiko">
-          <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risiko" own={ctx.phrases} kategori={kategori} disabled={locked} />
-          <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkning" own={ctx.phrases} kategori={kategori} disabled={locked} />
-          {!locked && (
+          <PhraseField label="Risiko" value={d.risiko} onChange={(v) => set('risiko', v)} kind="risiko" own={ctx.phrases} kategori={kategori} disabled={tekstLaast} />
+          <PhraseField label="Bemærkning" value={d.bemaerkning} onChange={(v) => set('bemaerkning', v)} kind="bemaerkning" own={ctx.phrases} kategori={kategori} disabled={tekstLaast} />
+          {!tekstLaast && (
             <div className="gem-tekst">
               <span className="field-label">Gem teksten i biblioteket</span>
               <div className="segmented small" role="radiogroup" aria-label="Gem teksten i biblioteket">
@@ -694,7 +711,7 @@ function DamageEdit() {
           )}
         </section>
 
-        {!isNew && !locked && (
+        {!isNew && !tekstLaast && (
           <button type="button" className="btn danger da-slet" onClick={() => void onDelete()}>
             Slet skade
           </button>
