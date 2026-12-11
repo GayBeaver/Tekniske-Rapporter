@@ -157,6 +157,9 @@ function Rapport({ s, fotos, udloeber }: { s: VisuelSnapshot; fotos: Fotos; udlo
             Den visuelle rapport er et supplement. Den officielle {REPORT_LABEL[s.rapport.type].toLowerCase()}
             {s.rapport.lobenummer ? ` (løbenummer ${s.rapport.lobenummer})` : ''} er den gældende. Opdateret {formatDate(s.lavet)}.
           </p>
+          <p className="vr-muted vr-small">
+            <a href="/privatliv">Privatlivspolitik</a>
+          </p>
         </div>
       </footer>
 

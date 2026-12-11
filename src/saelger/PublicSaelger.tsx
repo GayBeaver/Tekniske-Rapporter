@@ -118,6 +118,9 @@ export function PublicSaelger({ kode }: { kode: string }) {
           </button>
         </div>
       )}
+      <p className="small muted legal-links">
+        <a href="/privatliv">Privatlivspolitik</a>
+      </p>
     </div>
   )
 }
