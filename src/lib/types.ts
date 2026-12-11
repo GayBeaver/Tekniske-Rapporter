@@ -1,3 +1,5 @@
+import type { ImportInfo } from './pdfImport'
+
 export type Role = 'admin' | 'fagperson'
 export type ReportType = 'tilstandsrapport' | 'byggeteknisk'
 export type CaseStatus = 'kladde' | 'i_gang' | 'klar' | 'indberettet' | 'arkiveret'
@@ -301,4 +303,6 @@ export interface RapportData {
   materialer: Record<string, Record<string, MaterialValg>>
   /** Tagets restlevetid for beboelsesbygningen */
   tag_levetid: TagLevetid[]
+  /** Sagen er lavet ud fra en færdig rapport (PDF). Se src/lib/pdfImport. */
+  importeret?: ImportInfo | null
 }

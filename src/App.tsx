@@ -16,6 +16,7 @@ import { IndholdPage } from './pages/IndholdPage'
 import { SkadeteksterPage } from './pages/SkadeteksterPage'
 import { SyncPage } from './pages/SyncPage'
 import { VisuelPage } from './pages/VisuelPage'
+import { ImportPage } from './pages/ImportPage'
 
 export function App() {
   const { loading, session, needsMfa, needsPassword, companies } = useAuth()
@@ -31,6 +32,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<CaseListPage />} />
         <Route path="/sager/ny" element={<CaseEditPage />} />
+        <Route path="/sager/fra-pdf" element={<ImportPage />} />
         <Route path="/sager/:id" element={<CaseEditPage />} />
         <Route path="/sager/:id/skader" element={<DamagesPage />} />
         <Route path="/sager/:id/skader/:damageId" element={<DamageEditPage />} />

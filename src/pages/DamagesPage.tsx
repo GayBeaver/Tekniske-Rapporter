@@ -30,6 +30,7 @@ import {
   type Vurdering,
 } from '../lib/types'
 import { VurderingIkon } from '../components/VurderingIkon'
+import { erImporteret } from '../lib/pdfImport'
 
 /** Overblik over sagens bygninger, bygningsdele, rum og skader. */
 export function DamagesPage() {
@@ -53,9 +54,12 @@ export function DamagesPage() {
   if (data === undefined) return <p className="muted">Indlæser…</p>
   if (!data?.c) return <p>Sagen findes ikke. Den skal gemmes, før der kan registreres skader.</p>
   const { c, buildings, rooms, damages, photoCount } = data
-  const locked = c.status === 'indberettet'
   const building = buildings.find((b) => b.id === selected) ?? buildings[0]
   const numbers = damageNumbers(buildings, rooms, damages)
+  const imp = erImporteret(c)
+  // Fra en færdig rapport: bygninger, rum og skader står fast. Man åbner skaden for at tage fotos.
+  const locked = c.status === 'indberettet' || imp
+  const udenFoto = imp ? [...damages].sort((a, b) => (numbers.get(a.id) ?? 0) - (numbers.get(b.id) ?? 0)).filter((d) => !photoCount.get(d.id)) : []
   const count = (v: Vurdering) => damages.filter((d) => d.vurdering === v).length
 
   const newDamageUrl = (b: CaseBuilding, q: string) => `/sager/${c.id}/skader/ny?bygning=${b.id}&${q}`
@@ -66,7 +70,7 @@ export function DamagesPage() {
     <div className="damages">
       <div className="page-head">
         <div>
-          <h1>Skader</h1>
+          <h1>{imp ? 'Fotos til skaderne' : 'Skader'}</h1>
           <p className="muted small" style={{ margin: 0 }}>
             {c.address_text || 'Sag uden adresse'}
           </p>
@@ -82,7 +86,24 @@ export function DamagesPage() {
           </div>
         )}
       </div>
-      {locked && <p className="notice">Sagen er indberettet. Skaderne kan ses, men ikke rettes.</p>}
+      {locked && !imp && <p className="notice">Sagen er indberettet. Skaderne kan ses, men ikke rettes.</p>}
+      {imp && (
+        <div className="notice import-fotos">
+          <div>
+            <strong>{damages.length - udenFoto.length} af {damages.length} skader har fotos.</strong> Skaderne er hentet fra rapporten. Tryk på en skade, og tag et oversigtsfoto og et nærfoto. Fotos er ikke et krav: skader uden fotos vises også i den visuelle rapport.
+          </div>
+          <div className="row-gap">
+            {udenFoto.length > 0 && (
+              <Link to={`/sager/${c.id}/skader/${udenFoto[0].id}`} className="btn primary big">
+                📷 {udenFoto.length === damages.length ? 'Start med skade nr. 1' : `Næste uden foto (nr. ${numbers.get(udenFoto[0].id)})`}
+              </Link>
+            )}
+            <Link to={`/sager/${c.id}/visuel`} className={`btn big ${udenFoto.length ? '' : 'primary'}`}>
+              Til visuel rapport
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Bygninger og "opret" ligger fast øverst, så man ikke skal scrolle op efter dem */}
       <div className="dmg-toolbar">

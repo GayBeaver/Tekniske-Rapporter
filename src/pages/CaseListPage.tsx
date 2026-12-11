@@ -7,6 +7,10 @@ import { deleteDraft } from '../lib/cases'
 import { formatDate } from '../lib/format'
 import { memberName, useCompanyMembers } from '../lib/members'
 import { REPORT_LABEL, STATUS_LABEL, type Case, type CaseStatus } from '../lib/types'
+import { erImporteret } from '../lib/pdfImport'
+
+/** En sag lavet ud fra en færdig rapport (PDF) åbnes på fotosiden. */
+const sagUrl = (c: Case) => (erImporteret(c) ? `/sager/${c.id}/skader` : `/sager/${c.id}`)
 
 type SortKey = 'inspection_date' | 'lobenummer' | 'owner_name' | 'address_text' | 'postnr' | 'status' | 'updated_at'
 
@@ -85,9 +89,14 @@ export function CaseListPage() {
     <div>
       <div className="page-head">
         <h1>Sager</h1>
-        <Link to="/sager/ny" className="btn primary big" title="Genvej: N">
-          + Ny sag
-        </Link>
+        <div className="row-gap">
+          <Link to="/sager/fra-pdf" className="btn big" title="Lav en visuel rapport ud fra en færdig rapport (PDF), fx fra Husweb">
+            📄 Visuel rapport fra PDF
+          </Link>
+          <Link to="/sager/ny" className="btn primary big" title="Genvej: N">
+            + Ny sag
+          </Link>
+        </div>
       </div>
 
       <div className="filters">
@@ -147,20 +156,23 @@ export function CaseListPage() {
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.id} onClick={() => navigate(`/sager/${c.id}`)} className="clickable">
+                <tr key={c.id} onClick={() => navigate(sagUrl(c))} className="clickable">
                   <td>{formatDate(c.inspection_date)}</td>
                   <td>{c.lobenummer ?? <span className="muted">–</span>}</td>
                   <td>{c.owner_name}</td>
                   <td>
                     {c.address_text}
-                    <div><span className={`type-tag type-${c.report_type}`}>{REPORT_LABEL[c.report_type]}</span></div>
+                    <div>
+                      <span className={`type-tag type-${c.report_type}`}>{REPORT_LABEL[c.report_type]}</span>
+                      {erImporteret(c) && <span className="type-tag pdf-tag">Fra PDF</span>}
+                    </div>
                   </td>
                   <td>
                     {c.postnr} {c.city}
                   </td>
                   <td>{memberName(members, c.assigned_to)}</td>
                   <td>
-                    <span className={`status s-${c.status}`}>{STATUS_LABEL[c.status]}</span>
+                    <span className={`status s-${c.status}`}>{erImporteret(c) && c.status === 'i_gang' ? 'Visuel rapport' : STATUS_LABEL[c.status]}</span>
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     {c.status === 'kladde' && (
@@ -177,10 +189,10 @@ export function CaseListPage() {
           <ul className="case-cards">
             {rows.map((c) => (
               <li key={c.id} className="card">
-                <Link to={`/sager/${c.id}`} className="case-card-link">
+                <Link to={sagUrl(c)} className="case-card-link">
                   <div className="case-card-top">
                     <strong>{c.address_text || 'Uden adresse'}</strong>
-                    <span className={`status s-${c.status}`}>{STATUS_LABEL[c.status]}</span>
+                    <span className={`status s-${c.status}`}>{erImporteret(c) && c.status === 'i_gang' ? 'Visuel rapport' : STATUS_LABEL[c.status]}</span>
                   </div>
                   <div className="muted">
                     {c.postnr} {c.city} · {formatDate(c.inspection_date) || 'Ingen tilsynsdato'}

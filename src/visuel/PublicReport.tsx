@@ -244,7 +244,9 @@ function Overblik({
               </div>
             ))}
           </dl>
-          {s.noegletal.length > 0 && <p className="vr-muted vr-small">Tallene kommer fra Bygnings- og Boligregistret (BBR).</p>}
+          {s.noegletal.length > 0 && (
+            <p className="vr-muted vr-small">{s.kilde === 'pdf' ? 'Tallene kommer fra rapporten.' : 'Tallene kommer fra Bygnings- og Boligregistret (BBR).'}</p>
+          )}
         </>
       )}
     </>
@@ -518,7 +520,8 @@ function Bygninger({ s }: { s: VisuelSnapshot }) {
             return (
               <div key={i} className="vr-life">
                 <div>
-                  <strong>{t.del}</strong> – {t.type}
+                  <strong>{t.del}</strong>
+                  {t.type ? ` – ${t.type}` : ''}
                 </div>
                 {pct !== null && slut ? (
                   <>
