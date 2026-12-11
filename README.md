@@ -37,6 +37,11 @@ Supabase i EU som server (database, log ind, senere fillager).
 - Kun inviterede kan få en konto, og kun platform-administratorer kan oprette firmaer (se "Adgang" nedenfor)
 - Appen bruger kun Supabase "anon"-nøglen. **Service role-nøglen må aldrig komme i appen eller i git.**
 
+## Drift
+
+Appen lægges online på Render med domænet boligrap.dk. Se [docs/drift-render.md](docs/drift-render.md)
+(Render, DNS, Supabase, sikkerhed og GDPR). Privatlivspolitikken ligger på `/privatliv`.
+
 ## Kom i gang (første gang)
 
 ### 1. Supabase

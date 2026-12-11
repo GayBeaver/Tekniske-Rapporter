@@ -1,0 +1,3 @@
+# Appen kræver log ind, og delte rapport- og sælgerlinks må ikke findes via søgemaskiner.
+User-agent: *
+Disallow: /

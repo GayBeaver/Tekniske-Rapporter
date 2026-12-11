@@ -13,16 +13,22 @@ import './styles.css'
 const AppRoot = lazy(() => import('./AppRoot'))
 const PublicReport = lazy(() => import('./visuel/PublicReport').then((m) => ({ default: m.PublicReport })))
 const PublicSaelger = lazy(() => import('./saelger/PublicSaelger').then((m) => ({ default: m.PublicSaelger })))
+const PrivatlivPage = lazy(() => import('./privatliv/PrivatlivPage').then((m) => ({ default: m.PrivatlivPage })))
+const privatliv = /^\/privatliv\/?$/.test(window.location.pathname)
 const kode = /^\/r\/([A-Za-z0-9_-]+)\/?$/.exec(window.location.pathname)?.[1]
 // Sælgers link til at udfylde sælgeroplysningerne (/s/<kode>), også uden login.
 const saelgerKode = /^\/s\/([A-Za-z0-9_-]+)\/?$/.exec(window.location.pathname)?.[1]
 
 // Uden fast lager kan browseren slette offline-data, der ikke er sendt endnu. Køberens rapport har ingen offline-data.
-if (!kode && !saelgerKode) void requestPersistentStorage()
+if (!kode && !saelgerKode && !privatliv) void requestPersistentStorage()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {!isConfigured ? (
+    {privatliv ? (
+      <Suspense fallback={<div className="center muted">Indlæser…</div>}>
+        <PrivatlivPage />
+      </Suspense>
+    ) : !isConfigured ? (
       <SetupPage />
     ) : (
       <Suspense fallback={<div className="center muted">Indlæser…</div>}>{kode ? <PublicReport kode={kode} /> : saelgerKode ? <PublicSaelger kode={saelgerKode} /> : <AppRoot />}</Suspense>

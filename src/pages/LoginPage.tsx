@@ -100,6 +100,9 @@ export function LoginPage() {
             Adgang kun for inviterede brugere. Har du ikke en konto, så bed din administrator om en invitation.
           </p>
         )}
+        <p className="small muted legal-links">
+          <a href="/privatliv">Privatlivspolitik</a>
+        </p>
       </form>
     </div>
   )

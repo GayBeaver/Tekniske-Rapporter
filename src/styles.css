@@ -734,6 +734,13 @@ a.sync-pill { display: inline-flex; align-items: center; text-decoration: none; 
 .phrase-filter { margin-bottom: 0.8rem; }
 .library-list .lib-vi { font-size: 0.95rem; margin-top: 0.1rem; }
 
+/* Privatlivspolitik (/privatliv) */
+.privatliv { max-width: 760px; line-height: 1.55; padding-bottom: 3rem; }
+.privatliv h2 { margin-top: 1.8rem; font-size: 1.2rem; }
+.privatliv ul { padding-left: 1.2rem; }
+.privatliv li { margin-bottom: 0.4rem; }
+.legal-links { text-align: center; margin: 0.5rem 0 0; }
+
 /* ---- Visuel rapport fra PDF (ImportPage) ---- */
 .type-tag.pdf-tag { color: var(--primary-dark); background: var(--panel); border: 1px solid var(--line-strong); margin-left: 0.35rem; }
 .case-steps-type .pdf-tag { margin-left: 0.35rem; }
