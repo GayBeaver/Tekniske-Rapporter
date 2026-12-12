@@ -1,12 +1,12 @@
 /**
  * Oplysninger om den virksomhed, der driver appen. Bruges i privatlivspolitikken (/privatliv).
- * CVR og e-mail SKAL udfyldes, før appen tages i brug af kunder.
+ * E-mailen skal være en postkasse, som nogen læser (henvendelser om persondata skal besvares inden en måned).
  */
 export const UDBYDER = {
   navn: 'JC Boligsyn ApS',
-  cvr: '', // fx '12345678'
-  adresse: '', // fx 'Vejnavn 1, 4000 Roskilde'
-  email: '', // fx 'kontakt@boligrap.dk' – skal være en postkasse, nogen læser
+  cvr: '41031425',
+  adresse: 'Lyndbyparken 17, 4070 Kirke Hyllinge',
+  email: 'kontakt@jcboligsyn.dk',
   domaene: 'boligrap.dk',
 }
 
