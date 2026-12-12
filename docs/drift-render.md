@@ -69,7 +69,7 @@ Statiske sider er gratis hos Render. Ny version kommer automatisk, når noget me
   - E-mailudbyderen (SMTP): skal også have en databehandleraftale.
 - **Databehandleraftale med kunderne:** firmaerne er dataansvarlige for sagerne, JC Boligsyn ApS er databehandler.
   Hver kunde skal acceptere en databehandleraftale (fx som bilag til abonnementsvilkårene).
-- **Privatlivspolitik:** ligger på `/privatliv`. Udfyld CVR, adresse og kontakt-e-mail i `src/lib/juridisk.ts`.
+- **Privatlivspolitik:** ligger på `/privatliv`. Firmaoplysningerne står i `src/lib/juridisk.ts`.
 - **Fortegnelse** over behandlinger (art. 30): et simpelt dokument med hvad, hvorfor, hvor og hvor længe.
 - **Cookies:** appen bruger kun teknisk nødvendigt lager (log ind og offline-data), så der skal ikke være cookie-banner.
   Kommer der statistik eller andre tredjepartsværktøjer på, skal det ændres.
